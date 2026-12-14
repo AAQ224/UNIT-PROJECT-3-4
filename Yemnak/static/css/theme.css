@@ -1,0 +1,58 @@
+:root {
+    color-scheme: light;
+
+    --primary: #173e35;
+    --primary-hover: #215448;
+    --accent: #bd9b60;
+    --accent-hover: #aa884e;
+
+    --background: #f7f4ec;
+    --surface: #ffffff;
+    --surface-secondary: #eeeae1;
+
+    --text: #18231f;
+    --text-muted: #647067;
+    --border: #e1e5dc;
+
+    --success: #16836a;
+    --danger: #dc2626;
+    --warning: #d97706;
+
+    --navbar-bg: #ffffff;
+    --navbar-text: #173e35;
+
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 22px;
+
+    --shadow-sm: 0 4px 15px rgb(0 0 0 / 5%);
+    --shadow-md: 0 12px 35px rgb(0 0 0 / 10%);
+
+    --container-width: 1440px;
+    --transition: 250ms ease;
+
+    --font-family: "IBM Plex Sans Arabic", Arial, sans-serif;
+}
+
+[data-theme="dark"] {
+    color-scheme: dark;
+
+    --primary: #8db9a7;
+    --primary-hover: #a4cbbb;
+    --accent: #d4b67f;
+
+    --background: #101b17;
+    --surface: #192822;
+    --surface-secondary: #21352c;
+
+    --text: #f7f4ec;
+    --text-muted: #a7b8af;
+    --border: #30463a;
+
+    --navbar-bg: #192822;
+    --navbar-text: #f7f4ec;
+
+    --success: #53c5a3;
+    --danger: #f87171;
+    --warning: #fbbf24;
+}

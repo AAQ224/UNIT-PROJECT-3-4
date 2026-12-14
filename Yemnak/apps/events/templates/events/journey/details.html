@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}
+رحلة {{ occasion_name }} | يمناك
+{% endblock %}
+
+{% block content %}
+
+<section class="section">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <span class="section-eyebrow">
+                بداية رحلتك
+            </span>
+
+            <h2>رحلة تجهيز {{ occasion_name }}</h2>
+
+            <p>
+                من هنا تبدأ فرحتك،
+                خلنا نرتب تفاصيلها معك.
+            </p>
+
+        </div>
+
+        <a href="{% url 'main:index' %}#occasions"
+           class="btn btn-outline">
+
+            <i class="bi bi-arrow-right"></i>
+            العودة للمناسبات
+
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

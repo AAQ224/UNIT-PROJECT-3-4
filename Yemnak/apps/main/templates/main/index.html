@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+يمناك | كل ما تحتاجه لمناسبتك
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'main/css/home.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+    {% include "main/sections/hero.html" %}
+
+    {% include "main/sections/occasions.html" %}
+
+    {% include "main/sections/ai_planner.html" %}
+
+    {% include "main/sections/featured_services.html" %}
+
+    {% include "main/sections/nearby_venues.html" %}
+
+    {% include "main/sections/how_it_works.html" %}
+
+    {% include "main/sections/provider_cta.html" %}
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script src="{% static 'main/js/home.js' %}"></script>
+
+{% endblock %}

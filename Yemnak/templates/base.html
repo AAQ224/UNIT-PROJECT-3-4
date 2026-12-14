@@ -1,0 +1,81 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="يمناك - كل ما تحتاجه لمناسبتك في مكان واحد">
+
+    <title>
+        {% block title %}يمناك | Yemnak{% endblock %}
+    </title>
+
+    <script>
+        try {
+            const savedTheme = localStorage.getItem("yemnak-theme");
+
+            document.documentElement.dataset.theme =
+                savedTheme === "dark" ? "dark" : "light";
+        } catch (error) {
+            document.documentElement.dataset.theme = "light";
+        }
+    </script>
+
+    <!-- Arabic Font -->
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <!-- Icons -->
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Shared CSS -->
+
+    <link rel="stylesheet"
+          href="{% static 'css/theme.css' %}">
+
+    <link rel="stylesheet"
+          href="{% static 'css/base.css' %}">
+
+    {% block extra_css %}{% endblock %}
+
+</head>
+
+<body>
+
+    {% include "components/navbar.html" %}
+
+    {% include "components/messages.html" %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    {% include "components/footer.html" %}
+
+    <!-- Shared JavaScript -->
+
+    <script src="{% static 'js/theme.js' %}"></script>
+
+    <script src="{% static 'js/base.js' %}"></script>
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+
+</html>

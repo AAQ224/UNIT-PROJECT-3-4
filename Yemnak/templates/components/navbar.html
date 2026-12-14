@@ -1,0 +1,71 @@
+<header class="navbar">
+
+    <div class="container navbar-inner">
+
+        <a href="/" class="brand">
+            <span class="brand-ar">يمناك</span>
+            <span class="brand-en">YEMNAK</span>
+        </a>
+
+        <nav class="nav-links"
+             id="nav-links"
+             aria-label="القائمة الرئيسية">
+
+            <a href="/">الرئيسية</a>
+
+            <a href="/#occasions">المناسبات</a>
+
+            <a href="/services/">الخدمات</a>
+
+            <a href="/#ai-planner">
+                <i class="bi bi-stars"></i>
+                مساعد يمناك
+            </a>
+
+            <a href="/#how-it-works">كيف نعمل؟</a>
+
+        </nav>
+
+        <div class="nav-actions">
+
+            <button type="button"
+                    id="theme-toggle"
+                    class="icon-button"
+                    aria-label="تغيير المظهر">
+
+                <i class="bi bi-moon-stars"
+                   id="theme-icon"></i>
+
+            </button>
+
+            {% if user.is_authenticated %}
+
+                <a href="/accounts/" class="btn btn-outline">
+                    <i class="bi bi-person-circle"></i>
+                    حسابي
+                </a>
+
+            {% else %}
+
+                <a href="/accounts/" class="btn btn-primary">
+                    تسجيل الدخول
+                </a>
+
+            {% endif %}
+
+            <button type="button"
+                    id="menu-toggle"
+                    class="icon-button menu-toggle"
+                    aria-controls="nav-links"
+                    aria-expanded="false"
+                    aria-label="فتح القائمة">
+
+                <i class="bi bi-list"></i>
+
+            </button>
+
+        </div>
+
+    </div>
+
+</header>

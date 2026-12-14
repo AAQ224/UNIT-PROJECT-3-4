@@ -1,0 +1,63 @@
+{% load static %}
+
+<section class="section occasions-section" id="occasions">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <span class="section-eyebrow">
+                بداية كل فرحة
+            </span>
+
+            <h2>وش مناسبتك؟</h2>
+
+            <p>
+                اختر مناسبتك، وخلنا نرتب تفاصيلها
+                معك خطوة بخطوة.
+            </p>
+
+        </div>
+
+        <div class="occasions-grid">
+
+            {% for occasion in occasions %}
+
+                <a href="{% url 'events:start' occasion.slug %}"
+                   class="occasion-card">
+
+                    <img src="{% static occasion.image %}"
+                         alt="{{ occasion.name }}"
+                         loading="lazy">
+
+                    <div class="occasion-overlay"></div>
+
+                    <div class="occasion-icon">
+                        <i class="bi {{ occasion.icon }}"></i>
+                    </div>
+
+                    <div class="occasion-content">
+
+                        <h3>{{ occasion.name }}</h3>
+
+                        <p>{{ occasion.description }}</p>
+
+                        <div class="occasion-action">
+
+                            <span>ابدأ الرحلة</span>
+
+                            <i class="bi bi-arrow-left"></i>
+
+                        </div>
+
+                    </div>
+
+                </a>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</section>
