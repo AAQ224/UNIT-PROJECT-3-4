@@ -172,3 +172,61 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
 });
+
+/* Account Management Dialogs */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const triggers = document.querySelectorAll(
+        "[data-open-dialog]"
+    );
+
+    triggers.forEach((trigger) => {
+
+        trigger.addEventListener("click", () => {
+
+            const dialogId =
+                trigger.dataset.openDialog;
+
+            const dialog =
+                document.getElementById(dialogId);
+
+            if (
+                dialog instanceof HTMLDialogElement
+                && !dialog.open
+            ) {
+                dialog.showModal();
+            }
+
+        });
+
+    });
+
+    document.querySelectorAll(
+        ".admin-dialog"
+    ).forEach((dialog) => {
+
+        dialog.addEventListener("click", (event) => {
+
+            if (event.target === dialog) {
+
+                const rect =
+                    dialog.getBoundingClientRect();
+
+                const outside =
+                    event.clientX < rect.left ||
+                    event.clientX > rect.right ||
+                    event.clientY < rect.top ||
+                    event.clientY > rect.bottom;
+
+                if (outside) {
+                    dialog.close();
+                }
+
+            }
+
+        });
+
+    });
+
+});

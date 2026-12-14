@@ -1,0 +1,119 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}
+تعديل المستخدم | يمناك
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-page-heading">
+
+    <div>
+        <span class="admin-eyebrow">إدارة الحسابات</span>
+
+        <h1>تعديل المستخدم</h1>
+
+        <p>
+            تحديث البيانات الأساسية لحساب
+            {{ account.username }}
+        </p>
+    </div>
+
+    <a href="{% url 'dashboard:user_detail' account.pk %}"
+       class="admin-btn secondary">
+
+        <i class="bi bi-arrow-right"></i>
+        العودة للتفاصيل
+
+    </a>
+
+</div>
+
+<section class="admin-panel admin-edit-panel">
+
+    <div class="admin-panel-header">
+
+        <div>
+            <h2>البيانات الأساسية</h2>
+            <p>عدل المعلومات المطلوبة ثم احفظ التغييرات.</p>
+        </div>
+
+        <i class="bi bi-pencil-square"></i>
+
+    </div>
+
+    <form method="post" class="admin-edit-form">
+
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="admin-form-errors">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="admin-form-grid">
+
+            {% for field in form %}
+
+                <div class="admin-form-field">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small>{{ field.help_text }}</small>
+                    {% endif %}
+
+                    {% if field.errors %}
+
+                        <div class="admin-form-errors">
+                            {{ field.errors }}
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="admin-info-box">
+
+            <i class="bi bi-shield-lock"></i>
+
+            <p>
+                لا يمكن تعديل نوع الحساب أو الصلاحيات
+                الإدارية أو كلمة المرور من هذه الصفحة.
+            </p>
+
+        </div>
+
+        <div class="admin-edit-actions">
+
+            <button type="submit"
+                    class="admin-btn primary">
+
+                <i class="bi bi-check-lg"></i>
+                حفظ التعديلات
+
+            </button>
+
+            <a href="{% url 'dashboard:user_detail' account.pk %}"
+               class="admin-btn secondary">
+
+                إلغاء
+
+            </a>
+
+        </div>
+
+    </form>
+
+</section>
+
+{% endblock %}

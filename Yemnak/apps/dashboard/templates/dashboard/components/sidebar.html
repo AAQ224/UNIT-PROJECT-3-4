@@ -27,9 +27,10 @@
         </a>
 
         <a href="{% url 'dashboard:users_list' %}"
-        class="admin-nav-link {% if request.resolver_match.url_name == 'users_list' %}active{% endif %}">
+        class="admin-nav-link {% if request.resolver_match.url_name == 'users_list' or request.resolver_match.url_name == 'user_detail' or request.resolver_match.url_name == 'user_edit' %}active{% endif %}">
 
             <i class="bi bi-people"></i>
+
             <span>المستخدمون</span>
 
         </a>
