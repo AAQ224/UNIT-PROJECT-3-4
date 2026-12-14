@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}مناسباتي | يمناك{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'events/css/events.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-heading">
+            <span class="section-eyebrow">لوحة العميل</span>
+            <h1>مناسباتي</h1>
+            <p class="events-subtitle">كل مناسباتك في مكان واحد.</p>
+        </div>
+
+        <a href="{% url 'events:event_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> مناسبة جديدة
+        </a>
+
+        {% if upcoming %}
+            <h2>القادمة</h2>
+            <div class="events-grid">
+                {% for event in upcoming %}
+                    {% include "events/_event_card.html" %}
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if past %}
+            <h2>السابقة</h2>
+            <div class="events-grid">
+                {% for event in past %}
+                    {% include "events/_event_card.html" %}
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if not upcoming and not past %}
+            <div class="events-empty">
+                <p>ما عندك مناسبات للحين.</p>
+                <a href="{% url 'events:event_create' %}" class="btn btn-primary">أضف أول مناسبة</a>
+                <a href="{% url 'main:index' %}#occasions" class="btn btn-outline">ابدأ رحلة مناسبتك</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

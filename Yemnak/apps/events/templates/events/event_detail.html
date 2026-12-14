@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ event.title }} | يمناك{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'events/css/events.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <a href="{% url 'events:event_list' %}" class="back-link">
+            <i class="bi bi-arrow-right"></i> العودة لمناسباتي
+        </a>
+
+        <div class="detail-header">
+            <span class="event-type">{{ event.get_event_type_display }}</span>
+            <h1>{{ event.title }}</h1>
+            <p class="detail-countdown">
+                {% if days_left > 0 %}
+                    باقي {{ days_left }} يوم على المناسبة
+                {% elif days_left == 0 %}
+                    المناسبة اليوم
+                {% else %}
+                    المناسبة انتهت
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="detail-grid">
+            <div class="detail-item">
+                <i class="bi bi-calendar3"></i>
+                <span>التاريخ</span>
+                <strong>{{ event.date|date:"j F Y" }}</strong>
+            </div>
+            <div class="detail-item">
+                <i class="bi bi-geo-alt"></i>
+                <span>المكان</span>
+                <strong>{{ event.location }}</strong>
+            </div>
+            <div class="detail-item">
+                <i class="bi bi-people"></i>
+                <span>عدد الضيوف</span>
+                <strong>{{ event.guests_count }}</strong>
+            </div>
+            <div class="detail-item">
+                <i class="bi bi-wallet2"></i>
+                <span>الميزانية</span>
+                <strong>
+                    {% if event.budget %}{{ event.budget|floatformat:0 }} ر.س{% else %}غير محددة{% endif %}
+                </strong>
+            </div>
+        </div>
+
+        {% if event.notes %}
+            <div class="detail-notes">
+                <h2>ملاحظات</h2>
+                <p>{{ event.notes|linebreaksbr }}</p>
+            </div>
+        {% endif %}
+
+        <div class="detail-notes">
+            <h2>خدمات المناسبة</h2>
+            <p>ما أضفت خدمات للحين. بنربطها هنا بعد ما تجهز الحجوزات.</p>
+        </div>
+
+        <div class="event-actions">
+            <a href="{% url 'events:event_update' event.pk %}" class="btn btn-outline">
+                <i class="bi bi-pencil"></i> تعديل
+            </a>
+            <a href="{% url 'events:event_delete' event.pk %}" class="btn btn-outline btn-danger-outline">
+                <i class="bi bi-trash"></i> حذف
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

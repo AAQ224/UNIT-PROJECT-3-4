@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}حذف المناسبة | يمناك{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'events/css/events.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="confirm-box">
+            <h1>حذف المناسبة</h1>
+            <p>متأكد إنك تبي تحذف مناسبة <strong>{{ event.title }}</strong>؟ ما تقدر ترجع لها بعد الحذف.</p>
+
+            <form method="post" class="form-actions">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">نعم، احذف</button>
+                <a href="{% url 'events:event_list' %}" class="btn btn-outline">إلغاء</a>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
