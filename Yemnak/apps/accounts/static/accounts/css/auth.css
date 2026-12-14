@@ -1,0 +1,363 @@
+/* ========================================
+   YEMNAK AUTHENTICATION
+======================================== */
+
+.auth-section {
+    padding-block: 55px;
+}
+
+.auth-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+
+    min-height: 650px;
+
+    background: var(--surface);
+
+    border: 1px solid var(--border);
+    border-radius: 25px;
+
+    overflow: hidden;
+
+    box-shadow: var(--shadow-md);
+}
+
+/* Visual */
+
+.auth-visual {
+    position: relative;
+
+    display: flex;
+    align-items: flex-end;
+
+    min-height: 100%;
+
+    padding: clamp(30px, 5vw, 65px);
+
+    background-color: #173e35;
+
+    background-image:
+        linear-gradient(
+            to top,
+            rgb(12 35 27 / 98%),
+            rgb(12 35 27 / 35%)
+        ),
+        var(--auth-image);
+
+    background-size: cover;
+    background-position: center;
+
+    color: #ffffff;
+}
+
+.auth-brand {
+    display: block;
+
+    color: #d4b67f;
+
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.auth-brand-en {
+    color: #ffffff;
+
+    font-size: 12px;
+    letter-spacing: 5px;
+}
+
+.auth-visual h2 {
+    font-size: clamp(32px, 4vw, 56px);
+    line-height: 1.4;
+
+    margin-block: 30px 15px;
+}
+
+.auth-visual p {
+    color: #d6e2dc;
+    max-width: 400px;
+}
+
+/* Form Panel */
+
+.auth-panel {
+    width: 100%;
+    max-width: 650px;
+
+    margin: auto;
+
+    padding: clamp(25px, 5vw, 65px);
+}
+
+.auth-heading {
+    margin-bottom: 30px;
+}
+
+.auth-eyebrow {
+    color: var(--text-muted);
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.auth-heading h1 {
+    color: var(--primary);
+
+    font-size: clamp(28px, 3vw, 42px);
+
+    margin-block: 8px;
+}
+
+.auth-heading p {
+    color: var(--text-muted);
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+
+    gap: 20px;
+}
+
+.auth-field {
+    display: flex;
+    flex-direction: column;
+
+    gap: 7px;
+}
+
+.auth-field label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.auth-input {
+    width: 100%;
+    min-height: 50px;
+
+    padding: 12px 15px;
+
+    background: var(--background);
+    color: var(--text);
+
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    transition: var(--transition);
+}
+
+.auth-input:focus {
+    border-color: var(--primary);
+
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+}
+
+.auth-input::placeholder {
+    color: var(--text-muted);
+}
+
+.auth-submit {
+    width: 100%;
+    min-height: 52px;
+
+    margin-top: 10px;
+}
+
+.auth-switch {
+    margin-top: 25px;
+    padding-top: 25px;
+
+    border-top: 1px solid var(--border);
+
+    text-align: center;
+
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.auth-switch a {
+    color: var(--primary);
+    font-weight: 700;
+}
+
+/* Registration */
+
+.register-fields {
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 18px;
+}
+
+.register-fields .auth-field {
+    grid-column: 1 / -1;
+}
+
+.register-fields .half-width {
+    grid-column: span 1;
+}
+
+/* Role Selection */
+
+.role-fieldset {
+    margin: 0;
+    padding: 0;
+
+    border: 0;
+}
+
+.role-fieldset legend {
+    margin-bottom: 12px;
+    font-weight: 600;
+}
+
+.role-options {
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 15px;
+}
+
+.role-card {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+
+    gap: 8px;
+    padding: 25px 12px;
+
+    background: var(--background);
+
+    border: 2px solid var(--border);
+    border-radius: 15px;
+
+    cursor: pointer;
+
+    transition: var(--transition);
+}
+
+.role-card input {
+    position: absolute;
+
+    top: 10px;
+    left: 10px;
+
+    accent-color: var(--primary);
+}
+
+.role-card i {
+    font-size: 32px;
+    color: var(--primary);
+}
+
+.role-card small {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.role-card:has(input:checked) {
+    border-color: var(--primary);
+    background: var(--surface-secondary);
+}
+
+.role-card:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* Validation */
+
+.field-help {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.field-help ul {
+    margin: 5px 0;
+    padding-inline-start: 20px;
+}
+
+.auth-errors {
+    padding: 12px;
+
+    border: 1px solid var(--danger);
+    border-radius: 8px;
+
+    color: var(--danger);
+}
+
+.auth-section .errorlist {
+    margin: 4px 0;
+    padding-inline-start: 20px;
+
+    color: var(--danger);
+    font-size: 13px;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+
+    .auth-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-visual {
+        min-height: 300px;
+    }
+
+    .auth-panel {
+        max-width: 650px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .auth-section {
+        padding-block: 20px;
+    }
+
+    .auth-layout {
+        border-radius: 16px;
+    }
+
+    .auth-visual {
+        min-height: 230px;
+        padding: 25px;
+    }
+
+    .auth-brand {
+        font-size: 32px;
+    }
+
+    .auth-visual h2 {
+        margin-block: 15px 10px;
+        font-size: 28px;
+    }
+
+    .auth-panel {
+        padding: 22px;
+    }
+
+    .role-options {
+        gap: 10px;
+    }
+
+    .role-card {
+        padding: 22px 8px;
+    }
+
+    .register-fields .half-width {
+        grid-column: 1 / -1;
+    }
+}

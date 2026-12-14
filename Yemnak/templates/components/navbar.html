@@ -40,15 +40,49 @@
 
             {% if user.is_authenticated %}
 
-                <a href="/accounts/" class="btn btn-outline">
+                <a href="{% url 'accounts:redirect' %}"
+                class="btn btn-outline">
+
                     <i class="bi bi-person-circle"></i>
-                    حسابي
+
+                    {% if user.is_superuser %}
+                        لوحة الإدارة
+                    {% else %}
+                        حسابي
+                    {% endif %}
+
                 </a>
+
+                <form method="post"
+                    action="{% url 'accounts:logout' %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="icon-button"
+                            aria-label="تسجيل الخروج"
+                            title="تسجيل الخروج">
+
+                        <i class="bi bi-box-arrow-right"></i>
+
+                    </button>
+
+                </form>
 
             {% else %}
 
-                <a href="/accounts/" class="btn btn-primary">
+                <a href="{% url 'accounts:login' %}"
+                class="btn btn-outline">
+
                     تسجيل الدخول
+
+                </a>
+
+                <a href="{% url 'accounts:register' %}"
+                class="btn btn-primary">
+
+                    إنشاء حساب
+
                 </a>
 
             {% endif %}

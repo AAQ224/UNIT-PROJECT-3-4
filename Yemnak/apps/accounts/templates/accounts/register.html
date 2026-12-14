@@ -1,0 +1,134 @@
+{% extends "accounts/auth_base.html" %}
+
+{% block title %}
+إنشاء حساب | يمناك
+{% endblock %}
+
+{% block auth_content %}
+
+<div class="auth-heading">
+
+    <span class="auth-eyebrow">بداية كل فرحة</span>
+
+    <h1>انضم إلى يمناك</h1>
+
+    <p>اختر نوع حسابك وابدأ رحلتك معنا.</p>
+
+</div>
+
+<form method="post" class="auth-form">
+
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+
+        <div class="auth-errors" role="alert">
+            {{ form.non_field_errors }}
+        </div>
+
+    {% endif %}
+
+    <fieldset class="role-fieldset">
+
+        <legend>كيف تبي تستخدم يمناك؟</legend>
+
+        <div class="role-options">
+
+            {% for radio in form.role %}
+
+                <label class="role-card"
+                       for="{{ radio.id_for_label }}">
+
+                    {{ radio.tag }}
+
+                    {% if radio.data.value == "customer" %}
+
+                        <i class="bi bi-person-heart"></i>
+
+                        <strong>عميل</strong>
+
+                        <small>أبغى أجهز مناسبتي</small>
+
+                    {% else %}
+
+                        <i class="bi bi-shop"></i>
+
+                        <strong>مزود خدمة</strong>
+
+                        <small>أبغى أعرض خدماتي</small>
+
+                    {% endif %}
+
+                </label>
+
+            {% endfor %}
+
+        </div>
+
+        {{ form.role.errors }}
+
+    </fieldset>
+
+    <div class="register-fields">
+
+        {% for field in form %}
+
+            {% if field.name != "role" %}
+
+                <div class="auth-field
+                    {% if field.name == 'first_name' or field.name == 'last_name' %}
+                        half-width
+                    {% endif %}">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+
+                        <div class="field-help">
+                            {{ field.help_text }}
+                        </div>
+
+                    {% endif %}
+
+                    {% if field.errors %}
+
+                        <div class="field-errors">
+                            {{ field.errors }}
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            {% endif %}
+
+        {% endfor %}
+
+    </div>
+
+    <button type="submit"
+            class="btn btn-primary auth-submit">
+
+        إنشاء حساب
+
+        <i class="bi bi-arrow-left"></i>
+
+    </button>
+
+</form>
+
+<div class="auth-switch">
+
+    عندك حساب بالفعل؟
+
+    <a href="{% url 'accounts:login' %}">
+        تسجيل الدخول
+    </a>
+
+</div>
+
+{% endblock %}

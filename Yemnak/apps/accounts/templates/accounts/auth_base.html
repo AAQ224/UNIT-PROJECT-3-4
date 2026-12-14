@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{% static 'accounts/css/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="auth-section">
+
+    <div class="container auth-layout">
+
+        <div class="auth-visual"
+             style="--auth-image: url('{% static 'main/images/hero/hero.webp' %}');">
+
+            <div class="auth-visual-content">
+
+                <span class="auth-brand">يمناك</span>
+
+                <span class="auth-brand-en">YEMNAK</span>
+
+                <h2>
+                    مناسبتك علينا،
+                    <br>
+                    وفرحتك لك.
+                </h2>
+
+                <p>
+                    من أول فكرة إلى آخر تفاصيل المناسبة،
+                    يمناك معك.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="auth-panel">
+
+            {% block auth_content %}
+            {% endblock %}
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
