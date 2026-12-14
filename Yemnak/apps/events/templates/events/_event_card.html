@@ -1,0 +1,33 @@
+<article class="event-card">
+    <div class="event-card-top">
+        <div class="event-date-badge">
+            <strong>{{ event.date|date:"j" }}</strong>
+            <span>{{ event.date|date:"F" }}</span>
+        </div>
+        <div class="event-card-head">
+            <span class="event-type">{{ event.get_event_type_display }}</span>
+            <h3><a href="{% url 'events:event_detail' event.pk %}">{{ event.title }}</a></h3>
+        </div>
+    </div>
+
+    <ul class="event-meta">
+        <li><i class="bi bi-geo-alt"></i> <span>{{ event.location }}</span></li>
+        <li><i class="bi bi-people"></i> <span>{{ event.guests_count }} ضيف</span></li>
+        <li{% if not event.budget %} class="is-muted"{% endif %}>
+            <i class="bi bi-wallet2"></i>
+            <span>{% if event.budget %}{{ event.budget|floatformat:0 }} ر.س{% else %}الميزانية غير محددة{% endif %}</span>
+        </li>
+    </ul>
+
+    <div class="event-actions">
+        <a href="{% url 'events:event_detail' event.pk %}" class="btn btn-primary event-btn-main">
+            <i class="bi bi-eye"></i> التفاصيل
+        </a>
+        <a href="{% url 'events:event_update' event.pk %}" class="btn btn-outline event-btn-icon" title="تعديل" aria-label="تعديل">
+            <i class="bi bi-pencil"></i>
+        </a>
+        <a href="{% url 'events:event_delete' event.pk %}" class="btn btn-outline btn-danger-outline event-btn-icon" title="حذف" aria-label="حذف">
+            <i class="bi bi-trash"></i>
+        </a>
+    </div>
+</article>
