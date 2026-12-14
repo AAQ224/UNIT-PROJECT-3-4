@@ -1,0 +1,58 @@
+{% extends "providers/provider_base.html" %}
+
+{% block title %}تعديل الملف التجاري | يمناك{% endblock %}
+
+{% block provider_content %}
+
+<header class="pv-header pv-header-row">
+    <h1>تعديل الملف التجاري</h1>
+    <a href="{% url 'providers:profile' %}" class="btn btn-outline"><i class="bi bi-arrow-right"></i> رجوع</a>
+</header>
+
+<form method="post" enctype="multipart/form-data" class="pv-form" novalidate>
+    {% csrf_token %}
+
+    <fieldset class="pv-card">
+        <legend>هوية النشاط</legend>
+        {% include "providers/partials/form_field.html" with field=form.business_name %}
+        {% include "providers/partials/form_field.html" with field=form.description %}
+        <div class="pv-two">
+            {% include "providers/partials/form_field.html" with field=form.logo %}
+            {% include "providers/partials/form_field.html" with field=form.cover %}
+        </div>
+    </fieldset>
+
+    <fieldset class="pv-card">
+        <legend>الموقع والتغطية</legend>
+        <div class="pv-two">
+            {% include "providers/partials/form_field.html" with field=form.city %}
+            {% include "providers/partials/form_field.html" with field=form.coverage_radius_km %}
+        </div>
+        {% include "providers/partials/form_field.html" with field=form.address %}
+        <div class="pv-map-placeholder" aria-label="مكان اختيار العنوان على الخريطة">
+            <i class="bi bi-geo-alt"></i> اختيار الموقع من الخريطة (قريباً)
+        </div>
+    </fieldset>
+
+    <fieldset class="pv-card">
+        <legend>التواصل</legend>
+        <div class="pv-two">
+            {% include "providers/partials/form_field.html" with field=form.phone %}
+            {% include "providers/partials/form_field.html" with field=form.public_email %}
+        </div>
+    </fieldset>
+
+    <fieldset class="pv-card">
+        <legend>الروابط الاجتماعية</legend>
+        {% include "providers/partials/form_field.html" with field=form.instagram %}
+        {% include "providers/partials/form_field.html" with field=form.x_url %}
+        {% include "providers/partials/form_field.html" with field=form.website %}
+    </fieldset>
+
+    <div class="pv-actions">
+        <button type="submit" class="btn btn-gold">حفظ التغييرات</button>
+        <a href="{% url 'providers:profile' %}" class="btn btn-outline">إلغاء</a>
+    </div>
+</form>
+
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "providers/provider_base.html" %}
+
+{% block title %}الإحصائيات | يمناك{% endblock %}
+
+{% block provider_content %}
+<header class="pv-header"><h1>الإحصائيات</h1></header>
+<section class="pv-card">
+    {% include "providers/partials/empty_state.html" with icon="bi-bar-chart" title="لا توجد بيانات كافية" text="ستظهر هنا الخدمات الأكثر طلباً وأداء حجوزاتك." %}
+</section>
+{% endblock %}

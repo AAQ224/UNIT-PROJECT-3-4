@@ -1,0 +1,14 @@
+{% with current=request.resolver_match.url_name %}
+<aside class="pv-sidebar" aria-label="لوحة مزوّد الخدمة">
+    <nav class="pv-nav">
+        <a href="{% url 'providers:dashboard' %}" class="pv-link {% if current == 'dashboard' %}is-active{% endif %}"><i class="bi bi-grid"></i> نظرة عامة</a>
+        <a href="{% url 'providers:profile' %}" class="pv-link {% if current == 'profile' or current == 'profile_edit' %}is-active{% endif %}"><i class="bi bi-shop"></i> ملفي التجاري</a>
+        <a href="{% url 'providers:services' %}" class="pv-link {% if current == 'services' %}is-active{% endif %}"><i class="bi bi-briefcase"></i> خدماتي</a>
+        <a href="{% url 'providers:bookings' %}" class="pv-link {% if current == 'bookings' %}is-active{% endif %}"><i class="bi bi-inbox"></i> طلبات الحجز</a>
+        <a href="{% url 'providers:calendar' %}" class="pv-link {% if current == 'calendar' %}is-active{% endif %}"><i class="bi bi-calendar3"></i> تقويم الحجوزات</a>
+        <span class="pv-link is-disabled" aria-disabled="true"><i class="bi bi-star"></i> التقييمات <small>قريباً</small></span>
+        <a href="{% url 'providers:analytics' %}" class="pv-link {% if current == 'analytics' %}is-active{% endif %}"><i class="bi bi-bar-chart"></i> الإحصائيات</a>
+        <span class="pv-link is-disabled" aria-disabled="true"><i class="bi bi-gear"></i> الإعدادات <small>قريباً</small></span>
+    </nav>
+</aside>
+{% endwith %}

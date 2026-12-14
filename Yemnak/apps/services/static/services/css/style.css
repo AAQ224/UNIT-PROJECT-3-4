@@ -1,0 +1,41 @@
+
+/* Provider services list (sv-) */
+
+.sv-filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px;
+    align-items: end;
+}
+.sv-filters .pv-field { margin-bottom: 0; }
+.sv-filter-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.sv-count { margin-bottom: 12px; font-size: 14px; }
+
+.sv-table-wrap { overflow-x: auto; }
+.sv-table { width: 100%; border-collapse: collapse; }
+.sv-table th, .sv-table td {
+    padding: 12px 10px;
+    text-align: start;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+.sv-table th { color: var(--text-muted); font-weight: 600; font-size: 14px; }
+
+.sv-row-actions { display: flex; gap: 12px; }
+
+.sv-disabled { opacity: .55; cursor: not-allowed; pointer-events: none; }
+
+.sv-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 18px;
+}
+
+/* Service form (sv-) */
+
+.sv-category[hidden] { display: none; }
+.pv-check { width: 20px; height: 20px; accent-color: var(--accent); }
+.pv-field:has(.pv-check) { flex-direction: row; align-items: center; gap: 10px; }

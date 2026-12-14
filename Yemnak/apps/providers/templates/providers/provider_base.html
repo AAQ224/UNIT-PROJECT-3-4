@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'providers/css/style.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container pv-shell">
+    {% include "providers/partials/sidebar.html" %}
+    <section class="pv-main">
+        {% block provider_content %}{% endblock %}
+    </section>
+</div>
+{% endblock %}
