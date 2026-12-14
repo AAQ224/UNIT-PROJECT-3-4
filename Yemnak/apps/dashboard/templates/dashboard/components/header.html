@@ -1,0 +1,66 @@
+<header class="admin-header">
+
+    <div class="admin-header-start">
+
+        <button type="button"
+                class="admin-icon-button"
+                id="admin-menu-toggle"
+                aria-label="القائمة الجانبية"
+                aria-controls="admin-sidebar"
+                aria-expanded="false">
+
+            <i class="bi bi-list"></i>
+
+        </button>
+
+        <div class="admin-breadcrumb">
+
+            <span>لوحة الإدارة</span>
+
+            <i class="bi bi-chevron-left"></i>
+
+            <strong>
+                {{ breadcrumb|default:"نظرة عامة" }}
+            </strong>
+
+        </div>
+
+    </div>
+
+    <div class="admin-header-actions">
+
+        <button type="button"
+                class="admin-icon-button"
+                id="admin-theme-toggle"
+                aria-label="تغيير مظهر الموقع">
+
+            <i class="bi bi-moon-stars"
+               id="admin-theme-icon"></i>
+
+        </button>
+
+        <div class="admin-header-divider"></div>
+
+        <div class="admin-profile">
+
+            <div class="admin-avatar">
+
+                {{ request.user.username|first|upper }}
+
+            </div>
+
+            <div class="admin-profile-info">
+
+                <strong>
+                    {{ request.user.first_name|default:request.user.username }}
+                </strong>
+
+                <small>مدير المنصة</small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</header>

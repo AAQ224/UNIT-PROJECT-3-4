@@ -1,0 +1,132 @@
+<aside class="admin-sidebar" id="admin-sidebar">
+
+    <a href="{% url 'dashboard:index' %}"
+       class="admin-brand">
+
+        <strong>يمناك</strong>
+
+        <span>YEMNAK</span>
+
+        <small>لوحة إدارة المنصة</small>
+
+    </a>
+
+    <nav class="admin-navigation"
+         aria-label="القائمة الإدارية">
+
+        <span class="admin-nav-label">
+            الإدارة
+        </span>
+
+        <a href="{% url 'dashboard:index' %}"
+           class="admin-nav-link {% if request.resolver_match.url_name == 'index' %}active{% endif %}">
+
+            <i class="bi bi-grid-1x2"></i>
+            <span>نظرة عامة</span>
+
+        </a>
+
+        <a href="{% url 'dashboard:users_list' %}"
+        class="admin-nav-link {% if request.resolver_match.url_name == 'users_list' %}active{% endif %}">
+
+            <i class="bi bi-people"></i>
+            <span>المستخدمون</span>
+
+        </a>
+
+        <span class="admin-nav-link disabled">
+            <i class="bi bi-shop"></i>
+            <span>مزودو الخدمات</span>
+        </span>
+
+        <span class="admin-nav-link disabled">
+            <i class="bi bi-patch-check"></i>
+            <span>طلبات الاعتماد</span>
+        </span>
+
+        <span class="admin-nav-label">
+            إدارة المنصة
+        </span>
+
+        <span class="admin-nav-link disabled">
+            <i class="bi bi-tags"></i>
+            <span>التصنيفات</span>
+        </span>
+
+        <span class="admin-nav-link disabled">
+            <i class="bi bi-box-seam"></i>
+            <span>الخدمات</span>
+        </span>
+
+        <span class="admin-nav-link disabled">
+            <i class="bi bi-calendar-event"></i>
+            <span>المناسبات</span>
+        </span>
+
+        <span class="admin-nav-link disabled">
+            <i class="bi bi-calendar-check"></i>
+            <span>الحجوزات</span>
+        </span>
+
+        <span class="admin-nav-link disabled">
+            <i class="bi bi-star"></i>
+            <span>التقييمات</span>
+        </span>
+
+        <span class="admin-nav-label">
+            النظام
+        </span>
+
+        <span class="admin-nav-link disabled">
+            <i class="bi bi-bell"></i>
+            <span>الإشعارات</span>
+        </span>
+
+        <span class="admin-nav-link disabled">
+            <i class="bi bi-bar-chart"></i>
+            <span>التقارير</span>
+        </span>
+
+        <span class="admin-nav-link disabled">
+            <i class="bi bi-gear"></i>
+            <span>الإعدادات</span>
+        </span>
+
+    </nav>
+
+    <div class="admin-sidebar-bottom">
+
+        <a href="{% url 'main:index' %}"
+           class="admin-nav-link">
+
+            <i class="bi bi-globe"></i>
+            <span>زيارة الموقع</span>
+
+        </a>
+
+        <a href="{% url 'admin:index' %}"
+           class="admin-nav-link">
+
+            <i class="bi bi-terminal"></i>
+            <span>Django Admin</span>
+
+        </a>
+
+        <form method="post"
+              action="{% url 'accounts:logout' %}">
+
+            {% csrf_token %}
+
+            <button type="submit"
+                    class="admin-nav-link admin-logout">
+
+                <i class="bi bi-box-arrow-right"></i>
+                <span>تسجيل الخروج</span>
+
+            </button>
+
+        </form>
+
+    </div>
+
+</aside>

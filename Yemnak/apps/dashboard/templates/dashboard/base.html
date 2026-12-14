@@ -1,0 +1,87 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block title %}لوحة الإدارة | يمناك{% endblock %}
+    </title>
+
+    <script>
+        try {
+            document.documentElement.dataset.theme =
+                localStorage.getItem("yemnak-theme") || "light";
+        } catch (error) {}
+    </script>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet"
+          href="{% static 'css/theme.css' %}">
+
+    <link rel="stylesheet"
+          href="{% static 'css/base.css' %}">
+
+    <link rel="stylesheet"
+          href="{% static 'dashboard/css/dashboard.css' %}">
+
+    {% block extra_css %}{% endblock %}
+
+</head>
+
+<body class="admin-body">
+
+    <div class="admin-overlay"
+         id="admin-overlay"></div>
+
+    <div class="admin-layout">
+
+        {% include "dashboard/components/sidebar.html" %}
+
+        <div class="admin-main">
+
+            {% include "dashboard/components/header.html" %}
+
+            <main class="admin-content">
+
+                {% include "components/messages.html" %}
+
+                {% block content %}
+                {% endblock %}
+
+            </main>
+
+            <footer class="admin-footer">
+                يمناك — نظام إدارة المنصة
+                &copy; {% now "Y" %}
+            </footer>
+
+        </div>
+
+    </div>
+
+    <script src="{% static 'dashboard/js/dashboard.js' %}"></script>
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+
+</html>

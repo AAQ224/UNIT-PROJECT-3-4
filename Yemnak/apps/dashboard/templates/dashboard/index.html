@@ -1,0 +1,358 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}
+نظرة عامة | إدارة يمناك
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-page-heading">
+
+    <div>
+
+        <span class="admin-eyebrow">
+            نظرة عامة على المنصة
+        </span>
+
+        <h1>
+            حياك الله،
+            {{ request.user.first_name|default:request.user.username }}
+        </h1>
+
+        <p>
+            تابع أداء منصة يمناك وأدر عملياتها من مكان واحد.
+        </p>
+
+    </div>
+
+    <div class="admin-date">
+
+        <i class="bi bi-calendar3"></i>
+
+        {% now "j F Y" %}
+
+    </div>
+
+</div>
+
+<section class="admin-stats-grid">
+
+    <article class="admin-stat-card">
+
+        <div class="admin-stat-icon green">
+            <i class="bi bi-people"></i>
+        </div>
+
+        <span>إجمالي الحسابات</span>
+
+        <strong>{{ statistics.total_users }}</strong>
+
+        <small>جميع الحسابات المسجلة</small>
+
+    </article>
+
+    <article class="admin-stat-card">
+
+        <div class="admin-stat-icon blue">
+            <i class="bi bi-person-heart"></i>
+        </div>
+
+        <span>العملاء</span>
+
+        <strong>{{ statistics.total_customers }}</strong>
+
+        <small>حسابات العملاء المسجلة</small>
+
+    </article>
+
+    <article class="admin-stat-card">
+
+        <div class="admin-stat-icon gold">
+            <i class="bi bi-shop"></i>
+        </div>
+
+        <span>مزودو الخدمات</span>
+
+        <strong>{{ statistics.total_providers }}</strong>
+
+        <small>الحسابات التجارية</small>
+
+    </article>
+
+    <article class="admin-stat-card">
+
+        <div class="admin-stat-icon purple">
+            <i class="bi bi-shield-check"></i>
+        </div>
+
+        <span>مديرو المنصة</span>
+
+        <strong>{{ statistics.total_admins }}</strong>
+
+        <small>حسابات الإدارة النشطة</small>
+
+    </article>
+
+    <article class="admin-stat-card">
+
+        <div class="admin-stat-icon green">
+            <i class="bi bi-person-check"></i>
+        </div>
+
+        <span>الحسابات النشطة</span>
+
+        <strong>{{ statistics.active_users }}</strong>
+
+        <small>حسابات يمكنها تسجيل الدخول</small>
+
+    </article>
+
+    <article class="admin-stat-card">
+
+        <div class="admin-stat-icon red">
+            <i class="bi bi-person-x"></i>
+        </div>
+
+        <span>الحسابات المعطلة</span>
+
+        <strong>{{ statistics.inactive_users }}</strong>
+
+        <small>حسابات غير نشطة</small>
+
+    </article>
+
+    <article class="admin-stat-card">
+
+        <div class="admin-stat-icon blue">
+            <i class="bi bi-person-plus"></i>
+        </div>
+
+        <span>تسجيلات اليوم</span>
+
+        <strong>{{ statistics.today_users }}</strong>
+
+        <small>الحسابات الجديدة اليوم</small>
+
+    </article>
+
+    <article class="admin-stat-card">
+
+        <div class="admin-stat-icon gold">
+            <i class="bi bi-calendar-check"></i>
+        </div>
+
+        <span>الحجوزات</span>
+
+        <strong>—</strong>
+
+        <small>بانتظار ربط نظام الحجوزات</small>
+
+    </article>
+
+</section>
+
+<section class="admin-panel">
+
+    <div class="admin-panel-header">
+
+        <div>
+            <h2>آخر الحسابات المسجلة</h2>
+            <p>أحدث المستخدمين المنضمين إلى يمناك</p>
+        </div>
+
+        <i class="bi bi-people"></i>
+
+    </div>
+
+    <div class="admin-table-wrapper">
+
+        <table class="admin-table">
+
+            <thead>
+                <tr>
+                    <th>المستخدم</th>
+                    <th>البريد الإلكتروني</th>
+                    <th>نوع الحساب</th>
+                    <th>الحالة</th>
+                    <th>تاريخ التسجيل</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for account in recent_users %}
+
+                <tr>
+
+                    <td>
+
+                        <div class="admin-table-user">
+
+                            <div class="admin-avatar">
+
+                                {{ account.username|first|upper }}
+
+                            </div>
+
+                            <div>
+
+                                <strong>
+                                    {{ account.get_full_name|default:account.username }}
+                                </strong>
+
+                                <small>
+                                    @{{ account.username }}
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    </td>
+
+                    <td>
+                        {{ account.email|default:"—" }}
+                    </td>
+
+                    <td>
+
+                        {% if account.is_superuser or account.is_staff %}
+
+                            <span class="admin-status purple">
+                                إدارة
+                            </span>
+
+                        {% elif account.role == "provider" %}
+
+                            <span class="admin-status gold">
+                                مزود خدمة
+                            </span>
+
+                        {% else %}
+
+                            <span class="admin-status blue">
+                                عميل
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if account.is_active %}
+
+                            <span class="admin-status green">
+                                نشط
+                            </span>
+
+                        {% else %}
+
+                            <span class="admin-status red">
+                                معطل
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+                        {{ account.date_joined|date:"Y/m/d" }}
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="5" class="admin-empty">
+                        لا توجد حسابات مسجلة حتى الآن.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+<section class="admin-panel">
+
+    <div class="admin-panel-header">
+
+        <div>
+            <h2>أنظمة المنصة</h2>
+            <p>حالة جاهزية الأنظمة والتكامل</p>
+        </div>
+
+        <i class="bi bi-diagram-3"></i>
+
+    </div>
+
+    <div class="admin-system-grid">
+
+        <article class="admin-system-card">
+
+            <i class="bi bi-shield-check"></i>
+
+            <h3>نظام الحسابات</h3>
+
+            <p>التسجيل والمصادقة والأدوار والصلاحيات</p>
+
+            <span class="admin-status green">
+                متاح
+            </span>
+
+        </article>
+
+        <article class="admin-system-card">
+
+            <i class="bi bi-shop"></i>
+
+            <h3>مزودو الخدمات</h3>
+
+            <p>الملفات التجارية وإدارة الخدمات</p>
+
+            <span class="admin-status gold">
+                بانتظار التكامل
+            </span>
+
+        </article>
+
+        <article class="admin-system-card">
+
+            <i class="bi bi-calendar-event"></i>
+
+            <h3>المناسبات والحجوزات</h3>
+
+            <p>رحلة العميل وتنظيم المناسبات</p>
+
+            <span class="admin-status gold">
+                بانتظار التكامل
+            </span>
+
+        </article>
+
+        <article class="admin-system-card">
+
+            <i class="bi bi-stars"></i>
+
+            <h3>مساعد يمناك</h3>
+
+            <p>الذكاء الاصطناعي وتخطيط المناسبات</p>
+
+            <span class="admin-status neutral">
+                قريبًا
+            </span>
+
+        </article>
+
+    </div>
+
+</section>
+
+{% endblock %}
