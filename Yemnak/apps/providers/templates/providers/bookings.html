@@ -1,0 +1,10 @@
+{% extends "providers/provider_base.html" %}
+
+{% block title %}طلبات الحجز | يمناك{% endblock %}
+
+{% block provider_content %}
+<header class="pv-header"><h1>طلبات الحجز</h1></header>
+<section class="pv-card">
+    {% include "providers/partials/empty_state.html" with icon="bi-inbox" title="لا توجد طلبات حجز" text="ستظهر هنا الطلبات الجديدة والمؤكدة والمكتملة." %}
+</section>
+{% endblock %}

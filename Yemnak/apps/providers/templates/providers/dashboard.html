@@ -1,0 +1,59 @@
+{% extends "providers/provider_base.html" %}
+
+{% block title %}لوحة المزوّد | يمناك{% endblock %}
+
+{% block provider_content %}
+
+<header class="pv-header">
+    <h1>لوحة مزوّد الخدمة</h1>
+    <p>أهلاً {{ user.get_username }}، هذه نظرة سريعة على نشاطك التجاري.</p>
+</header>
+
+<section class="pv-card pv-summary" aria-labelledby="profile-summary">
+    <div class="pv-summary-main">
+        <div class="pv-logo-placeholder" aria-hidden="true"><i class="bi bi-shop"></i></div>
+        <div>
+            <h2 id="profile-summary">ملفك التجاري</h2>
+            <p class="pv-muted">لم يتم إنشاء الملف التجاري بعد. أكمله ليظهر للعملاء.</p>
+        </div>
+    </div>
+    <div class="pv-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="اكتمال الملف التجاري">
+        <div class="pv-progress-bar" style="width: 0%"></div>
+    </div>
+    <a href="{% url 'providers:profile_edit' %}" class="btn btn-gold">أكمل ملفك التجاري</a>
+</section>
+
+<section class="pv-stats" aria-label="مؤشرات الأداء">
+    {% for stat in stats %}
+    <article class="pv-card pv-stat">
+        <i class="bi {{ stat.icon }}" aria-hidden="true"></i>
+        <span class="pv-stat-label">{{ stat.label }}</span>
+        <strong class="pv-stat-value">{% if stat.value is None %}—{% else %}{{ stat.value }}{% endif %}</strong>
+    </article>
+    {% endfor %}
+</section>
+
+<div class="pv-grid">
+    <section class="pv-card">
+        <h2>طلبات الحجز الواردة</h2>
+        {% include "providers/partials/empty_state.html" with icon="bi-inbox" title="لا توجد طلبات بعد" text="ستظهر هنا طلبات العملاء على خدماتك." %}
+    </section>
+    <section class="pv-card">
+        <h2>الفعاليات القادمة</h2>
+        {% include "providers/partials/empty_state.html" with icon="bi-calendar-event" title="لا توجد فعاليات قادمة" text="الحجوزات المؤكدة ستظهر هنا." %}
+    </section>
+    <section class="pv-card">
+        <h2>إجراءات سريعة</h2>
+        <div class="pv-actions">
+            <a href="{% url 'providers:profile' %}" class="btn btn-outline"><i class="bi bi-shop"></i> ملفي التجاري</a>
+            <a href="{% url 'providers:calendar' %}" class="btn btn-outline"><i class="bi bi-calendar3"></i> التقويم</a>
+            <a href="{% url 'providers:bookings' %}" class="btn btn-outline"><i class="bi bi-inbox"></i> الطلبات</a>
+        </div>
+    </section>
+    <section class="pv-card">
+        <h2>النشاط الأخير</h2>
+        {% include "providers/partials/empty_state.html" with icon="bi-clock-history" title="لا يوجد نشاط حتى الآن" %}
+    </section>
+</div>
+
+{% endblock %}

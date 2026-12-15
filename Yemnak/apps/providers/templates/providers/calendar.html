@@ -1,0 +1,10 @@
+{% extends "providers/provider_base.html" %}
+
+{% block title %}تقويم الحجوزات | يمناك{% endblock %}
+
+{% block provider_content %}
+<header class="pv-header"><h1>تقويم الحجوزات</h1></header>
+<section class="pv-card">
+    {% include "providers/partials/empty_state.html" with icon="bi-calendar3" title="التقويم فارغ" text="ستظهر هنا التواريخ المتاحة والمحجوزة والمحظورة." %}
+</section>
+{% endblock %}
