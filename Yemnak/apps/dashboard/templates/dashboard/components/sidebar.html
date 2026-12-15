@@ -81,10 +81,28 @@
             النظام
         </span>
 
-        <span class="admin-nav-link disabled">
+        <a href="{% url 'dashboard:notifications_list' %}"
+        class="admin-nav-link {% if request.resolver_match.url_name == 'notifications_list' or request.resolver_match.url_name == 'notification_send' or request.resolver_match.url_name == 'broadcasts_list' or request.resolver_match.url_name == 'broadcast_detail' %}active{% endif %}">
+
             <i class="bi bi-bell"></i>
+
             <span>الإشعارات</span>
-        </span>
+
+            {% if unread_notifications_count %}
+
+                <small class="admin-nav-count">
+
+                    {% if unread_notifications_count > 99 %}
+                        99+
+                    {% else %}
+                        {{ unread_notifications_count }}
+                    {% endif %}
+
+                </small>
+
+            {% endif %}
+
+        </a>
 
         <span class="admin-nav-link disabled">
             <i class="bi bi-bar-chart"></i>

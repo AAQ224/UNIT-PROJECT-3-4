@@ -29,6 +29,8 @@
 
     <div class="admin-header-actions">
 
+        <!-- Theme Toggle -->
+
         <button type="button"
                 class="admin-icon-button"
                 id="admin-theme-toggle"
@@ -39,7 +41,16 @@
 
         </button>
 
+
+        <!-- Notification Bell -->
+
+        {% include "dashboard/components/notification_bell.html" %}
+
+
         <div class="admin-header-divider"></div>
+
+
+        <!-- Admin Profile -->
 
         <div class="admin-profile">
 
@@ -52,7 +63,9 @@
             <div class="admin-profile-info">
 
                 <strong>
+
                     {{ request.user.first_name|default:request.user.username }}
+
                 </strong>
 
                 <small>مدير المنصة</small>

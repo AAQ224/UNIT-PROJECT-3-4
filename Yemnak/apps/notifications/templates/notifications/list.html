@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+الإشعارات | يمناك
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'notifications/css/notifications.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<main class="nt-page">
+
+    <div class="nt-heading">
+
+        <div>
+
+            <span class="nt-eyebrow">حسابي</span>
+
+            <h1>الإشعارات</h1>
+
+            <p>تابع جميع التحديثات المتعلقة بحسابك.</p>
+
+        </div>
+
+        <div class="nt-heading-icon">
+
+            <i class="bi bi-bell"></i>
+
+        </div>
+
+    </div>
+
+    <section class="nt-panel">
+
+        <div class="nt-toolbar">
+
+            <strong>
+                {{ unread_count }} إشعارات غير مقروءة
+            </strong>
+
+            {% if unread_count %}
+
+                <form method="post"
+                      action="{% url 'notifications:read_all' %}">
+
+                    {% csrf_token %}
+
+                    <button class="nt-button" type="submit">
+
+                        <i class="bi bi-check2-all"></i>
+
+                        قراءة الكل
+
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        </div>
+
+        <!-- Filters -->
+
+        <nav class="nt-tabs" aria-label="تصفية الإشعارات">
+
+            <a href="{% url 'notifications:list' %}"
+               class="{% if not selected_status %}active{% endif %}">
+
+                الكل
+
+            </a>
+
+            <a href="?status=unread"
+               class="{% if selected_status == 'unread' %}active{% endif %}">
+
+                غير مقروءة
+
+            </a>
+
+            <a href="?status=read"
+               class="{% if selected_status == 'read' %}active{% endif %}">
+
+                مقروءة
+
+            </a>
+
+        </nav>
+
+        <!-- Notifications -->
+
+        <div class="nt-list">
+
+            {% for notification in page_obj %}
+
+                <form method="post"
+                      action="{% url 'notifications:read' notification.pk %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="nt-item {% if not notification.is_read %}unread{% endif %}">
+
+                        <span class="nt-icon">
+
+                            {% if notification.notification_type == "booking" %}
+
+                                <i class="bi bi-calendar-check"></i>
+
+                            {% elif notification.notification_type == "provider" %}
+
+                                <i class="bi bi-shop"></i>
+
+                            {% elif notification.notification_type == "service" %}
+
+                                <i class="bi bi-box-seam"></i>
+
+                            {% elif notification.notification_type == "event" %}
+
+                                <i class="bi bi-calendar-event"></i>
+
+                            {% elif notification.notification_type == "review" %}
+
+                                <i class="bi bi-star"></i>
+
+                            {% elif notification.notification_type == "account" %}
+
+                                <i class="bi bi-person"></i>
+
+                            {% else %}
+
+                                <i class="bi bi-bell"></i>
+
+                            {% endif %}
+
+                        </span>
+
+                        <span class="nt-item-content">
+
+                            <strong>
+
+                                {{ notification.title }}
+
+                            </strong>
+
+                            <span class="nt-message">
+
+                                {{ notification.message }}
+
+                            </span>
+
+                            <small>
+
+                                {{ notification.created_at|date:"Y/m/d - H:i" }}
+
+                            </small>
+
+                        </span>
+
+                        {% if not notification.is_read %}
+
+                            <span class="nt-dot"
+                                  aria-label="غير مقروء">
+
+                            </span>
+
+                        {% endif %}
+
+                    </button>
+
+                </form>
+
+            {% empty %}
+
+                <div class="nt-empty">
+
+                    <i class="bi bi-bell-slash"></i>
+
+                    <h2>لا توجد إشعارات</h2>
+
+                    <p>ستظهر هنا التحديثات الجديدة المتعلقة بحسابك.</p>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <!-- Pagination -->
+
+        {% if page_obj.paginator.num_pages > 1 %}
+
+            <div class="nt-pagination">
+
+                {% if page_obj.has_previous %}
+
+                    <a href="?status={{ selected_status|urlencode }}&amp;page={{ page_obj.previous_page_number }}">
+
+                        السابقة
+
+                    </a>
+
+                {% endif %}
+
+                <span>
+
+                    {{ page_obj.number }}
+
+                    /
+
+                    {{ page_obj.paginator.num_pages }}
+
+                </span>
+
+                {% if page_obj.has_next %}
+
+                    <a href="?status={{ selected_status|urlencode }}&amp;page={{ page_obj.next_page_number }}">
+
+                        التالية
+
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+{% endblock %}

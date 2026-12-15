@@ -230,3 +230,163 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
 });
+
+/* =========================================
+   NOTIFICATION DROPDOWN
+========================================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const wrapper = document.getElementById(
+        "admin-notification-wrapper"
+    );
+
+    const toggle = document.getElementById(
+        "admin-notification-toggle"
+    );
+
+    const dropdown = document.getElementById(
+        "admin-notification-dropdown"
+    );
+
+    if (!wrapper || !toggle || !dropdown) {
+
+        return;
+
+    }
+
+    function openNotifications() {
+
+        dropdown.hidden = false;
+
+        toggle.setAttribute(
+            "aria-expanded",
+            "true"
+        );
+
+    }
+
+    function closeNotifications() {
+
+        dropdown.hidden = true;
+
+        toggle.setAttribute(
+            "aria-expanded",
+            "false"
+        );
+
+    }
+
+    toggle.addEventListener("click", () => {
+
+        if (dropdown.hidden) {
+
+            openNotifications();
+
+        } else {
+
+            closeNotifications();
+
+        }
+
+    });
+
+    // Close when clicking outside
+
+    document.addEventListener("click", (event) => {
+
+        if (!wrapper.contains(event.target)) {
+
+            closeNotifications();
+
+        }
+
+    });
+
+    // Close with Escape
+
+    document.addEventListener("keydown", (event) => {
+
+        if (
+            event.key === "Escape"
+            && !dropdown.hidden
+        ) {
+
+            closeNotifications();
+
+            toggle.focus();
+
+        }
+
+    });
+
+});
+
+/* =========================================
+   NOTIFICATION BROADCAST FORM
+========================================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const audienceInputs = document.querySelectorAll(
+        'input[name="audience"]'
+    );
+
+    const targetField = document.getElementById(
+        "broadcast-target-user"
+    );
+
+    const targetInput = document.getElementById(
+        "id_target_user"
+    );
+
+    function updateTargetUser() {
+
+        const selected = document.querySelector(
+            'input[name="audience"]:checked'
+        );
+
+        const individual =
+            selected?.value === "individual";
+
+        if (targetField) {
+
+            targetField.hidden = !individual;
+
+        }
+
+        if (targetInput) {
+
+            targetInput.disabled = !individual;
+
+        }
+
+    }
+
+    audienceInputs.forEach((input) => {
+
+        input.addEventListener(
+            "change",
+            updateTargetUser
+        );
+
+    });
+
+    updateTargetUser();
+
+
+    // Close Dialogs
+
+    document.querySelectorAll(
+        "[data-close-dialog]"
+    ).forEach((button) => {
+
+        button.addEventListener("click", () => {
+
+            button.closest("dialog")?.close();
+
+        });
+
+    });
+
+});

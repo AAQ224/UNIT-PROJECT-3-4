@@ -1,0 +1,563 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %}
+إرسال إشعار | يمناك
+{% endblock %}
+
+
+{% block extra_css %}
+
+    {{ block.super }}
+
+    <link rel="stylesheet"
+          href="{% static 'dashboard/css/user-picker.css' %}">
+
+{% endblock %}
+
+
+{% block content %}
+
+<!-- ======================================
+     PAGE HEADING
+======================================= -->
+
+<div class="admin-page-heading">
+
+    <div>
+
+        <span class="admin-eyebrow">النظام</span>
+
+        <h1>إرسال إشعار جديد</h1>
+
+        <p>إرسال التنبيهات والإعلانات لمستخدمي المنصة.</p>
+
+    </div>
+
+</div>
+
+
+<!-- Notifications Navigation -->
+
+{% include "dashboard/notifications/navigation.html" %}
+
+
+<!-- ======================================
+     BROADCAST FORM
+======================================= -->
+
+<section class="admin-panel">
+
+    <div class="admin-panel-header">
+
+        <div>
+
+            <h2>بيانات الإشعار</h2>
+
+            <p>حدد المستلمين واكتب محتوى الإشعار.</p>
+
+        </div>
+
+        <i class="bi bi-send"></i>
+
+    </div>
+
+
+    <form method="post"
+          class="admin-broadcast-form"
+          id="admin-broadcast-form">
+
+        {% csrf_token %}
+
+
+        <!-- Form Errors -->
+
+        {% if form.non_field_errors %}
+
+            <div class="admin-broadcast-errors"
+                 role="alert">
+
+                {{ form.non_field_errors }}
+
+            </div>
+
+        {% endif %}
+
+
+        <!-- Target Audience -->
+
+        <div class="admin-broadcast-field">
+
+            <label>الفئة المستهدفة</label>
+
+            <div class="admin-audience-options">
+
+                {% for radio in form.audience %}
+
+                    <label class="admin-audience-option">
+
+                        {{ radio.tag }}
+
+                        <span>{{ radio.choice_label }}</span>
+
+                    </label>
+
+                {% endfor %}
+
+            </div>
+
+            {{ form.audience.errors }}
+
+        </div>
+
+
+        <!-- Multi-Select AJAX User Picker -->
+
+        {% include "dashboard/notifications/user_picker.html" %}
+
+
+        <!-- Notification Type -->
+
+        <div class="admin-broadcast-field">
+
+            <label for="{{ form.notification_type.id_for_label }}">
+
+                نوع الإشعار
+
+            </label>
+
+            {{ form.notification_type }}
+
+            {{ form.notification_type.errors }}
+
+        </div>
+
+
+        <!-- Notification Title -->
+
+        <div class="admin-broadcast-field">
+
+            <label for="{{ form.title.id_for_label }}">
+
+                عنوان الإشعار
+
+            </label>
+
+            {{ form.title }}
+
+            {{ form.title.errors }}
+
+        </div>
+
+
+        <!-- Notification Message -->
+
+        <div class="admin-broadcast-field">
+
+            <label for="{{ form.message.id_for_label }}">
+
+                محتوى الإشعار
+
+            </label>
+
+            {{ form.message }}
+
+            {{ form.message.errors }}
+
+        </div>
+
+
+        <!-- Form Actions -->
+
+        <div class="admin-broadcast-actions">
+
+            <button type="submit"
+                    name="action"
+                    value="preview"
+                    class="admin-btn primary">
+
+                <i class="bi bi-eye"></i>
+
+                معاينة الإشعار
+
+            </button>
+
+            <a href="{% url 'dashboard:notifications_list' %}"
+               class="admin-btn secondary">
+
+                إلغاء
+
+            </a>
+
+        </div>
+
+
+        <!-- ======================================
+             NOTIFICATION PREVIEW
+        ======================================= -->
+
+        {% if confirmation_token %}
+
+            <section class="admin-broadcast-preview"
+                     id="admin-broadcast-preview">
+
+                <h3>معاينة الإشعار قبل الإرسال</h3>
+
+
+                <!-- Recipients Count -->
+
+                <div class="admin-broadcast-recipient-count">
+
+                    <i class="bi bi-people"></i>
+
+                    إجمالي المستلمين:
+
+                    <strong>{{ preview_count }}</strong>
+
+                    مستخدم
+
+                </div>
+
+
+                <!-- Target Audience -->
+
+                <div class="admin-broadcast-recipient-count">
+
+                    <i class="bi bi-person-check"></i>
+
+                    الفئة المستهدفة:
+
+                    <strong>
+
+                        {% if form.cleaned_data.audience == "all" %}
+
+                            جميع المستخدمين
+
+                        {% elif form.cleaned_data.audience == "customers" %}
+
+                            جميع العملاء
+
+                        {% elif form.cleaned_data.audience == "providers" %}
+
+                            جميع مزودي الخدمات
+
+                        {% elif form.cleaned_data.audience == "individual" %}
+
+                            مستخدمون محددون
+
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+
+                <!-- Selected Users Preview -->
+
+                {% if preview_users %}
+
+                    <div class="admin-broadcast-recipient-count">
+
+                        <i class="bi bi-person-lines-fill"></i>
+
+                        <strong>
+
+                            قائمة المستخدمين المستهدفين
+
+                        </strong>
+
+                    </div>
+
+                    <div class="admin-preview-recipients">
+
+                        {% for user in preview_users %}
+
+                            <div class="admin-preview-recipient">
+
+                                {% if user.role == "provider" %}
+
+                                    <i class="bi bi-shop"></i>
+
+                                {% else %}
+
+                                    <i class="bi bi-person"></i>
+
+                                {% endif %}
+
+                                <div class="admin-picker-user-info">
+
+                                    <strong>
+
+                                        {{ user.get_full_name|default:user.username }}
+
+                                    </strong>
+
+                                    <small>
+
+                                        @{{ user.username }} · #{{ user.pk }}
+
+                                    </small>
+
+                                    <small>
+
+                                        {{ user.email|default:"لا يوجد بريد إلكتروني" }}
+
+                                    </small>
+
+                                </div>
+
+                                <span class="admin-status gold">
+
+                                    {{ user.get_role_display }}
+
+                                </span>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- Notification Card -->
+
+                <div class="admin-notification-row unread">
+
+                    <span class="admin-notification-icon">
+
+                        {% if form.cleaned_data.notification_type == "booking" %}
+
+                            <i class="bi bi-calendar-check"></i>
+
+                        {% elif form.cleaned_data.notification_type == "provider" %}
+
+                            <i class="bi bi-shop"></i>
+
+                        {% elif form.cleaned_data.notification_type == "service" %}
+
+                            <i class="bi bi-box-seam"></i>
+
+                        {% elif form.cleaned_data.notification_type == "event" %}
+
+                            <i class="bi bi-calendar-event"></i>
+
+                        {% elif form.cleaned_data.notification_type == "review" %}
+
+                            <i class="bi bi-star"></i>
+
+                        {% elif form.cleaned_data.notification_type == "account" %}
+
+                            <i class="bi bi-person"></i>
+
+                        {% else %}
+
+                            <i class="bi bi-bell"></i>
+
+                        {% endif %}
+
+                    </span>
+
+                    <div class="admin-notification-content">
+
+                        <strong>
+
+                            {{ form.cleaned_data.title }}
+
+                        </strong>
+
+                        <span class="admin-notification-message">
+
+                            {{ form.cleaned_data.message|linebreaksbr }}
+
+                        </span>
+
+                        <small>الآن — يمناك</small>
+
+                    </div>
+
+                    <span class="admin-notification-dot"></span>
+
+                </div>
+
+
+                <!-- Signed Confirmation Token -->
+
+                <input type="hidden"
+                       name="confirmation_token"
+                       value="{{ confirmation_token }}">
+
+
+                <!-- Confirmation Notice -->
+
+                <p>
+
+                    <i class="bi bi-info-circle"></i>
+
+                    تأكد من محتوى الإشعار والمستلمين المحددين.
+                    لا يمكن التراجع عن الإرسال بعد تنفيذه.
+
+                </p>
+
+
+                <!-- Send Button -->
+
+                <button type="button"
+                        class="admin-btn primary"
+                        data-open-dialog="broadcast-confirm-dialog">
+
+                    <i class="bi bi-send"></i>
+
+                    إرسال الإشعار إلى {{ preview_count }} مستخدم
+
+                </button>
+
+            </section>
+
+
+            <!-- ======================================
+                 CONFIRMATION DIALOG
+            ======================================= -->
+
+            <dialog class="admin-dialog"
+                    id="broadcast-confirm-dialog"
+                    aria-labelledby="broadcast-dialog-title">
+
+                <div class="admin-dialog-icon green">
+
+                    <i class="bi bi-send-check"></i>
+
+                </div>
+
+                <h2 id="broadcast-dialog-title">
+
+                    تأكيد إرسال الإشعار
+
+                </h2>
+
+
+                <p>
+
+                    سيتم إرسال الإشعار بعنوان:
+
+                </p>
+
+                <p>
+
+                    <strong>
+
+                        {{ form.cleaned_data.title }}
+
+                    </strong>
+
+                </p>
+
+
+                <p>
+
+                    إلى <strong>{{ preview_count }}</strong>
+                    مستخدم.
+
+                </p>
+
+
+                <!-- Selected Recipients Summary -->
+
+                {% if preview_users %}
+
+                    <div class="admin-confirm-recipients">
+
+                        {% for user in preview_users|slice:":5" %}
+
+                            <div class="admin-confirm-recipient">
+
+                                {% if user.role == "provider" %}
+
+                                    <i class="bi bi-shop"></i>
+
+                                {% else %}
+
+                                    <i class="bi bi-person"></i>
+
+                                {% endif %}
+
+                                <span>
+
+                                    {{ user.get_full_name|default:user.username }}
+
+                                </span>
+
+                                <small>@{{ user.username }}</small>
+
+                            </div>
+
+                        {% endfor %}
+
+                        {% if preview_users|length > 5 %}
+
+                            <p class="admin-muted">
+
+                                و{{ preview_users|length|add:"-5" }}
+                                مستخدمين آخرين.
+
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+                {% endif %}
+
+
+                <p>
+
+                    هل أنت متأكد من رغبتك في إرسال الإشعار؟
+
+                </p>
+
+
+                <div class="admin-dialog-actions">
+
+                    <button type="submit"
+                            name="action"
+                            value="send"
+                            class="admin-btn primary">
+
+                        <i class="bi bi-check-lg"></i>
+
+                        تأكيد الإرسال
+
+                    </button>
+
+                    <button type="button"
+                            data-close-dialog
+                            class="admin-btn secondary"
+                            autofocus>
+
+                        إلغاء
+
+                    </button>
+
+                </div>
+
+            </dialog>
+
+        {% endif %}
+
+
+    </form>
+
+</section>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+    {{ block.super }}
+
+    <script src="{% static 'dashboard/js/user-picker.js' %}"
+            defer></script>
+
+{% endblock %}

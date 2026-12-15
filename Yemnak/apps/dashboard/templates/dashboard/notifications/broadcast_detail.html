@@ -1,0 +1,312 @@
+{% extends "dashboard/base.html" %}
+{% load humanize %}
+
+{% block title %}
+تفاصيل حملة الإشعارات | يمناك
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-page-heading">
+
+    <div>
+
+        <span class="admin-eyebrow">سجل الإرسال</span>
+
+        <h1>تفاصيل حملة الإشعارات</h1>
+
+        <p>متابعة المستلمين وحالات قراءة الإشعار.</p>
+
+    </div>
+
+    <a href="{% url 'dashboard:broadcasts_list' %}"
+       class="admin-btn secondary">
+
+        <i class="bi bi-arrow-right"></i>
+        العودة لسجل الإرسال
+
+    </a>
+
+</div>
+
+{% include "dashboard/notifications/navigation.html" %}
+
+<section class="admin-stats-grid">
+
+    <article class="admin-stat-card">
+
+        <div class="admin-stat-icon blue">
+
+            <i class="bi bi-people"></i>
+
+        </div>
+
+        <span>المستلمون عند الإرسال</span>
+
+        <strong>{{ broadcast.recipients_count }}</strong>
+
+    </article>
+
+    <article class="admin-stat-card">
+
+        <div class="admin-stat-icon green">
+
+            <i class="bi bi-check2-all"></i>
+
+        </div>
+
+        <span>مقروءة</span>
+
+        <strong>{{ statistics.read_count }}</strong>
+
+    </article>
+
+    <article class="admin-stat-card">
+
+        <div class="admin-stat-icon gold">
+
+            <i class="bi bi-envelope"></i>
+
+        </div>
+
+        <span>غير مقروءة</span>
+
+        <strong>{{ statistics.unread_count }}</strong>
+
+    </article>
+
+    <article class="admin-stat-card">
+
+        <div class="admin-stat-icon purple">
+
+            <i class="bi bi-graph-up"></i>
+
+        </div>
+
+        <span>نسبة القراءة المسجلة</span>
+
+        <strong>{{ read_percentage|floatformat:1 }}%</strong>
+
+    </article>
+
+</section>
+
+<section class="admin-panel">
+
+    <div class="admin-panel-header">
+
+        <div>
+
+            <h2>{{ broadcast.title }}</h2>
+
+            <p>حملة رقم #{{ broadcast.pk }}</p>
+
+        </div>
+
+        <span class="admin-status green">
+
+            تم الإرسال
+
+        </span>
+
+    </div>
+
+    <div class="admin-detail-grid">
+
+        <div class="admin-detail-item">
+
+            <span>الفئة المستهدفة</span>
+
+            <strong>{{ broadcast.get_audience_display }}</strong>
+
+        </div>
+
+        <div class="admin-detail-item">
+
+            <span>المرسل</span>
+
+            <strong>
+
+                {{ broadcast.sender.username|default:"النظام" }}
+
+            </strong>
+
+        </div>
+
+        <div class="admin-detail-item">
+
+            <span>تاريخ الإرسال</span>
+
+            <strong>
+
+                {{ broadcast.created_at|date:"Y/m/d - H:i" }}
+
+            </strong>
+
+        </div>
+
+        {% if broadcast.target_user %}
+
+            <div class="admin-detail-item">
+
+                <span>المستخدم المستهدف</span>
+
+                <strong>{{ broadcast.target_user.username }}</strong>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <div class="admin-event-notes">
+
+        {{ broadcast.message|linebreaksbr }}
+
+    </div>
+
+    <div class="admin-broadcast-progress">
+
+        <div>
+
+            <span>نسبة القراءة</span>
+
+            <strong>{{ read_percentage|floatformat:1 }}%</strong>
+
+        </div>
+
+        <progress value="{{ read_percentage|floatformat:'1u' }}"
+                  max="100">
+
+        </progress>
+
+    </div>
+
+</section>
+
+<section class="admin-panel">
+
+    <div class="admin-panel-header">
+
+        <div>
+            <h2>المستلمون</h2>
+            <p>حالة قراءة كل مستخدم للإشعار</p>
+        </div>
+
+        <i class="bi bi-people"></i>
+
+    </div>
+
+    <div class="admin-table-wrapper">
+
+        <table class="admin-table">
+
+            <thead>
+
+                <tr>
+                    <th>المستخدم</th>
+                    <th>نوع الحساب</th>
+                    <th>حالة القراءة</th>
+                    <th>وقت القراءة</th>
+                    <th>الحساب</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for notification in page_obj %}
+
+                    <tr>
+
+                        <td>
+
+                            {{ notification.recipient.username }}
+
+                        </td>
+
+                        <td>
+
+                            {{ notification.recipient.get_role_display }}
+
+                        </td>
+
+                        <td>
+
+                            {% if notification.is_read %}
+
+                                <span class="admin-status green">
+
+                                    مقروء
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="admin-status gold">
+
+                                    غير مقروء
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if notification.read_at %}
+
+                                {{ notification.read_at|date:"Y/m/d - H:i" }}
+
+                            {% else %}
+
+                                —
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            <a href="{% url 'dashboard:user_detail' notification.recipient.pk %}"
+                               class="admin-action-button"
+                               aria-label="عرض حساب المستخدم">
+
+                                <i class="bi bi-person"></i>
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+
+                        <td colspan="5">
+
+                            <div class="admin-list-empty">
+
+                                <h3>لا توجد سجلات مستلمين</h3>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% include "dashboard/components/pagination.html" %}
+
+</section>
+
+{% endblock %}

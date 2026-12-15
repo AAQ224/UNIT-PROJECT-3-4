@@ -1,0 +1,233 @@
+{% extends "dashboard/base.html" %}
+{% load humanize %}
+
+{% block title %}
+سجل الإشعارات المرسلة | يمناك
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-page-heading">
+
+    <div>
+
+        <span class="admin-eyebrow">النظام</span>
+
+        <h1>سجل الإرسال</h1>
+
+        <p>متابعة جميع حملات الإشعارات الإدارية السابقة.</p>
+
+    </div>
+
+    <a href="{% url 'dashboard:notification_send' %}"
+       class="admin-btn primary">
+
+        <i class="bi bi-send"></i>
+        إرسال إشعار جديد
+
+    </a>
+
+</div>
+
+{% include "dashboard/notifications/navigation.html" %}
+
+<section class="admin-panel">
+
+    <div class="admin-panel-header">
+
+        <div>
+            <h2>حملات الإشعارات</h2>
+            <p>{{ total_results }} حملة مسجلة</p>
+        </div>
+
+        <i class="bi bi-clock-history"></i>
+
+    </div>
+
+    <form method="get"
+          class="admin-filter-form">
+
+        <div class="admin-filter-field search-field">
+
+            <label for="search">البحث</label>
+
+            <div class="admin-search-input">
+
+                <i class="bi bi-search"></i>
+
+                <input type="search"
+                       name="q"
+                       id="search"
+                       value="{{ search }}"
+                       placeholder="عنوان الإشعار...">
+
+            </div>
+
+        </div>
+
+        <div class="admin-filter-field">
+
+            <label for="audience">الفئة المستهدفة</label>
+
+            <select name="audience" id="audience">
+
+                <option value="">جميع الفئات</option>
+
+                {% for value, label in audience_choices %}
+
+                    <option value="{{ value }}"
+                        {% if selected_audience == value %}selected{% endif %}>
+
+                        {{ label }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <div class="admin-filter-actions">
+
+            <button type="submit"
+                    class="admin-btn primary">
+
+                <i class="bi bi-funnel"></i>
+                تصفية
+
+            </button>
+
+            <a href="{% url 'dashboard:broadcasts_list' %}"
+               class="admin-btn secondary">
+
+                إعادة ضبط
+
+            </a>
+
+        </div>
+
+    </form>
+
+    <div class="admin-table-wrapper">
+
+        <table class="admin-table">
+
+            <thead>
+
+                <tr>
+                    <th>عنوان الإشعار</th>
+                    <th>الفئة المستهدفة</th>
+                    <th>المرسل</th>
+                    <th>المستلمون</th>
+                    <th>مقروءة</th>
+                    <th>غير مقروءة</th>
+                    <th>تاريخ الإرسال</th>
+                    <th>التفاصيل</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for broadcast in page_obj %}
+
+                    <tr>
+
+                        <td>
+
+                            <strong>{{ broadcast.title }}</strong>
+
+                        </td>
+
+                        <td>
+
+                            {{ broadcast.get_audience_display }}
+
+                        </td>
+
+                        <td>
+
+                            {{ broadcast.sender.username|default:"النظام" }}
+
+                        </td>
+
+                        <td>
+
+                            {{ broadcast.recipients_count|intcomma }}
+
+                        </td>
+
+                        <td>
+
+                            <span class="admin-status green">
+
+                                {{ broadcast.read_count }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <span class="admin-status gold">
+
+                                {{ broadcast.unread_count }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            {{ broadcast.created_at|date:"Y/m/d - H:i" }}
+
+                        </td>
+
+                        <td>
+
+                            <a href="{% url 'dashboard:broadcast_detail' broadcast.pk %}"
+                               class="admin-action-button"
+                               aria-label="تفاصيل {{ broadcast.title }}">
+
+                                <i class="bi bi-eye"></i>
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+
+                        <td colspan="8">
+
+                            <div class="admin-list-empty">
+
+                                <i class="bi bi-send"></i>
+
+                                <h3>لا توجد حملات إشعارات</h3>
+
+                                <p>ستظهر هنا حملات الإشعارات المرسلة.</p>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% include "dashboard/components/pagination.html" %}
+
+</section>
+
+{% endblock %}
