@@ -1,0 +1,60 @@
+{% extends "providers/provider_base.html" %}
+
+{% block title %}ملفي التجاري | يمناك{% endblock %}
+
+{% block provider_content %}
+
+<header class="pv-header pv-header-row">
+    <h1>ملفي التجاري</h1>
+    <div class="pv-actions">
+        <a href="{% url 'providers:profile_edit' %}" class="btn btn-gold"><i class="bi bi-pencil"></i> تعديل الملف</a>
+    </div>
+</header>
+
+<section class="pv-card pv-profile-hero">
+    <div class="pv-cover" aria-hidden="true"><i class="bi bi-image"></i></div>
+    <div class="pv-profile-id">
+        <div class="pv-logo-placeholder pv-logo-lg" aria-hidden="true"><i class="bi bi-shop"></i></div>
+        <div>
+            <h2>{{ provider.business_name|default:"اسم النشاط غير محدد" }}</h2>
+            <div class="pv-badges">
+                <span class="pv-badge pv-badge-muted">{{ provider.status_label|default:"غير مكتمل" }}</span>
+                <span class="pv-badge pv-badge-muted"><i class="bi bi-patch-check"></i> {{ provider.verification_label|default:"غير موثّق" }}</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="pv-grid">
+
+    <section class="pv-card">
+        <h2>عن النشاط</h2>
+        <p>{{ provider.description|default:"لم تتم إضافة وصف بعد." }}</p>
+    </section>
+
+    <section class="pv-card">
+        <h2>الموقع والتغطية</h2>
+        <dl class="pv-dl">
+            <div><dt>المدينة</dt><dd>{{ provider.city|default:"—" }}</dd></div>
+            <div><dt>العنوان</dt><dd>{{ provider.address|default:"—" }}</dd></div>
+            <div><dt>نطاق التغطية</dt><dd>{% if provider.coverage_radius_km %}{{ provider.coverage_radius_km }} كم{% else %}—{% endif %}</dd></div>
+        </dl>
+        <div class="pv-map-placeholder" id="provider-map" aria-label="مكان الخريطة">
+            <i class="bi bi-geo-alt"></i> الخريطة ستظهر هنا
+        </div>
+    </section>
+
+    <section class="pv-card">
+        <h2>معلومات التواصل</h2>
+        <dl class="pv-dl">
+            <div><dt>الجوال</dt><dd dir="ltr" class="pv-ltr">{{ provider.phone|default:"—" }}</dd></div>
+            <div><dt>البريد العام</dt><dd dir="ltr" class="pv-ltr">{{ provider.public_email|default:"—" }}</dd></div>
+            <div><dt>إنستغرام</dt><dd>{{ provider.instagram|default:"—" }}</dd></div>
+            <div><dt>منصة X</dt><dd>{{ provider.x_url|default:"—" }}</dd></div>
+            <div><dt>الموقع</dt><dd>{{ provider.website|default:"—" }}</dd></div>
+        </dl>
+    </section>
+
+</div>
+
+{% endblock %}
