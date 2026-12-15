@@ -1,0 +1,391 @@
+{% extends "dashboard/base.html" %}
+{% load humanize %}
+
+{% block title %}
+إدارة المناسبات | يمناك
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-page-heading">
+
+    <div>
+        <span class="admin-eyebrow">إدارة المنصة</span>
+
+        <h1>المناسبات</h1>
+
+        <p>متابعة جميع مناسبات العملاء في منصة يمناك.</p>
+    </div>
+
+    <div class="admin-date">
+        <i class="bi bi-calendar-event"></i>
+        {{ total_results }} مناسبة
+    </div>
+
+</div>
+
+<!-- Statistics -->
+
+<section class="admin-stats-grid">
+
+    <article class="admin-stat-card">
+
+        <div class="admin-stat-icon green">
+            <i class="bi bi-calendar-event"></i>
+        </div>
+
+        <span>إجمالي المناسبات</span>
+
+        <strong>{{ statistics.total_events }}</strong>
+
+        <small>جميع المناسبات المسجلة</small>
+
+    </article>
+
+    <article class="admin-stat-card">
+
+        <div class="admin-stat-icon blue">
+            <i class="bi bi-calendar-check"></i>
+        </div>
+
+        <span>المناسبات القادمة</span>
+
+        <strong>{{ statistics.upcoming_events }}</strong>
+
+        <small>اليوم والمواعيد المستقبلية</small>
+
+    </article>
+
+    <article class="admin-stat-card">
+
+        <div class="admin-stat-icon purple">
+            <i class="bi bi-clock-history"></i>
+        </div>
+
+        <span>المناسبات السابقة</span>
+
+        <strong>{{ statistics.past_events }}</strong>
+
+        <small>المناسبات التي مضى موعدها</small>
+
+    </article>
+
+    <article class="admin-stat-card">
+
+        <div class="admin-stat-icon gold">
+            <i class="bi bi-wallet2"></i>
+        </div>
+
+        <span>إجمالي الميزانيات المخططة</span>
+
+        <strong>
+            {{ statistics.total_budget|default_if_none:0|floatformat:0|intcomma }}
+        </strong>
+
+        <small>ريال سعودي — ليست إيرادات المنصة</small>
+
+    </article>
+
+</section>
+
+<!-- Events List -->
+
+<section class="admin-panel">
+
+    <div class="admin-panel-header">
+
+        <div>
+            <h2>قائمة المناسبات</h2>
+            <p>البحث والتصفية ومتابعة تفاصيل المناسبات</p>
+        </div>
+
+        <i class="bi bi-calendar3"></i>
+
+    </div>
+
+    <!-- Filters -->
+
+    <form method="get" class="admin-filter-form">
+
+        <div class="admin-filter-field search-field">
+
+            <label for="search">البحث</label>
+
+            <div class="admin-search-input">
+
+                <i class="bi bi-search"></i>
+
+                <input type="search"
+                       name="q"
+                       id="search"
+                       value="{{ search }}"
+                       placeholder="اسم المناسبة أو العميل...">
+
+            </div>
+
+        </div>
+
+        <div class="admin-filter-field">
+
+            <label for="type">نوع المناسبة</label>
+
+            <select name="type" id="type">
+
+                <option value="">جميع الأنواع</option>
+
+                {% for value, label in event_types %}
+
+                    <option value="{{ value }}"
+                        {% if selected_type == value %}selected{% endif %}>
+
+                        {{ label }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <div class="admin-filter-field">
+
+            <label for="status">الموعد</label>
+
+            <select name="status" id="status">
+
+                <option value="">جميع المواعيد</option>
+
+                <option value="upcoming"
+                    {% if selected_status == "upcoming" %}selected{% endif %}>
+                    قادمة
+                </option>
+
+                <option value="past"
+                    {% if selected_status == "past" %}selected{% endif %}>
+                    سابقة
+                </option>
+
+            </select>
+
+        </div>
+
+        <div class="admin-filter-field">
+
+            <label for="sort">الترتيب</label>
+
+            <select name="sort" id="sort">
+
+                <option value="newest"
+                    {% if selected_sort == "newest" %}selected{% endif %}>
+                    الأحدث إنشاءً
+                </option>
+
+                <option value="oldest"
+                    {% if selected_sort == "oldest" %}selected{% endif %}>
+                    الأقدم إنشاءً
+                </option>
+
+                <option value="nearest"
+                    {% if selected_sort == "nearest" %}selected{% endif %}>
+                    تاريخ المناسبة تصاعديًا
+                </option>
+
+                <option value="budget_high"
+                    {% if selected_sort == "budget_high" %}selected{% endif %}>
+                    الأعلى ميزانية
+                </option>
+
+                <option value="guests_high"
+                    {% if selected_sort == "guests_high" %}selected{% endif %}>
+                    الأكثر ضيوفًا
+                </option>
+
+            </select>
+
+        </div>
+
+        <div class="admin-filter-actions">
+
+            <button type="submit" class="admin-btn primary">
+                <i class="bi bi-funnel"></i>
+                تصفية
+            </button>
+
+            <a href="{% url 'dashboard:events_list' %}"
+               class="admin-btn secondary">
+
+                <i class="bi bi-arrow-counterclockwise"></i>
+                إعادة ضبط
+
+            </a>
+
+        </div>
+
+    </form>
+
+    <!-- Table -->
+
+    <div class="admin-table-wrapper">
+
+        <table class="admin-table">
+
+            <thead>
+
+                <tr>
+                    <th>المناسبة</th>
+                    <th>العميل</th>
+                    <th>النوع</th>
+                    <th>التاريخ</th>
+                    <th>الضيوف</th>
+                    <th>الميزانية</th>
+                    <th>الموعد</th>
+                    <th>الإجراءات</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for event in page_obj %}
+
+                <tr>
+
+                    <td>
+
+                        <div class="admin-table-user">
+
+                            <div class="admin-avatar">
+
+                                <i class="bi bi-calendar-event"></i>
+
+                            </div>
+
+                            <div>
+
+                                <strong>{{ event.title }}</strong>
+
+                                <small>#{{ event.pk }}</small>
+
+                            </div>
+
+                        </div>
+
+                    </td>
+
+                    <td>
+
+                        <a href="{% url 'dashboard:user_detail' event.owner.pk %}"
+                           class="admin-text-link">
+
+                            {{ event.owner.get_full_name|default:event.owner.username }}
+
+                        </a>
+
+                    </td>
+
+                    <td>
+
+                        <span class="admin-status gold">
+                            {{ event.get_event_type_display }}
+                        </span>
+
+                    </td>
+
+                    <td>
+                        {{ event.date|date:"Y/m/d" }}
+                    </td>
+
+                    <td>
+                        {{ event.guests_count|intcomma }}
+                    </td>
+
+                    <td>
+
+                        {% if event.budget != None %}
+
+                            {{ event.budget|floatformat:2|intcomma }} ر.س
+
+                        {% else %}
+
+                            غير محددة
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if event.date >= today %}
+
+                            <span class="admin-status green">
+                                قادمة
+                            </span>
+
+                        {% else %}
+
+                            <span class="admin-status neutral">
+                                سابقة
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        <a href="{% url 'dashboard:event_detail' event.pk %}"
+                           class="admin-action-button"
+                           title="عرض تفاصيل المناسبة"
+                           aria-label="عرض تفاصيل {{ event.title }}">
+
+                            <i class="bi bi-eye"></i>
+
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="8">
+
+                        <div class="admin-list-empty">
+
+                            <i class="bi bi-calendar-x"></i>
+
+                            <h3>لا توجد مناسبات</h3>
+
+                            <p>
+                                لا توجد مناسبات مطابقة لخيارات البحث والتصفية.
+                            </p>
+
+                            <a href="{% url 'dashboard:events_list' %}"
+                               class="admin-btn secondary">
+
+                                عرض جميع المناسبات
+
+                            </a>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% include "dashboard/components/pagination.html" %}
+
+</section>
+
+{% endblock %}
