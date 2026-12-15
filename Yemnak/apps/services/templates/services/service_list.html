@@ -1,0 +1,108 @@
+{% extends "providers/provider_base.html" %}
+{% load static %}
+
+{% block title %}خدماتي | يمناك{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'services/css/style.css' %}">
+{% endblock %}
+
+{% block provider_content %}
+
+<header class="pv-header pv-header-row">
+    <div>
+        <h1>خدماتي</h1>
+        <p>أدر خدماتك وأسعارها وحالة نشرها.</p>
+    </div>
+    <span class="btn btn-gold sv-disabled" aria-disabled="true"><i class="bi bi-plus-lg"></i> إضافة خدمة <small>قريباً</small></span>
+</header>
+
+<form method="get" class="pv-card sv-filters" role="search" aria-label="بحث وتصفية الخدمات">
+    <div class="pv-field">
+        <label for="{{ form.q.id_for_label }}">{{ form.q.label }}</label>
+        {{ form.q }}
+    </div>
+    <div class="pv-field">
+        <label for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
+        {{ form.category }}
+    </div>
+    <div class="pv-field">
+        <label for="{{ form.status.id_for_label }}">{{ form.status.label }}</label>
+        {{ form.status }}
+    </div>
+    <div class="pv-field">
+        <label for="{{ form.sort.id_for_label }}">{{ form.sort.label }}</label>
+        {{ form.sort }}
+    </div>
+    <div class="sv-filter-actions">
+        <button type="submit" class="btn btn-primary">تطبيق</button>
+        {% if has_filters %}<a href="{% url 'providers:services' %}" class="btn btn-outline">مسح التصفية</a>{% endif %}
+    </div>
+</form>
+
+{% if form.errors %}
+<p class="pv-error" role="alert">بعض خيارات التصفية غير صالحة وتم تجاهلها.</p>
+{% endif %}
+
+<section class="pv-card" aria-label="قائمة الخدمات">
+
+    {% if page_obj.object_list %}
+
+    <p class="pv-muted sv-count">{{ paginator.count }} خدمة</p>
+
+    {# TODO: عمود صورة الخدمة والتوفر بعد اعتماد الموديلات. #}
+    <div class="sv-table-wrap">
+        <table class="sv-table">
+            <thead>
+                <tr>
+                    <th>الخدمة</th>
+                    <th>الفئة</th>
+                    <th>السعر</th>
+                    <th>الحالة</th>
+                    <th>الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for service in page_obj %}
+                <tr>
+                    <td>{{ service.name }}</td>
+                    <td>{{ service.category }}</td>
+                    <td>{{ service.base_price }} ر.س / {{ service.get_pricing_unit_display }}</td>
+                    <td>{{ service.get_status_display }}</td>
+                    <td class="sv-row-actions">
+                        <span class="sv-disabled" aria-disabled="true"><i class="bi bi-pencil"></i> تعديل</span>
+                        <span class="sv-disabled" aria-disabled="true"><i class="bi bi-eye"></i> معاينة</span>
+                        <span class="sv-disabled" aria-disabled="true"><i class="bi bi-trash"></i> حذف</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <nav class="sv-pagination" aria-label="التنقل بين الصفحات">
+        {% if page_obj.has_previous %}
+        <a class="btn btn-outline" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}">السابق</a>
+        {% endif %}
+        <span>صفحة {{ page_obj.number }} من {{ paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+        <a class="btn btn-outline" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}">التالي</a>
+        {% endif %}
+    </nav>
+    {% endif %}
+
+    {% elif has_filters %}
+
+    {% include "providers/partials/empty_state.html" with icon="bi-search" title="لا توجد نتائج مطابقة" text="جرّب تغيير البحث أو مسح التصفية." %}
+
+    {% else %}
+
+    {% include "providers/partials/empty_state.html" with icon="bi-briefcase" title="لا توجد خدمات بعد" text="ستظهر هنا خدماتك بعد تفعيل إدارة الخدمات." %}
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

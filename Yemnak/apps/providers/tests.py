@@ -18,6 +18,7 @@ PRIVATE_URLS = [
     "providers:bookings",
     "providers:calendar",
     "providers:analytics",
+    "providers:services",
 ]
 
 
