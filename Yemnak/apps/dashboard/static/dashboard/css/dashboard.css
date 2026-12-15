@@ -1317,3 +1317,96 @@
         flex: 1;
     }
 }
+
+/* =========================================
+   EVENT MANAGEMENT
+========================================= */
+
+.admin-text-link {
+    color: var(--admin-text);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.admin-text-link:hover {
+    color: #bd9b60;
+    text-decoration: underline;
+}
+
+.admin-event-notes {
+    padding: 25px;
+    color: var(--admin-text);
+    font-size: 14px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+.admin-muted {
+    color: var(--admin-muted);
+}
+
+/* Mini Statistics */
+
+.admin-mini-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    padding: 22px;
+}
+
+.admin-mini-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px;
+
+    background: var(--admin-hover);
+    border: 1px solid var(--admin-border);
+    border-radius: 10px;
+}
+
+.admin-mini-stat span {
+    color: var(--admin-muted);
+    font-size: 12px;
+}
+
+.admin-mini-stat strong {
+    color: var(--admin-text);
+    font-size: 23px;
+    overflow-wrap: anywhere;
+}
+
+.admin-panel-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 18px 22px;
+    border-top: 1px solid var(--admin-border);
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+
+    .admin-mini-stats {
+        grid-template-columns: 1fr;
+        padding: 15px;
+        gap: 10px;
+    }
+
+    .admin-mini-stat {
+        padding: 14px;
+    }
+
+    .admin-event-notes {
+        padding: 18px;
+    }
+
+    .admin-panel-footer {
+        padding: 15px;
+    }
+
+    .admin-panel-header {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+}

@@ -59,10 +59,13 @@
             <span>الخدمات</span>
         </span>
 
-        <span class="admin-nav-link disabled">
-            <i class="bi bi-calendar-event"></i>
-            <span>المناسبات</span>
-        </span>
+        <a href="{% url 'dashboard:events_list' %}"
+            class="admin-nav-link {% if request.resolver_match.url_name == 'events_list' or request.resolver_match.url_name == 'event_detail' %}active{% endif %}">
+
+                <i class="bi bi-calendar-event"></i>
+                <span>المناسبات</span>
+
+        </a>
 
         <span class="admin-nav-link disabled">
             <i class="bi bi-calendar-check"></i>

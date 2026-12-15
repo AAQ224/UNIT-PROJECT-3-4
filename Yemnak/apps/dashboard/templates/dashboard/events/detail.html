@@ -1,0 +1,386 @@
+{% extends "dashboard/base.html" %}
+{% load humanize %}
+
+{% block title %}
+تفاصيل المناسبة | يمناك
+{% endblock %}
+
+{% block content %}
+
+<!-- Page Heading -->
+
+<div class="admin-page-heading">
+
+    <div>
+
+        <span class="admin-eyebrow">
+            إدارة المناسبات
+        </span>
+
+        <h1>تفاصيل المناسبة</h1>
+
+        <p>عرض معلومات المناسبة وصاحبها.</p>
+
+    </div>
+
+    <a href="{% url 'dashboard:events_list' %}"
+       class="admin-btn secondary">
+
+        <i class="bi bi-arrow-right"></i>
+        العودة للمناسبات
+
+    </a>
+
+</div>
+
+
+<!-- Event Profile -->
+
+<section class="admin-panel">
+
+    <div class="admin-user-profile">
+
+        <div class="admin-avatar admin-avatar-large">
+
+            <i class="bi bi-calendar-event"></i>
+
+        </div>
+
+        <div class="admin-user-identity">
+
+            <h2>{{ event.title }}</h2>
+
+            <p>مناسبة رقم #{{ event.pk }}</p>
+
+            <div class="admin-user-badges">
+
+                <span class="admin-status gold">
+
+                    {{ event.get_event_type_display }}
+
+                </span>
+
+                {% if event.date == today %}
+
+                    <span class="admin-status blue">
+                        اليوم
+                    </span>
+
+                {% elif event.date > today %}
+
+                    <span class="admin-status green">
+                        قادمة
+                    </span>
+
+                {% else %}
+
+                    <span class="admin-status neutral">
+                        سابقة
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Event Information -->
+
+    <div class="admin-detail-grid">
+
+        <div class="admin-detail-item">
+
+            <span>رقم المناسبة</span>
+
+            <strong>#{{ event.pk }}</strong>
+
+        </div>
+
+        <div class="admin-detail-item">
+
+            <span>عنوان المناسبة</span>
+
+            <strong>{{ event.title }}</strong>
+
+        </div>
+
+        <div class="admin-detail-item">
+
+            <span>نوع المناسبة</span>
+
+            <strong>{{ event.get_event_type_display }}</strong>
+
+        </div>
+
+        <div class="admin-detail-item">
+
+            <span>تاريخ المناسبة</span>
+
+            <strong>{{ event.date|date:"Y/m/d" }}</strong>
+
+        </div>
+
+        <div class="admin-detail-item">
+
+            <span>الوقت المتبقي</span>
+
+            <strong>
+
+                {% if days_left > 0 %}
+
+                    {{ days_left }} يوم
+
+                {% elif days_left == 0 %}
+
+                    اليوم
+
+                {% else %}
+
+                    مضى موعد المناسبة
+
+                {% endif %}
+
+            </strong>
+
+        </div>
+
+        <div class="admin-detail-item">
+
+            <span>عدد الضيوف</span>
+
+            <strong>
+
+                {{ event.guests_count|intcomma }} ضيف
+
+            </strong>
+
+        </div>
+
+        <div class="admin-detail-item">
+
+            <span>الميزانية المخططة</span>
+
+            <strong>
+
+                {% if event.budget != None %}
+
+                    {{ event.budget|floatformat:2|intcomma }} ر.س
+
+                {% else %}
+
+                    غير محددة
+
+                {% endif %}
+
+            </strong>
+
+        </div>
+
+        <div class="admin-detail-item">
+
+            <span>موقع المناسبة</span>
+
+            <strong>{{ event.location }}</strong>
+
+        </div>
+
+        <div class="admin-detail-item">
+
+            <span>تاريخ إنشاء المناسبة</span>
+
+            <strong>
+
+                {{ event.created_at|date:"Y/m/d - H:i" }}
+
+            </strong>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- Event Owner -->
+
+<section class="admin-panel">
+
+    <div class="admin-panel-header">
+
+        <div>
+
+            <h2>صاحب المناسبة</h2>
+
+            <p>بيانات العميل المسؤول عن المناسبة</p>
+
+        </div>
+
+        <i class="bi bi-person"></i>
+
+    </div>
+
+    <div class="admin-user-profile">
+
+        <div class="admin-avatar">
+
+            {{ event.owner.username|first|upper }}
+
+        </div>
+
+        <div class="admin-user-identity">
+
+            <h2>
+
+                {{ event.owner.get_full_name|default:event.owner.username }}
+
+            </h2>
+
+            <p>@{{ event.owner.username }}</p>
+
+            <div class="admin-user-badges">
+
+                {% if event.owner.is_active %}
+
+                    <span class="admin-status green">
+                        حساب نشط
+                    </span>
+
+                {% else %}
+
+                    <span class="admin-status red">
+                        حساب معطل
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <a href="{% url 'dashboard:user_detail' event.owner.pk %}"
+           class="admin-btn secondary">
+
+            <i class="bi bi-person-vcard"></i>
+            عرض حساب العميل
+
+        </a>
+
+    </div>
+
+    <div class="admin-detail-grid">
+
+        <div class="admin-detail-item">
+
+            <span>رقم العميل</span>
+
+            <strong>#{{ event.owner.pk }}</strong>
+
+        </div>
+
+        <div class="admin-detail-item">
+
+            <span>البريد الإلكتروني</span>
+
+            <strong dir="ltr">
+
+                {{ event.owner.email|default:"—" }}
+
+            </strong>
+
+        </div>
+
+        <div class="admin-detail-item">
+
+            <span>تاريخ تسجيل العميل</span>
+
+            <strong>
+
+                {{ event.owner.date_joined|date:"Y/m/d" }}
+
+            </strong>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- Event Notes -->
+
+<section class="admin-panel">
+
+    <div class="admin-panel-header">
+
+        <div>
+
+            <h2>ملاحظات المناسبة</h2>
+
+            <p>الملاحظات التي أضافها العميل</p>
+
+        </div>
+
+        <i class="bi bi-journal-text"></i>
+
+    </div>
+
+    <div class="admin-event-notes">
+
+        {% if event.notes %}
+
+            {{ event.notes|linebreaksbr }}
+
+        {% else %}
+
+            <span class="admin-muted">
+
+                لا توجد ملاحظات لهذه المناسبة.
+
+            </span>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+<!-- Services and Bookings -->
+
+<section class="admin-panel">
+
+    <div class="admin-panel-header">
+
+        <div>
+
+            <h2>الخدمات والحجوزات</h2>
+
+            <p>الخدمات وطلبات الحجز المرتبطة بالمناسبة</p>
+
+        </div>
+
+        <i class="bi bi-calendar-check"></i>
+
+    </div>
+
+    <div class="admin-list-empty">
+
+        <i class="bi bi-hourglass-split"></i>
+
+        <h3>بانتظار ربط نظام الحجوزات</h3>
+
+        <p>
+
+            ستظهر الخدمات والحجوزات المرتبطة بهذه المناسبة
+            بعد اكتمال التكامل مع نظام مزودي الخدمات والحجوزات.
+
+        </p>
+
+    </div>
+
+</section>
+
+{% endblock %}
