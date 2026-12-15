@@ -32,3 +32,38 @@ def service_list(request):
         "has_filters": any(filters.get(k) for k in ("q", "category", "status")),
     }
     return render(request, "services/service_list.html", context)
+
+
+from django.contrib import messages
+from django.http import Http404
+from django.shortcuts import redirect
+
+from .provider_forms import ServiceForm
+
+
+@provider_required
+def service_create(request):
+    if request.method == "POST":
+        form = ServiceForm(request.POST, request.FILES)
+        if form.is_valid():
+            # TODO: حفظ الخدمة بعد اعتماد الموديلات:
+            # Service.objects.create(provider=..., details=form.get_details(), ...)
+            messages.info(
+                request,
+                "البيانات صحيحة. سيتم تفعيل الحفظ بعد اعتماد قاعدة البيانات.",
+            )
+            return redirect("providers:service_create")
+        messages.error(request, "تحقق من الحقول المظللة وأعد المحاولة.")
+    else:
+        form = ServiceForm()
+    return render(
+        request, "services/service_form.html",
+        {"form": form, "page_title": "إضافة خدمة"},
+    )
+
+
+@provider_required
+def service_edit(request, pk):
+    # TODO: بعد الموديلات: خدمة هذا المزوّد فقط، وأي خدمة غيره ترجع 404:
+    # service = get_object_or_404(Service, pk=pk, provider__user=request.user)
+    raise Http404("Service not found")

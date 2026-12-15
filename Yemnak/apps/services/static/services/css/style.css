@@ -33,3 +33,9 @@
     gap: 14px;
     margin-top: 18px;
 }
+
+/* Service form (sv-) */
+
+.sv-category[hidden] { display: none; }
+.pv-check { width: 20px; height: 20px; accent-color: var(--accent); }
+.pv-field:has(.pv-check) { flex-direction: row; align-items: center; gap: 10px; }

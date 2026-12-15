@@ -15,7 +15,7 @@
         <h1>خدماتي</h1>
         <p>أدر خدماتك وأسعارها وحالة نشرها.</p>
     </div>
-    <span class="btn btn-gold sv-disabled" aria-disabled="true"><i class="bi bi-plus-lg"></i> إضافة خدمة <small>قريباً</small></span>
+    <a href="{% url 'providers:service_create' %}" class="btn btn-gold"><i class="bi bi-plus-lg"></i> إضافة خدمة</a>
 </header>
 
 <form method="get" class="pv-card sv-filters" role="search" aria-label="بحث وتصفية الخدمات">
