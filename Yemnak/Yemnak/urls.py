@@ -31,6 +31,7 @@ urlpatterns = [
     path("bookings/", include("apps.bookings.urls")),
     path("reviews/", include("apps.reviews.urls")),
     path("notifications/", include("apps.notifications.urls")),
+    path("dashboard/", include("apps.dashboard.urls")),
 ]
 
 

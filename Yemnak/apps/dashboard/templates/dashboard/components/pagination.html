@@ -1,0 +1,57 @@
+{% if page_obj.paginator.count %}
+
+<div class="admin-pagination">
+
+    <span class="admin-pagination-info">
+
+        عرض
+        {{ page_obj.start_index }}
+        إلى
+        {{ page_obj.end_index }}
+        من أصل
+        {{ page_obj.paginator.count }}
+
+    </span>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+
+    <nav class="admin-pagination-links"
+         aria-label="التنقل بين الصفحات">
+
+        {% if page_obj.has_previous %}
+
+            <a href="?{% if query_params %}{{ query_params }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"
+               aria-label="الصفحة السابقة">
+
+                <i class="bi bi-chevron-right"></i>
+
+            </a>
+
+        {% endif %}
+
+        <span class="admin-current-page">
+
+            {{ page_obj.number }}
+            /
+            {{ page_obj.paginator.num_pages }}
+
+        </span>
+
+        {% if page_obj.has_next %}
+
+            <a href="?{% if query_params %}{{ query_params }}&amp;{% endif %}page={{ page_obj.next_page_number }}"
+               aria-label="الصفحة التالية">
+
+                <i class="bi bi-chevron-left"></i>
+
+            </a>
+
+        {% endif %}
+
+    </nav>
+
+    {% endif %}
+
+</div>
+
+{% endif %}

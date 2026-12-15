@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "apps.bookings",
     "apps.reviews",
     "apps.notifications",
+    "apps.dashboard.apps.DashboardConfig",
 ]
 
 MIDDLEWARE = [

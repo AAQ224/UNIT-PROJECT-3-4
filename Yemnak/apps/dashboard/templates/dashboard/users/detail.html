@@ -1,0 +1,307 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}
+تفاصيل المستخدم | يمناك
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-page-heading">
+
+    <div>
+        <span class="admin-eyebrow">إدارة الحسابات</span>
+        <h1>تفاصيل المستخدم</h1>
+        <p>عرض معلومات الحساب وإدارة حالته.</p>
+    </div>
+
+    <a href="{% url 'dashboard:users_list' %}"
+       class="admin-btn secondary">
+        <i class="bi bi-arrow-right"></i>
+        العودة للمستخدمين
+    </a>
+
+</div>
+
+<section class="admin-panel">
+
+    <div class="admin-user-profile">
+
+        <div class="admin-avatar admin-avatar-large">
+            {{ account.username|first|upper }}
+        </div>
+
+        <div class="admin-user-identity">
+
+            <h2>
+                {{ account.get_full_name|default:account.username }}
+            </h2>
+
+            <p>@{{ account.username }}</p>
+
+            <div class="admin-user-badges">
+
+                {% if account.is_superuser %}
+
+                    <span class="admin-status purple">
+                        مدير المنصة
+                    </span>
+
+                {% elif account.is_staff %}
+
+                    <span class="admin-status purple">
+                        موظف
+                    </span>
+
+                {% elif account.role == "provider" %}
+
+                    <span class="admin-status gold">
+                        مزود خدمة
+                    </span>
+
+                {% else %}
+
+                    <span class="admin-status blue">
+                        عميل
+                    </span>
+
+                {% endif %}
+
+                {% if account.is_active %}
+
+                    <span class="admin-status green">
+                        نشط
+                    </span>
+
+                {% else %}
+
+                    <span class="admin-status red">
+                        معطل
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% if not account.is_superuser and not account.is_staff %}
+
+            <a href="{% url 'dashboard:user_edit' account.pk %}"
+               class="admin-btn primary">
+
+                <i class="bi bi-pencil-square"></i>
+                تعديل البيانات
+
+            </a>
+
+        {% endif %}
+
+    </div>
+
+    <div class="admin-detail-grid">
+
+        <div class="admin-detail-item">
+            <span>رقم المستخدم</span>
+            <strong>#{{ account.pk }}</strong>
+        </div>
+
+        <div class="admin-detail-item">
+            <span>اسم المستخدم</span>
+            <strong>{{ account.username }}</strong>
+        </div>
+
+        <div class="admin-detail-item">
+            <span>الاسم الأول</span>
+            <strong>{{ account.first_name|default:"—" }}</strong>
+        </div>
+
+        <div class="admin-detail-item">
+            <span>اسم العائلة</span>
+            <strong>{{ account.last_name|default:"—" }}</strong>
+        </div>
+
+        <div class="admin-detail-item">
+            <span>البريد الإلكتروني</span>
+            <strong dir="ltr">
+                {{ account.email|default:"—" }}
+            </strong>
+        </div>
+
+        <div class="admin-detail-item">
+            <span>تاريخ التسجيل</span>
+            <strong>
+                {{ account.date_joined|date:"Y/m/d - H:i" }}
+            </strong>
+        </div>
+
+        <div class="admin-detail-item">
+            <span>آخر تسجيل دخول</span>
+            <strong>
+                {{ account.last_login|date:"Y/m/d - H:i"|default:"لم يسجل الدخول" }}
+            </strong>
+        </div>
+
+    </div>
+
+</section>
+
+<section class="admin-panel">
+
+    <div class="admin-panel-header">
+
+        <div>
+            <h2>نشاط المستخدم</h2>
+            <p>الخدمات والعمليات المرتبطة بالحساب</p>
+        </div>
+
+        <i class="bi bi-activity"></i>
+
+    </div>
+
+    <div class="admin-list-empty">
+
+        <i class="bi bi-diagram-3"></i>
+
+        <h3>بانتظار ربط الأنظمة</h3>
+
+        <p>
+            ستظهر بيانات المناسبات والخدمات والحجوزات
+            المرتبطة بهذا الحساب بعد اكتمال التكامل.
+        </p>
+
+    </div>
+
+</section>
+
+<section class="admin-panel">
+
+    <div class="admin-panel-header">
+
+        <div>
+            <h2>إدارة حالة الحساب</h2>
+            <p>التحكم في إمكانية تسجيل الدخول</p>
+        </div>
+
+        <i class="bi bi-shield-check"></i>
+
+    </div>
+
+    <div class="admin-account-actions">
+
+        {% if account.is_superuser or account.is_staff %}
+
+            <div>
+                <h3>حساب إداري محمي</h3>
+                <p>لا يمكن تعطيل الحسابات الإدارية من هذه الواجهة.</p>
+            </div>
+
+        {% else %}
+
+            <div>
+
+                {% if account.is_active %}
+
+                    <h3>تعطيل الحساب</h3>
+
+                    <p>
+                        منع المستخدم من تسجيل الدخول
+                        مع الاحتفاظ بجميع بياناته.
+                    </p>
+
+                {% else %}
+
+                    <h3>إعادة تفعيل الحساب</h3>
+
+                    <p>
+                        السماح للمستخدم بتسجيل الدخول مرة أخرى.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+            <button type="button"
+                    class="admin-btn {% if account.is_active %}danger{% else %}primary{% endif %}"
+                    data-open-dialog="account-status-dialog">
+
+                {% if account.is_active %}
+                    <i class="bi bi-person-x"></i>
+                    تعطيل الحساب
+                {% else %}
+                    <i class="bi bi-person-check"></i>
+                    تفعيل الحساب
+                {% endif %}
+
+            </button>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% if not account.is_superuser and not account.is_staff %}
+
+<dialog id="account-status-dialog"
+        class="admin-dialog"
+        aria-labelledby="account-dialog-title">
+
+    <div class="admin-dialog-icon {% if account.is_active %}red{% else %}green{% endif %}">
+
+        <i class="bi bi-exclamation-circle"></i>
+
+    </div>
+
+    <h2 id="account-dialog-title">
+
+        {% if account.is_active %}
+            تأكيد تعطيل الحساب
+        {% else %}
+            تأكيد تفعيل الحساب
+        {% endif %}
+
+    </h2>
+
+    <p>
+        هل أنت متأكد من
+        {% if account.is_active %}
+            تعطيل
+        {% else %}
+            تفعيل
+        {% endif %}
+        حساب <strong>{{ account.username }}</strong>؟
+    </p>
+
+    <div class="admin-dialog-actions">
+
+        <form method="post"
+              action="{% url 'dashboard:user_toggle_active' account.pk %}">
+
+            {% csrf_token %}
+
+            <input type="hidden"
+                   name="action"
+                   value="{% if account.is_active %}deactivate{% else %}activate{% endif %}">
+
+            <button type="submit"
+                    class="admin-btn {% if account.is_active %}danger{% else %}primary{% endif %}">
+                تأكيد
+            </button>
+
+        </form>
+
+        <form method="dialog">
+
+            <button class="admin-btn secondary" autofocus>
+                إلغاء
+            </button>
+
+        </form>
+
+    </div>
+
+</dialog>
+
+{% endif %}
+
+{% endblock %}

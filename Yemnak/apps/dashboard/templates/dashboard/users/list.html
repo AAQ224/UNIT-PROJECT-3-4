@@ -1,0 +1,321 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}
+إدارة المستخدمين | يمناك
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-page-heading">
+
+    <div>
+        <span class="admin-eyebrow">
+            إدارة الحسابات
+        </span>
+
+        <h1>المستخدمون</h1>
+
+        <p>
+            عرض وإدارة جميع الحسابات المسجلة في منصة يمناك.
+        </p>
+    </div>
+
+    <div class="admin-date">
+        <i class="bi bi-people"></i>
+        {{ total_results }} حساب
+    </div>
+
+</div>
+
+<section class="admin-panel">
+
+    <div class="admin-panel-header">
+
+        <div>
+            <h2>قائمة المستخدمين</h2>
+            <p>البحث والتصفية حسب نوع الحساب والحالة</p>
+        </div>
+
+        <i class="bi bi-person-lines-fill"></i>
+
+    </div>
+
+    <form method="get" class="admin-filter-form">
+
+        <div class="admin-filter-field search-field">
+
+            <label for="search">البحث</label>
+
+            <div class="admin-search-input">
+
+                <i class="bi bi-search"></i>
+
+                <input type="search"
+                       id="search"
+                       name="q"
+                       value="{{ search }}"
+                       placeholder="الاسم أو البريد الإلكتروني...">
+
+            </div>
+
+        </div>
+
+        <div class="admin-filter-field">
+
+            <label for="role">نوع الحساب</label>
+
+            <select name="role" id="role">
+
+                <option value="">جميع الأدوار</option>
+
+                <option value="customer"
+                    {% if selected_role == "customer" %}selected{% endif %}>
+                    عميل
+                </option>
+
+                <option value="provider"
+                    {% if selected_role == "provider" %}selected{% endif %}>
+                    مزود خدمة
+                </option>
+
+                <option value="admin"
+                    {% if selected_role == "admin" %}selected{% endif %}>
+                    مدير المنصة
+                </option>
+
+                <option value="staff"
+                    {% if selected_role == "staff" %}selected{% endif %}>
+                    موظف
+                </option>
+
+            </select>
+
+        </div>
+
+        <div class="admin-filter-field">
+
+            <label for="status">حالة الحساب</label>
+
+            <select name="status" id="status">
+
+                <option value="">جميع الحالات</option>
+
+                <option value="active"
+                    {% if selected_status == "active" %}selected{% endif %}>
+                    نشط
+                </option>
+
+                <option value="inactive"
+                    {% if selected_status == "inactive" %}selected{% endif %}>
+                    معطل
+                </option>
+
+            </select>
+
+        </div>
+
+        <div class="admin-filter-field">
+
+            <label for="sort">الترتيب</label>
+
+            <select name="sort" id="sort">
+
+                <option value="newest"
+                    {% if selected_sort == "newest" %}selected{% endif %}>
+                    الأحدث تسجيلًا
+                </option>
+
+                <option value="oldest"
+                    {% if selected_sort == "oldest" %}selected{% endif %}>
+                    الأقدم تسجيلًا
+                </option>
+
+                <option value="name"
+                    {% if selected_sort == "name" %}selected{% endif %}>
+                    اسم المستخدم
+                </option>
+
+            </select>
+
+        </div>
+
+        <div class="admin-filter-actions">
+
+            <button type="submit" class="admin-btn primary">
+                <i class="bi bi-funnel"></i>
+                تصفية
+            </button>
+
+            <a href="{% url 'dashboard:users_list' %}"
+               class="admin-btn secondary">
+
+                <i class="bi bi-arrow-counterclockwise"></i>
+
+                إعادة ضبط
+
+            </a>
+
+        </div>
+
+    </form>
+
+    <div class="admin-table-wrapper">
+
+        <table class="admin-table">
+
+            <thead>
+
+                <tr>
+                    <th>المستخدم</th>
+                    <th>البريد الإلكتروني</th>
+                    <th>نوع الحساب</th>
+                    <th>الحالة</th>
+                    <th>تاريخ التسجيل</th>
+                    <th>آخر دخول</th>
+                    <th>الإجراءات</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for account in page_obj %}
+
+                <tr>
+
+                    <td>
+
+                        <div class="admin-table-user">
+
+                            <div class="admin-avatar">
+                                {{ account.username|first|upper }}
+                            </div>
+
+                            <div>
+
+                                <strong>
+                                    {{ account.get_full_name|default:account.username }}
+                                </strong>
+
+                                <small>
+                                    @{{ account.username }}
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    </td>
+
+                    <td>
+                        {{ account.email|default:"—" }}
+                    </td>
+
+                    <td>
+
+                        {% if account.is_superuser %}
+
+                            <span class="admin-status purple">
+                                مدير المنصة
+                            </span>
+
+                        {% elif account.is_staff %}
+
+                            <span class="admin-status purple">
+                                موظف
+                            </span>
+
+                        {% elif account.role == "provider" %}
+
+                            <span class="admin-status gold">
+                                مزود خدمة
+                            </span>
+
+                        {% else %}
+
+                            <span class="admin-status blue">
+                                عميل
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if account.is_active %}
+
+                            <span class="admin-status green">
+                                نشط
+                            </span>
+
+                        {% else %}
+
+                            <span class="admin-status red">
+                                معطل
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+                        {{ account.date_joined|date:"Y/m/d" }}
+                    </td>
+
+                    <td>
+
+                        {% if account.last_login %}
+
+                            {{ account.last_login|date:"Y/m/d - H:i" }}
+
+                        {% else %}
+
+                            لم يسجل الدخول
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="6">
+
+                        <div class="admin-list-empty">
+
+                            <i class="bi bi-search"></i>
+
+                            <h3>لا توجد نتائج</h3>
+
+                            <p>
+                                جرب تغيير البحث أو خيارات التصفية.
+                            </p>
+
+                            <a href="{% url 'dashboard:users_list' %}"
+                               class="admin-btn secondary">
+                                عرض جميع المستخدمين
+                            </a>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% include "dashboard/components/pagination.html" %}
+
+</section>
+
+{% endblock %}

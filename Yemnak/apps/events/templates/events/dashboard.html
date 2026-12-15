@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}لوحة العميل | يمناك{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'events/css/events.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-heading">
+            <span class="section-eyebrow">أهلاً {{ request.user.first_name|default:request.user.username }}</span>
+            <h1>لوحة العميل</h1>
+        </div>
+
+        <div class="detail-grid">
+            <div class="detail-item">
+                <i class="bi bi-calendar-event"></i>
+                <span>كل مناسباتي</span>
+                <strong>{{ total_count }}</strong>
+            </div>
+            <div class="detail-item">
+                <i class="bi bi-hourglass-split"></i>
+                <span>المناسبات القادمة</span>
+                <strong>{{ upcoming_count }}</strong>
+            </div>
+            <div class="detail-item">
+                <i class="bi bi-wallet2"></i>
+                <span>مجموع الميزانيات</span>
+                <strong>{{ total_budget|floatformat:0 }} ر.س</strong>
+            </div>
+        </div>
+
+        <div class="detail-notes">
+            <h2>أقرب مناسبة</h2>
+            {% if next_event %}
+                <p>
+                    <a href="{% url 'events:event_detail' next_event.pk %}">{{ next_event.title }}</a>
+                    في {{ next_event.date|date:"j F Y" }} - {{ next_event.location }}
+                </p>
+            {% else %}
+                <p>ما عندك مناسبات قادمة.</p>
+            {% endif %}
+        </div>
+
+        <div class="event-actions">
+            <a href="{% url 'events:event_create' %}" class="btn btn-primary">
+                <i class="bi bi-plus-lg"></i> مناسبة جديدة
+            </a>
+            <a href="{% url 'events:event_list' %}" class="btn btn-outline">كل مناسباتي</a>
+        </div>
+    </div>
+</section>
+{% endblock %}
