@@ -4,7 +4,7 @@
 
     <div class="container">
 
-        <div class="section-heading">
+        <div class="section-heading reveal">
 
             <span class="section-eyebrow">
                 بداية كل فرحة
@@ -24,10 +24,13 @@
             {% for occasion in occasions %}
 
                 <a href="{% url 'events:start' occasion.slug %}"
-                   class="occasion-card">
+                   class="occasion-card reveal"
+                   data-occasion="{{ occasion.slug }}"
+                   style="--delay: {{ forloop.counter0 }}">
 
                     <img src="{% static occasion.image %}"
                          alt="{{ occasion.name }}"
+                         class="occasion-img"
                          loading="lazy">
 
                     <div class="occasion-overlay"></div>

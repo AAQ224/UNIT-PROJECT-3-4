@@ -1,37 +1,63 @@
 {% extends "base.html" %}
 
-{% block title %}
-رحلة {{ occasion_name }} | يمناك
-{% endblock %}
+{% block title %}تفاصيل المناسبة | يمناك{% endblock %}
 
 {% block content %}
 
 <section class="section">
 
-    <div class="container">
+    <div class="container journey">
 
         <div class="section-heading">
 
-            <span class="section-eyebrow">
-                بداية رحلتك
-            </span>
+            <span class="section-eyebrow">الخطوة 1 من 5</span>
 
-            <h2>رحلة تجهيز {{ occasion_name }}</h2>
+            <h2>تفاصيل {{ occasion_name }}</h2>
 
-            <p>
-                من هنا تبدأ فرحتك،
-                خلنا نرتب تفاصيلها معك.
-            </p>
+            <p>عبّ المعلومات الأساسية وبنكمل معك بقية الخطوات.</p>
 
         </div>
 
-        <a href="{% url 'main:index' %}#occasions"
-           class="btn btn-outline">
+        <form method="post" novalidate>
 
-            <i class="bi bi-arrow-right"></i>
-            العودة للمناسبات
+            {% csrf_token %}
 
-        </a>
+            {% if form.non_field_errors %}
+                <div class="alert error">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+
+                <div class="form-group">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% for error in field.errors %}
+                        <p class="field-error">{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+            <div class="journey-actions">
+
+                <button type="submit" class="btn btn-primary">
+                    حفظ والمتابعة
+                    <i class="bi bi-arrow-left"></i>
+                </button>
+
+                <a href="/" class="btn btn-outline">إلغاء</a>
+
+            </div>
+
+        </form>
 
     </div>
 

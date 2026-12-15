@@ -1,4 +1,4 @@
-<header class="navbar">
+<header class="navbar" id="navbar">
 
     <div class="container navbar-inner">
 
@@ -9,15 +9,19 @@
 
         </a>
 
-        <nav class="nav-links"
+                <nav class="nav-links"
              id="nav-links"
              aria-label="القائمة الرئيسية">
 
-            <a href="/">الرئيسية</a>
+            <a href="/"{% if request.path == '/' %} class="is-active" aria-current="page"{% endif %}>
+                الرئيسية
+            </a>
 
             <a href="/#occasions">المناسبات</a>
 
-            <a href="/services/">الخدمات</a>
+            <a href="/services/"{% if '/services/' in request.path %} class="is-active" aria-current="page"{% endif %}>
+                الخدمات
+            </a>
 
             <a href="/#ai-planner">
 
@@ -27,9 +31,29 @@
 
             </a>
 
-            <a href="/#how-it-works">كيف نعمل؟</a>
+            {% if user.is_customer %}
+
+                <span class="nav-divider" aria-hidden="true"></span>
+
+                <a href="{% url 'events:dashboard' %}"{% if request.resolver_match.view_name == 'events:dashboard' %} class="is-active" aria-current="page"{% endif %}>
+                    <i class="bi bi-speedometer2"></i>
+                    لوحة العميل
+                </a>
+
+                <a href="{% url 'events:event_list' %}"{% if request.resolver_match.view_name == 'events:event_list' %} class="is-active" aria-current="page"{% endif %}>
+                    <i class="bi bi-calendar-heart"></i>
+                    مناسباتي
+                </a>
+
+            {% else %}
+
+                <a href="/#how-it-works">كيف نعمل؟</a>
+
+            {% endif %}
 
         </nav>
+
+        
 
         <div class="nav-actions">
 
