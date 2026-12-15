@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.http import Http404
 from django.shortcuts import redirect, render
 
 from apps.accounts.decorators import provider_required
@@ -56,3 +57,11 @@ def calendar(request):
 @provider_required
 def analytics(request):
     return render(request, "providers/analytics.html")
+
+
+def public_profile(request, pk):
+    # صفحة عامة: بدون تسجيل دخول، وبدون بيانات خاصة (العنوان التفصيلي، الجوال).
+    # TODO: بعد الموديلات:
+    # provider = get_object_or_404(ProviderProfile, pk=pk, status="active")
+    # services = provider.services.filter(status="published")
+    raise Http404("Provider not found")

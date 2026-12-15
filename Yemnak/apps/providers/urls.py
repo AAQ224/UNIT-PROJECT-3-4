@@ -16,4 +16,5 @@ urlpatterns = [
     path("bookings/", views.bookings, name="bookings"),
     path("calendar/", views.calendar, name="calendar"),
     path("analytics/", views.analytics, name="analytics"),
+    path("<int:pk>/", views.public_profile, name="public_profile"),
 ]

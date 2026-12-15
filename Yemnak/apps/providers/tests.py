@@ -146,3 +146,63 @@ class ProfileEditViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         texts = [str(m) for m in response.context["messages"]]
         self.assertTrue(any("سيتم تفعيل الحفظ" in t for t in texts))
+
+
+from types import SimpleNamespace
+
+from django.contrib.auth.models import AnonymousUser
+from django.template.loader import render_to_string
+from django.test import RequestFactory
+
+
+def _render_public(**overrides):
+    provider = SimpleNamespace(
+        business_name="قاعة الريان",
+        description="قاعة مناسبات",
+        logo=None,
+        cover=None,
+        city="الرياض",
+        address="حي النخيل شارع سري 123",
+        phone="0512345678",
+        public_email="info@example.com",
+        instagram="",
+        x_url="",
+        website="",
+        coverage_radius_km=25,
+        verification_status="verified",
+    )
+    for key, value in overrides.items():
+        setattr(provider, key, value)
+    request = RequestFactory().get("/")
+    request.user = AnonymousUser()
+    return render_to_string(
+        "providers/public_profile.html",
+        {"provider": provider, "services": [], "rating": None},
+        request=request,
+    )
+
+
+class PublicProfileTests(TestCase):
+    def test_route_is_404_until_models_exist(self):
+        url = reverse("providers:public_profile", args=[1])
+        self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_shows_public_information(self):
+        html = _render_public()
+        self.assertIn("قاعة الريان", html)
+        self.assertIn("الرياض", html)
+        self.assertIn("info@example.com", html)
+        self.assertIn("مزوّد موثّق", html)
+
+    def test_hides_private_information(self):
+        html = _render_public()
+        self.assertNotIn("0512345678", html)
+        self.assertNotIn("حي النخيل شارع سري 123", html)
+
+    def test_unverified_has_no_badge(self):
+        self.assertNotIn("مزوّد موثّق", _render_public(verification_status="unverified"))
+
+    def test_empty_services_and_reviews(self):
+        html = _render_public()
+        self.assertIn("لا توجد خدمات منشورة", html)
+        self.assertIn("لا توجد تقييمات بعد", html)

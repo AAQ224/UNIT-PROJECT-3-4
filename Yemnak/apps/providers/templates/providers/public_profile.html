@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ provider.business_name }} | يمناك{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'providers/css/style.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container pv-public">
+
+    <section class="pv-card pv-profile-hero">
+        <div class="pv-cover">
+            {% if provider.cover %}
+            <img src="{{ provider.cover.url }}" alt="">
+            {% else %}
+            <i class="bi bi-image" aria-hidden="true"></i>
+            {% endif %}
+        </div>
+        <div class="pv-profile-id">
+            <div class="pv-logo-placeholder pv-logo-lg">
+                {% if provider.logo %}
+                <img src="{{ provider.logo.url }}" alt="شعار {{ provider.business_name }}">
+                {% else %}
+                <i class="bi bi-shop" aria-hidden="true"></i>
+                {% endif %}
+            </div>
+            <div>
+                <h1 class="pv-public-name">{{ provider.business_name }}</h1>
+                <div class="pv-badges">
+                    {% if provider.city %}<span class="pv-badge pv-badge-muted"><i class="bi bi-geo-alt"></i> {{ provider.city }}</span>{% endif %}
+                    {% if provider.verification_status == "verified" %}<span class="pv-badge pv-badge-ok"><i class="bi bi-patch-check"></i> مزوّد موثّق</span>{% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="pv-grid">
+
+        <section class="pv-card">
+            <h2>عن النشاط</h2>
+            <p>{{ provider.description|default:"لا يوجد وصف حتى الآن." }}</p>
+        </section>
+
+        <section class="pv-card">
+            <h2>التغطية</h2>
+            {% if provider.coverage_radius_km %}
+            <p>يخدم حتى {{ provider.coverage_radius_km }} كم{% if provider.city %} حول {{ provider.city }}{% endif %}.</p>
+            {% else %}
+            <p class="pv-muted">لم يحدد نطاق التغطية.</p>
+            {% endif %}
+        </section>
+
+        <section class="pv-card">
+            <h2>التواصل</h2>
+            <ul class="pv-links">
+                {% if provider.public_email %}<li><i class="bi bi-envelope"></i> <a href="mailto:{{ provider.public_email }}" dir="ltr">{{ provider.public_email }}</a></li>{% endif %}
+                {% if provider.website %}<li><i class="bi bi-globe"></i> <a href="{{ provider.website }}" target="_blank" rel="noopener noreferrer nofollow">الموقع الإلكتروني</a></li>{% endif %}
+                {% if provider.instagram %}<li><i class="bi bi-instagram"></i> <a href="{{ provider.instagram }}" target="_blank" rel="noopener noreferrer nofollow">إنستغرام</a></li>{% endif %}
+                {% if provider.x_url %}<li><i class="bi bi-twitter-x"></i> <a href="{{ provider.x_url }}" target="_blank" rel="noopener noreferrer nofollow">منصة X</a></li>{% endif %}
+            </ul>
+            {% if not provider.public_email and not provider.website and not provider.instagram and not provider.x_url %}
+            <p class="pv-muted">لم تتم إضافة معلومات تواصل عامة.</p>
+            {% endif %}
+        </section>
+
+    </div>
+
+    <section class="pv-card">
+        <h2>الخدمات المتاحة</h2>
+        {% if services %}
+        <div class="pv-service-grid">
+            {% for service in services %}
+            <article class="pv-service-card">
+                <h3>{{ service.name }}</h3>
+                <p class="pv-muted">{{ service.category }}</p>
+                <strong>{{ service.base_price }} ر.س</strong>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        {% include "providers/partials/empty_state.html" with icon="bi-briefcase" title="لا توجد خدمات منشورة" text="ستظهر الخدمات هنا عند نشرها." %}
+        {% endif %}
+    </section>
+
+    <section class="pv-card">
+        <h2>التقييمات</h2>
+        {% if rating %}
+        <p><i class="bi bi-star-fill"></i> {{ rating }}</p>
+        {% else %}
+        {% include "providers/partials/empty_state.html" with icon="bi-star" title="لا توجد تقييمات بعد" %}
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}
