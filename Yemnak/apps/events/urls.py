@@ -16,4 +16,14 @@ urlpatterns = [
         views.start_journey,
         name="start",
     ),
+    path(
+        "<int:pk>/journey/location/",
+        views.journey_location,
+        name="journey_location",
+    ),
+        path(
+        "<int:pk>/journey/needs/",
+        views.journey_needs,
+        name="journey_needs",
+    ),
 ]

@@ -6,36 +6,109 @@ from django.utils import timezone
 
 from apps.accounts.decorators import customer_required
 
-from .forms import EventForm
-from .models import Event
+from .forms import EventForm 
+from .journey_forms import JourneyDetailsForm, JourneyLocationForm
+from .models import Event, EventNeed, NEEDS_BY_EVENT_TYPE
 
 
+@customer_required
 def start_journey(request, occasion_slug):
 
-    occasion_types = {
-        "wedding": "زواج",
-        "graduation": "حفل تخرج",
-        "newborn": "مولود جديد",
-        "engagement": "ملكة وخطوبة",
-        "family": "اجتماع عائلي",
-        "other": "مناسبة أخرى",
-    }
-
-    occasion_name = occasion_types.get(occasion_slug)
+    occasion_name = dict(Event.EVENT_TYPES).get(occasion_slug)
 
     if occasion_name is None:
         raise Http404("نوع المناسبة غير موجود")
 
+    if request.method == "POST":
+        form = JourneyDetailsForm(request.POST)
+
+        if form.is_valid():
+            event = form.save(commit=False)
+            event.owner = request.user
+            event.save()
+
+            messages.success(request, "تم حفظ تفاصيل مناسبتك.")
+            return redirect("events:journey_location", pk=event.pk)
+    else:
+        form = JourneyDetailsForm(initial={"event_type": occasion_slug})
+
     context = {
+        "form": form,
         "occasion_name": occasion_name,
         "occasion_slug": occasion_slug,
     }
 
-    return render(
-        request,
-        "events/journey/details.html",
-        context,
-    )
+    return render(request, "events/journey/details.html", context)
+
+
+
+@customer_required
+def journey_location(request, pk):
+    event = get_object_or_404(Event, pk=pk, owner=request.user)
+
+    if request.method == "POST":
+        form = JourneyLocationForm(request.POST, instance=event)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "تم حفظ موقع المناسبة.")
+            return redirect("events:journey_needs", pk=event.pk)
+    else:
+        form = JourneyLocationForm(instance=event)
+
+    context = {
+        "form": form,
+        "event": event,
+    }
+
+    return render(request, "events/journey/location.html", context)
+
+
+
+
+
+
+
+@customer_required
+def journey_needs(request, pk):
+    event = get_object_or_404(Event, pk=pk, owner=request.user)
+
+    categories = NEEDS_BY_EVENT_TYPE.get(event.event_type, [])
+
+    for category in categories:
+        EventNeed.objects.get_or_create(event=event, category=category)
+
+    needs = event.needs.filter(category__in=categories)
+    valid_statuses = [value for value, label in EventNeed.STATUS_CHOICES]
+
+    if request.method == "POST":
+        for need in needs:
+            status = request.POST.get(f"need_{need.pk}")
+
+            if status in valid_statuses:
+                need.status = status
+                need.save()
+
+        messages.success(request, "تم حفظ احتياجات المناسبة.")
+        return redirect("events:event_detail", pk=event.pk)
+
+    context = {
+        "event": event,
+        "needs": needs,
+        "statuses": EventNeed.STATUS_CHOICES,
+    }
+
+    return render(request, "events/journey/needs.html", context)
+
+
+
+
+
+
+
+
+
+
 
 
 @customer_required

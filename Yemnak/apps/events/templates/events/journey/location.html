@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}موقع المناسبة | يمناك{% endblock %}
+
+{% block content %}
+
+<section class="section">
+
+    <div class="container journey">
+
+        <div class="section-heading">
+
+            <span class="section-eyebrow">الخطوة 2 من 5</span>
+
+            <h2>موقع {{ event.title }}</h2>
+
+            <p>وين تبي تسوي مناسبتك؟ تقدر تغيّره لاحقاً.</p>
+
+        </div>
+
+        <form method="post" novalidate>
+
+            {% csrf_token %}
+
+            <fieldset class="form-group">
+
+                <legend>{{ form.venue_choice.label }}</legend>
+
+                {% for radio in form.venue_choice %}
+
+                    <label for="{{ radio.id_for_label }}">
+                        {{ radio.tag }}
+                        {{ radio.choice_label }}
+                    </label>
+
+                {% endfor %}
+
+                {% for error in form.venue_choice.errors %}
+                    <p class="field-error">{{ error }}</p>
+                {% endfor %}
+
+            </fieldset>
+
+            <div class="form-group">
+
+                <label for="{{ form.location.id_for_label }}">
+                    {{ form.location.label }}
+                </label>
+
+                {{ form.location }}
+
+                <p class="field-help">{{ form.location.help_text }}</p>
+
+                {% for error in form.location.errors %}
+                    <p class="field-error">{{ error }}</p>
+                {% endfor %}
+
+            </div>
+
+            <div class="journey-actions">
+
+                <button type="submit" class="btn btn-primary">
+                    حفظ والمتابعة
+                    <i class="bi bi-arrow-left"></i>
+                </button>
+
+                <a href="{% url 'events:journey_needs' event.pk %}"
+                   class="btn btn-outline">
+                    تخطي الآن
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}
