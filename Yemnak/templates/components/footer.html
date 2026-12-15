@@ -1,4 +1,4 @@
-<footer class="footer">
+<footer class="footer" id="footer">
 
     <div class="container">
 
@@ -6,8 +6,7 @@
 
             <div>
 
-                <a href="/" class="brand"
-                   style="align-items: flex-start;">
+                <a href="/" class="brand footer-brand">
 
                     <span class="brand-ar">يمناك</span>
                     <span class="brand-en">YEMNAK</span>
@@ -31,6 +30,7 @@
                     <a href="/#occasions">المناسبات</a>
                     <a href="/services/">الخدمات</a>
                     <a href="/#ai-planner">مساعد يمناك</a>
+                    <a href="/#how-it-works">كيف نعمل؟</a>
                 </div>
 
             </div>
@@ -40,10 +40,11 @@
                 <h3>مناسباتك</h3>
 
                 <div class="footer-links">
-                    <a href="/#occasions">حفلات الزواج</a>
-                    <a href="/#occasions">حفلات التخرج</a>
-                    <a href="/#occasions">استقبال المواليد</a>
-                    <a href="/#occasions">المناسبات العائلية</a>
+                    <a href="{% url 'events:start' 'wedding' %}">حفلات الزواج</a>
+                    <a href="{% url 'events:start' 'graduation' %}">حفلات التخرج</a>
+                    <a href="{% url 'events:start' 'newborn' %}">استقبال المواليد</a>
+                    <a href="{% url 'events:start' 'engagement' %}">الخطوبة</a>
+                    <a href="{% url 'events:start' 'family' %}">المناسبات العائلية</a>
                 </div>
 
             </div>
@@ -62,8 +63,21 @@
 
         </div>
 
-        <div class="footer-bottom">
-            جميع الحقوق محفوظة &copy; {% now "Y" %} يمناك
+                <div class="footer-bottom">
+
+            <span>
+                جميع الحقوق محفوظة &copy; {% now "Y" %} يمناك
+            </span>
+
+            <a href="#"
+               class="back-to-top"
+               aria-label="الرجوع لأعلى الصفحة"
+               title="لأعلى">
+
+                <i class="bi bi-arrow-up"></i>
+
+            </a>
+
         </div>
 
     </div>
