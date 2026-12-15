@@ -4,6 +4,7 @@
 <html lang="ar" dir="rtl" data-theme="light">
 
 <head>
+
     <meta charset="UTF-8">
 
     <meta name="viewport"
@@ -18,12 +19,18 @@
 
     <script>
         try {
-            const savedTheme = localStorage.getItem("yemnak-theme");
+
+            const savedTheme =
+                localStorage.getItem("yemnak-theme");
 
             document.documentElement.dataset.theme =
                 savedTheme === "dark" ? "dark" : "light";
+
         } catch (error) {
-            document.documentElement.dataset.theme = "light";
+
+            document.documentElement.dataset.theme =
+                "light";
+
         }
     </script>
 
@@ -52,6 +59,15 @@
     <link rel="stylesheet"
           href="{% static 'css/base.css' %}">
 
+    <!-- Notification Bell CSS -->
+
+    {% if user.is_authenticated %}
+
+        <link rel="stylesheet"
+              href="{% static 'notifications/css/notification-bell.css' %}">
+
+    {% endif %}
+
     {% block extra_css %}{% endblock %}
 
 </head>
@@ -63,7 +79,9 @@
     {% include "components/messages.html" %}
 
     <main>
+
         {% block content %}{% endblock %}
+
     </main>
 
     {% include "components/footer.html" %}
@@ -73,6 +91,14 @@
     <script src="{% static 'js/theme.js' %}"></script>
 
     <script src="{% static 'js/base.js' %}"></script>
+
+    <!-- Notification Bell JavaScript -->
+
+    {% if user.is_authenticated %}
+
+        <script src="{% static 'notifications/js/notification-bell.js' %}"></script>
+
+    {% endif %}
 
     {% block extra_js %}{% endblock %}
 

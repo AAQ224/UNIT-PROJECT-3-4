@@ -3,8 +3,10 @@
     <div class="container navbar-inner">
 
         <a href="/" class="brand">
+
             <span class="brand-ar">يمناك</span>
             <span class="brand-en">YEMNAK</span>
+
         </a>
 
         <nav class="nav-links"
@@ -18,8 +20,11 @@
             <a href="/services/">الخدمات</a>
 
             <a href="/#ai-planner">
+
                 <i class="bi bi-stars"></i>
+
                 مساعد يمناك
+
             </a>
 
             <a href="/#how-it-works">كيف نعمل؟</a>
@@ -27,6 +32,8 @@
         </nav>
 
         <div class="nav-actions">
+
+            <!-- Theme Toggle -->
 
             <button type="button"
                     id="theme-toggle"
@@ -40,21 +47,33 @@
 
             {% if user.is_authenticated %}
 
+                <!-- Notification Bell -->
+
+                {% include "notifications/components/notification_bell.html" %}
+
+                <!-- Account -->
+
                 <a href="{% url 'accounts:redirect' %}"
-                class="btn btn-outline">
+                   class="btn btn-outline">
 
                     <i class="bi bi-person-circle"></i>
 
                     {% if user.is_superuser %}
+
                         لوحة الإدارة
+
                     {% else %}
+
                         حسابي
+
                     {% endif %}
 
                 </a>
 
+                <!-- Logout -->
+
                 <form method="post"
-                    action="{% url 'accounts:logout' %}">
+                      action="{% url 'accounts:logout' %}">
 
                     {% csrf_token %}
 
@@ -72,20 +91,22 @@
             {% else %}
 
                 <a href="{% url 'accounts:login' %}"
-                class="btn btn-outline">
+                   class="btn btn-outline">
 
                     تسجيل الدخول
 
                 </a>
 
                 <a href="{% url 'accounts:register' %}"
-                class="btn btn-primary">
+                   class="btn btn-primary">
 
                     إنشاء حساب
 
                 </a>
 
             {% endif %}
+
+            <!-- Mobile Menu -->
 
             <button type="button"
                     id="menu-toggle"

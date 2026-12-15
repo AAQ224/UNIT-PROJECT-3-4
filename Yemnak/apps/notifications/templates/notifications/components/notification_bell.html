@@ -1,0 +1,226 @@
+<div class="public-notification"
+     id="public-notification">
+
+    <!-- Notification Bell -->
+
+    <button type="button"
+            class="icon-button public-notification-toggle"
+            id="public-notification-toggle"
+            aria-expanded="false"
+            aria-controls="public-notification-dropdown"
+            aria-label="الإشعارات، {{ unread_notifications_count|default:0 }} غير مقروءة"
+            title="الإشعارات">
+
+        <i class="bi bi-bell" aria-hidden="true"></i>
+
+        {% if unread_notifications_count > 0 %}
+
+            <span class="public-notification-badge"
+                  aria-hidden="true">
+
+                {% if unread_notifications_count > 99 %}
+                    99+
+                {% else %}
+                    {{ unread_notifications_count }}
+                {% endif %}
+
+            </span>
+
+        {% endif %}
+
+    </button>
+
+    <!-- Notification Dropdown -->
+
+    <section class="public-notification-dropdown"
+             id="public-notification-dropdown"
+             aria-labelledby="public-notification-heading"
+             hidden>
+
+        <!-- Header -->
+
+        <div class="public-notification-header">
+
+            <div class="public-notification-heading">
+
+                <h3 id="public-notification-heading">
+                    الإشعارات
+                </h3>
+
+                <p>
+                    {% if unread_notifications_count %}
+                        لديك {{ unread_notifications_count }} إشعار غير مقروء
+                    {% else %}
+                        أنت على اطلاع بجميع الإشعارات
+                    {% endif %}
+                </p>
+
+            </div>
+
+            <button type="button"
+                    class="public-notification-close"
+                    id="public-notification-close"
+                    aria-label="إغلاق الإشعارات">
+
+                <i class="bi bi-x-lg" aria-hidden="true"></i>
+
+            </button>
+
+        </div>
+
+        {% if unread_notifications_count %}
+
+            <div class="public-notification-toolbar">
+
+                <form method="post"
+                      action="{% url 'notifications:read_all' %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="public-notification-read-all">
+
+                        <i class="bi bi-check2-all"
+                           aria-hidden="true"></i>
+
+                        تحديد الكل كمقروء
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        {% endif %}
+
+        <!-- Notification List -->
+
+        <div class="public-notification-list">
+
+            {% for notification in recent_notifications %}
+
+                <form method="post"
+                      class="public-notification-form"
+                      action="{% url 'notifications:read' notification.pk %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="public-notification-item {% if not notification.is_read %}is-unread{% endif %}">
+
+                        <!-- Icon -->
+
+                        <span class="public-notification-icon type-{{ notification.notification_type }}">
+
+                            {% if notification.notification_type == "booking" %}
+
+                                <i class="bi bi-calendar2-check"></i>
+
+                            {% elif notification.notification_type == "account" %}
+
+                                <i class="bi bi-person-circle"></i>
+
+                            {% elif notification.notification_type == "provider" %}
+
+                                <i class="bi bi-shop"></i>
+
+                            {% elif notification.notification_type == "service" %}
+
+                                <i class="bi bi-grid"></i>
+
+                            {% elif notification.notification_type == "event" %}
+
+                                <i class="bi bi-calendar-event"></i>
+
+                            {% elif notification.notification_type == "review" %}
+
+                                <i class="bi bi-star"></i>
+
+                            {% elif notification.notification_type == "system" %}
+
+                                <i class="bi bi-megaphone"></i>
+
+                            {% else %}
+
+                                <i class="bi bi-bell"></i>
+
+                            {% endif %}
+
+                        </span>
+
+                        <!-- Content -->
+
+                        <span class="public-notification-content">
+
+                            <span class="public-notification-title">
+                                {{ notification.title }}
+                            </span>
+
+                            <span class="public-notification-message">
+                                {{ notification.message|truncatechars:100 }}
+                            </span>
+
+                            <span class="public-notification-time">
+
+                                <i class="bi bi-clock"></i>
+
+                                <time datetime="{{ notification.created_at|date:'c' }}">
+                                    {{ notification.created_at|date:"d/m/Y - H:i" }}
+                                </time>
+
+                            </span>
+
+                        </span>
+
+                        {% if not notification.is_read %}
+
+                            <span class="public-notification-unread-dot"
+                                  role="img"
+                                  aria-label="غير مقروء">
+                            </span>
+
+                        {% endif %}
+
+                    </button>
+
+                </form>
+
+            {% empty %}
+
+                <div class="public-notification-empty">
+
+                    <div class="public-notification-empty-icon">
+
+                        <i class="bi bi-bell-slash"></i>
+
+                    </div>
+
+                    <h4>لا توجد إشعارات</h4>
+
+                    <p>
+                        ستظهر إشعاراتك الجديدة هنا
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <!-- Footer -->
+
+        <div class="public-notification-footer">
+
+            <a href="{% url 'notifications:list' %}">
+
+                عرض جميع الإشعارات
+
+                <i class="bi bi-arrow-left"></i>
+
+            </a>
+
+        </div>
+
+    </section>
+
+</div>
