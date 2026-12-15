@@ -1,0 +1,153 @@
+<div class="admin-broadcast-field"
+     id="broadcast-target-user">
+
+    <label>المستخدمون المستهدفون</label>
+
+    <div id="picker-hidden-inputs">
+
+        {{ form.target_users }}
+
+    </div>
+
+    {{ form.target_users.errors }}
+
+    {{ form.selected_users|json_script:"picker-initial-users" }}
+
+    <div class="admin-user-picker"
+         id="admin-user-picker"
+         data-search-url="{% url 'dashboard:search_notification_users' %}">
+
+        <!-- Selected Users -->
+
+        <section class="admin-picker-selection">
+
+            <div class="admin-picker-selection-header">
+
+                <div>
+
+                    <strong>المستخدمون المختارون</strong>
+
+                    <span id="picker-selected-count"
+                          class="admin-picker-count"
+                          aria-live="polite">
+
+                        0
+
+                    </span>
+
+                </div>
+
+                <button type="button"
+                        id="picker-clear-all"
+                        class="admin-picker-clear">
+
+                    <i class="bi bi-trash3"></i>
+                    إزالة الكل
+
+                </button>
+
+            </div>
+
+            <div class="admin-picker-chips"
+                 id="picker-selected-users">
+
+            </div>
+
+            <p id="picker-selection-empty"
+               class="admin-picker-empty-selection">
+
+                لم يتم اختيار أي مستخدم حتى الآن.
+
+            </p>
+
+        </section>
+
+
+        <!-- Filters -->
+
+        <div class="admin-picker-filters">
+
+            <button type="button"
+                    class="admin-picker-filter active"
+                    data-picker-role=""
+                    aria-pressed="true">
+
+                الجميع
+
+            </button>
+
+            <button type="button"
+                    class="admin-picker-filter"
+                    data-picker-role="customer"
+                    aria-pressed="false">
+
+                العملاء
+
+            </button>
+
+            <button type="button"
+                    class="admin-picker-filter"
+                    data-picker-role="provider"
+                    aria-pressed="false">
+
+                مزودو الخدمات
+
+            </button>
+
+        </div>
+
+
+        <!-- Search Input -->
+
+        <div class="admin-picker-search">
+
+            <i class="bi bi-search"></i>
+
+            <input type="search"
+                   id="picker-search-input"
+                   autocomplete="off"
+                   maxlength="150"
+                   aria-label="البحث عن المستخدمين"
+                   placeholder="الاسم، اسم المستخدم، البريد أو رقم الحساب...">
+
+        </div>
+
+
+        <!-- Search Status -->
+
+        <div class="admin-picker-state"
+             id="picker-state"
+             role="status"
+             aria-live="polite">
+
+            <i class="bi bi-search"></i>
+
+            <p>اكتب حرفين على الأقل للبحث.</p>
+
+        </div>
+
+
+        <!-- Search Results -->
+
+        <div class="admin-picker-results"
+             id="picker-results">
+
+        </div>
+
+
+        <!-- Pagination -->
+
+        <button type="button"
+                class="admin-picker-more"
+                id="picker-load-more"
+                hidden>
+
+            عرض المزيد من النتائج
+
+            <i class="bi bi-chevron-down"></i>
+
+        </button>
+
+    </div>
+
+</div>

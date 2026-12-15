@@ -1,0 +1,512 @@
+/* =========================================
+   YEMNAK USER PICKER
+========================================= */
+
+.admin-user-picker {
+    padding: 16px;
+    border: 1px solid var(--admin-border);
+    border-radius: 12px;
+    background: var(--admin-surface);
+}
+
+.admin-user-picker [hidden] {
+    display: none !important;
+}
+
+/* Search Filters */
+
+.admin-picker-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.admin-picker-filter {
+    padding: 8px 16px;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--admin-muted);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.admin-picker-filter.active {
+    background: #173e35;
+    border-color: #173e35;
+    color: #ffffff;
+}
+
+.admin-picker-filter:hover:not(.active) {
+    background: var(--admin-hover);
+}
+
+/* Search Input */
+
+.admin-picker-search {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 15px;
+    border: 1px solid var(--admin-border);
+    border-radius: 9px;
+    color: var(--admin-muted);
+}
+
+.admin-picker-search:focus-within {
+    border-color: #bd9b60;
+    box-shadow: 0 0 0 3px #bd9b6020;
+}
+
+.admin-picker-search input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--admin-text);
+    font: inherit;
+    font-size: 13px;
+}
+
+/* Search Results */
+
+.admin-picker-results {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 420px;
+    overflow-y: auto;
+    margin-top: 12px;
+}
+
+.admin-picker-result,
+.admin-picker-selected {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 14px;
+    border: 1px solid var(--admin-border);
+    border-radius: 10px;
+    background: var(--admin-surface);
+    color: var(--admin-text);
+    text-align: start;
+    font: inherit;
+    box-sizing: border-box;
+}
+
+.admin-picker-result {
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.admin-picker-result:hover {
+    border-color: #bd9b60;
+    background: var(--admin-hover);
+}
+
+.admin-picker-result > i {
+    color: #bd9b60;
+    font-size: 18px;
+}
+
+/* User Information */
+
+.admin-picker-avatar {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #173e35;
+    color: #e4c58b;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.admin-picker-user-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.admin-picker-user-info strong {
+    font-size: 14px;
+    color: var(--admin-text);
+    overflow-wrap: anywhere;
+}
+
+.admin-picker-user-info small {
+    font-size: 11px;
+    color: var(--admin-muted);
+    overflow-wrap: anywhere;
+}
+
+/* Selected User */
+
+.admin-picker-selected {
+    border-color: #bd9b60;
+    background: rgba(22, 131, 106, 0.05);
+}
+
+/* Empty / Loading State */
+
+.admin-picker-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 35px 15px;
+    text-align: center;
+}
+
+.admin-picker-state i {
+    color: #bd9b60;
+    font-size: 28px;
+}
+
+.admin-picker-state p {
+    color: var(--admin-muted);
+    font-size: 12px;
+    margin: 0;
+}
+
+.admin-picker-more {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px dashed var(--admin-border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--admin-text);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.admin-picker-more:hover {
+    background: var(--admin-hover);
+}
+
+.admin-user-picker button:focus-visible {
+    outline: 2px solid #bd9b60;
+    outline-offset: 2px;
+}
+
+/* Dark Mode */
+
+[data-theme="dark"] .admin-picker-filter.active {
+    border-color: #bd9b60;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+
+    .admin-user-picker {
+        padding: 12px;
+    }
+
+    .admin-picker-result,
+    .admin-picker-selected {
+        flex-wrap: wrap;
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .admin-picker-avatar {
+        width: 36px;
+        height: 36px;
+    }
+
+    .admin-picker-selected .admin-btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .admin-picker-user-info strong {
+        font-size: 12px;
+    }
+
+}
+/* =========================================
+   MULTI SELECT USER PICKER
+========================================= */
+
+.admin-picker-selection {
+    padding: 16px;
+    margin-bottom: 20px;
+    border: 1px solid var(--admin-border);
+    border-radius: 10px;
+    background: var(--admin-hover);
+}
+
+.admin-picker-selection-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.admin-picker-selection-header > div {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.admin-picker-selection-header strong {
+    color: var(--admin-text);
+    font-size: 13px;
+}
+
+.admin-picker-count {
+    display: grid;
+    place-items: center;
+    min-width: 25px;
+    height: 25px;
+    padding-inline: 5px;
+    background: #173e35;
+    color: #ffffff;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.admin-picker-clear {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: none;
+    background: transparent;
+    color: #dc2626;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.admin-picker-clear:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* Selected Users Chips */
+
+.admin-picker-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.admin-picker-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 13px;
+    max-width: 100%;
+    border: 1px solid var(--admin-border);
+    border-radius: 9px;
+    background: var(--admin-surface);
+    color: var(--admin-text);
+}
+
+.admin-picker-chip > i {
+    color: #bd9b60;
+    font-size: 17px;
+}
+
+.admin-picker-chip-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.admin-picker-chip-info strong {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.admin-picker-chip-info small {
+    color: var(--admin-muted);
+    font-size: 10px;
+    overflow-wrap: anywhere;
+}
+
+.admin-picker-chip-remove {
+    display: grid;
+    place-items: center;
+    width: 25px;
+    height: 25px;
+    flex-shrink: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--admin-muted);
+    cursor: pointer;
+}
+
+.admin-picker-chip-remove:hover {
+    background: #dc262615;
+    color: #dc2626;
+}
+
+/* Checkbox */
+
+.admin-picker-check {
+    display: grid;
+    place-items: center;
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+    border: 1px solid var(--admin-border);
+    border-radius: 5px;
+    font-size: 12px;
+}
+
+.admin-picker-result.is-selected {
+    border-color: #16836a;
+    background: rgba(22, 131, 106, 0.07);
+}
+
+.admin-picker-result.is-selected .admin-picker-check {
+    background: #173e35;
+    border-color: #173e35;
+    color: #ffffff;
+}
+
+/* Empty Selection */
+
+.admin-picker-empty-selection {
+    color: var(--admin-muted);
+    font-size: 12px;
+    text-align: center;
+    padding: 15px;
+}
+
+.admin-broadcast-preview[hidden] {
+    display: none !important;
+}
+
+/* Preview Recipients */
+
+.admin-preview-recipients {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-height: 220px;
+    overflow-y: auto;
+    margin-bottom: 20px;
+}
+
+.admin-preview-recipient {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    color: var(--admin-text);
+    font-size: 12px;
+}
+
+.admin-preview-recipient i {
+    color: #bd9b60;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+
+    .admin-picker-chip {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .admin-picker-chip-info {
+        flex: 1;
+    }
+
+}
+
+/* =========================================
+   CONFIRMATION RECIPIENTS
+========================================= */
+
+.admin-confirm-recipients {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 220px;
+    overflow-y: auto;
+    margin-block: 18px;
+    padding: 12px;
+    border: 1px solid var(--admin-border);
+    border-radius: 10px;
+    background: var(--admin-hover);
+}
+
+.admin-confirm-recipient {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    background: var(--admin-surface);
+    text-align: start;
+}
+
+.admin-confirm-recipient i {
+    color: #bd9b60;
+    font-size: 15px;
+}
+
+.admin-confirm-recipient span {
+    color: var(--admin-text);
+    font-size: 12px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.admin-confirm-recipient small {
+    color: var(--admin-muted);
+    font-size: 10px;
+    overflow-wrap: anywhere;
+}
+
+.admin-preview-recipient {
+    min-width: 220px;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.admin-confirm-recipients > p {
+    margin: 5px 0;
+    font-size: 12px;
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+
+    .admin-preview-recipient {
+        width: 100%;
+        min-width: 0;
+    }
+
+}

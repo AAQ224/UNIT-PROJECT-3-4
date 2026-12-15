@@ -1,0 +1,28 @@
+<nav class="admin-notification-navigation"
+     aria-label="أقسام الإشعارات">
+
+    <a href="{% url 'dashboard:notifications_list' %}"
+       class="{% if request.resolver_match.url_name == 'notifications_list' %}active{% endif %}">
+
+        <i class="bi bi-inbox"></i>
+        الإشعارات الواردة
+
+    </a>
+
+    <a href="{% url 'dashboard:notification_send' %}"
+       class="{% if request.resolver_match.url_name == 'notification_send' %}active{% endif %}">
+
+        <i class="bi bi-send"></i>
+        إرسال إشعار
+
+    </a>
+
+    <a href="{% url 'dashboard:broadcasts_list' %}"
+       class="{% if request.resolver_match.url_name == 'broadcasts_list' or request.resolver_match.url_name == 'broadcast_detail' %}active{% endif %}">
+
+        <i class="bi bi-clock-history"></i>
+        سجل الإرسال
+
+    </a>
+
+</nav>

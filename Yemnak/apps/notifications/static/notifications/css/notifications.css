@@ -1,0 +1,268 @@
+/* =========================================
+   YEMNAK NOTIFICATIONS
+========================================= */
+
+.nt-page {
+    max-width: 1000px;
+    margin-inline: auto;
+    padding: 40px 20px 60px;
+    color: var(--text, #18231f);
+}
+
+/* Heading */
+
+.nt-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.nt-eyebrow {
+    color: #bd9b60;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.nt-heading h1 {
+    font-size: clamp(26px, 4vw, 34px);
+    margin-block: 5px 8px;
+}
+
+.nt-heading p {
+    color: var(--text-muted, #78827e);
+    font-size: 14px;
+}
+
+.nt-heading-icon {
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    flex-shrink: 0;
+    border-radius: 16px;
+    background: #173e35;
+    color: #e4c58b;
+    font-size: 28px;
+}
+
+/* Panel */
+
+.nt-panel {
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border, #e4e9e5);
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.nt-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 22px;
+}
+
+.nt-toolbar strong {
+    font-size: 14px;
+}
+
+.nt-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 1px solid var(--border, #e4e9e5);
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text, #18231f);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+/* Tabs */
+
+.nt-tabs {
+    display: flex;
+    gap: 20px;
+    padding-inline: 22px;
+    border-bottom: 1px solid var(--border, #e4e9e5);
+}
+
+.nt-tabs a {
+    padding: 12px 4px;
+    color: var(--text-muted, #78827e);
+    text-decoration: none;
+    font-size: 14px;
+    border-bottom: 2px solid transparent;
+}
+
+.nt-tabs a.active {
+    color: var(--text, #173e35);
+    border-bottom-color: #bd9b60;
+    font-weight: 600;
+}
+
+/* Notification List */
+
+.nt-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.nt-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    width: 100%;
+    padding: 24px;
+    border: 0;
+    border-bottom: 1px solid var(--border, #e4e9e5);
+    background: transparent;
+    color: var(--text, #18231f);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.nt-item.unread {
+    background: #173e350c;
+}
+
+.nt-item:hover {
+    background: var(--surface-secondary, #f4f7f5);
+}
+
+.nt-icon {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: #bd9b6020;
+    color: #a48650;
+    font-size: 21px;
+}
+
+.nt-item-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    gap: 7px;
+}
+
+.nt-item-content strong {
+    font-size: 15px;
+}
+
+.nt-message {
+    color: var(--text-muted, #78827e);
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.nt-item-content small {
+    color: var(--text-muted, #78827e);
+    font-size: 11px;
+}
+
+.nt-dot {
+    width: 9px;
+    height: 9px;
+    flex-shrink: 0;
+    background: #16836a;
+    border-radius: 50%;
+    margin-top: 8px;
+}
+
+/* Empty State */
+
+.nt-empty {
+    padding: 70px 20px;
+    text-align: center;
+}
+
+.nt-empty i {
+    color: #bd9b60;
+    font-size: 46px;
+}
+
+.nt-empty h2 {
+    font-size: 20px;
+    margin-block: 15px 8px;
+}
+
+.nt-empty p {
+    color: var(--text-muted, #78827e);
+    font-size: 14px;
+}
+
+/* Pagination */
+
+.nt-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+}
+
+.nt-pagination a {
+    color: var(--text, #173e35);
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.nt-page :focus-visible {
+    outline: 2px solid #bd9b60;
+    outline-offset: -2px;
+}
+
+/* Dark Mode */
+
+[data-theme="dark"] .nt-item.unread {
+    background: #16836a15;
+}
+
+[data-theme="dark"] .nt-icon {
+    color: #e4c58b;
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+
+    .nt-page {
+        padding: 24px 12px 40px;
+    }
+
+    .nt-toolbar {
+        padding: 16px;
+    }
+
+    .nt-tabs {
+        padding-inline: 16px;
+        gap: 15px;
+    }
+
+    .nt-item {
+        padding: 18px 14px;
+        gap: 12px;
+    }
+
+    .nt-icon {
+        width: 38px;
+        height: 38px;
+    }
+
+    .nt-heading-icon {
+        width: 48px;
+        height: 48px;
+    }
+}

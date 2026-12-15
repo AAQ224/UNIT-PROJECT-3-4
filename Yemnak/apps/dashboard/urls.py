@@ -5,8 +5,16 @@ from . import views
 
 app_name = "dashboard"
 
+
 urlpatterns = [
-    path("", views.index, name="index"),
+
+    # Dashboard
+
+    path(
+        "",
+        views.index,
+        name="index",
+    ),
 
     # Users
 
@@ -47,4 +55,49 @@ urlpatterns = [
         views.event_detail,
         name="event_detail",
     ),
+
+    # Notifications
+
+    path(
+        "notifications/",
+        views.notifications_list,
+        name="notifications_list",
+    ),
+
+    path(
+        "notifications/<int:pk>/read/",
+        views.notification_read,
+        name="notification_read",
+    ),
+
+    path(
+        "notifications/read-all/",
+        views.notifications_read_all,
+        name="notifications_read_all",
+    ),
+
+        path(
+        "notifications/send/",
+        views.notification_send,
+        name="notification_send",
+    ),
+
+    path(
+        "notifications/broadcasts/",
+        views.broadcasts_list,
+        name="broadcasts_list",
+    ),
+
+    path(
+        "notifications/broadcasts/<int:pk>/",
+        views.broadcast_detail,
+        name="broadcast_detail",
+    ),
+
+    path(
+    "notifications/users/search/",
+    views.search_notification_users,
+    name="search_notification_users",
+    ),
+
 ]

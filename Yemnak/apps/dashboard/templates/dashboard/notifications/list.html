@@ -1,0 +1,346 @@
+{% extends "dashboard/base.html" %}
+{% load humanize %}
+
+{% block title %}
+الإشعارات | يمناك
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-page-heading">
+
+    <div>
+
+        <span class="admin-eyebrow">النظام</span>
+
+        <h1>الإشعارات</h1>
+
+        <p>متابعة التنبيهات والتحديثات المتعلقة بحساب الإدارة.</p>
+
+    </div>
+
+    {% if unread_notifications_count %}
+
+        <form method="post"
+              action="{% url 'dashboard:notifications_read_all' %}">
+
+            {% csrf_token %}
+
+            <button type="submit"
+                    class="admin-btn primary">
+
+                <i class="bi bi-check2-all"></i>
+
+                قراءة الكل
+
+            </button>
+
+        </form>
+
+    {% endif %}
+
+</div>
+
+{% include "dashboard/notifications/navigation.html" %}
+
+
+<!-- Statistics -->
+
+<section class="admin-stats-grid">
+
+    <article class="admin-stat-card">
+
+        <div class="admin-stat-icon blue">
+
+            <i class="bi bi-bell"></i>
+
+        </div>
+
+        <span>إجمالي الإشعارات</span>
+
+        <strong>
+            {{ statistics.total_notifications|intcomma }}
+        </strong>
+
+        <small>جميع إشعارات الحساب</small>
+
+    </article>
+
+    <article class="admin-stat-card">
+
+        <div class="admin-stat-icon gold">
+
+            <i class="bi bi-envelope"></i>
+
+        </div>
+
+        <span>غير مقروءة</span>
+
+        <strong>
+            {{ statistics.unread_notifications|intcomma }}
+        </strong>
+
+        <small>إشعارات لم تتم قراءتها</small>
+
+    </article>
+
+    <article class="admin-stat-card">
+
+        <div class="admin-stat-icon green">
+
+            <i class="bi bi-check2-all"></i>
+
+        </div>
+
+        <span>مقروءة</span>
+
+        <strong>
+            {{ statistics.read_notifications|intcomma }}
+        </strong>
+
+        <small>الإشعارات التي تمت قراءتها</small>
+
+    </article>
+
+</section>
+
+
+<!-- Notifications Panel -->
+
+<section class="admin-panel">
+
+    <div class="admin-panel-header">
+
+        <div>
+
+            <h2>جميع الإشعارات</h2>
+
+            <p>{{ total_results }} إشعار</p>
+
+        </div>
+
+        <i class="bi bi-bell"></i>
+
+    </div>
+
+
+    <!-- Filters -->
+
+    <form method="get"
+          class="admin-filter-form">
+
+        <div class="admin-filter-field search-field">
+
+            <label for="search">البحث</label>
+
+            <div class="admin-search-input">
+
+                <i class="bi bi-search"></i>
+
+                <input type="search"
+                       name="q"
+                       id="search"
+                       value="{{ search }}"
+                       placeholder="البحث في الإشعارات...">
+
+            </div>
+
+        </div>
+
+        <div class="admin-filter-field">
+
+            <label for="status">حالة القراءة</label>
+
+            <select name="status" id="status">
+
+                <option value="">جميع الحالات</option>
+
+                <option value="unread"
+                    {% if selected_status == "unread" %}selected{% endif %}>
+
+                    غير مقروءة
+
+                </option>
+
+                <option value="read"
+                    {% if selected_status == "read" %}selected{% endif %}>
+
+                    مقروءة
+
+                </option>
+
+            </select>
+
+        </div>
+
+        <div class="admin-filter-field">
+
+            <label for="type">نوع الإشعار</label>
+
+            <select name="type" id="type">
+
+                <option value="">جميع الأنواع</option>
+
+                {% for value, label in notification_types %}
+
+                    <option value="{{ value }}"
+                        {% if selected_type == value %}selected{% endif %}>
+
+                        {{ label }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <div class="admin-filter-actions">
+
+            <button type="submit"
+                    class="admin-btn primary">
+
+                <i class="bi bi-funnel"></i>
+                تصفية
+
+            </button>
+
+            <a href="{% url 'dashboard:notifications_list' %}"
+               class="admin-btn secondary">
+
+                <i class="bi bi-arrow-counterclockwise"></i>
+                إعادة ضبط
+
+            </a>
+
+        </div>
+
+    </form>
+
+
+    <!-- Notifications List -->
+
+    <div class="admin-notifications-page-list">
+
+        {% for notification in page_obj %}
+
+            <form method="post"
+                  action="{% url 'dashboard:notification_read' notification.pk %}">
+
+                {% csrf_token %}
+
+                <button type="submit"
+                        class="admin-notification-row {% if not notification.is_read %}unread{% endif %}">
+
+                    <span class="admin-notification-icon">
+
+                        {% if notification.notification_type == "booking" %}
+
+                            <i class="bi bi-calendar-check"></i>
+
+                        {% elif notification.notification_type == "provider" %}
+
+                            <i class="bi bi-shop"></i>
+
+                        {% elif notification.notification_type == "account" %}
+
+                            <i class="bi bi-person"></i>
+
+                        {% elif notification.notification_type == "event" %}
+
+                            <i class="bi bi-calendar-event"></i>
+
+                        {% elif notification.notification_type == "service" %}
+
+                            <i class="bi bi-box-seam"></i>
+
+                        {% elif notification.notification_type == "review" %}
+
+                            <i class="bi bi-star"></i>
+
+                        {% else %}
+
+                            <i class="bi bi-bell"></i>
+
+                        {% endif %}
+
+                    </span>
+
+                    <span class="admin-notification-content">
+
+                        <span class="admin-notification-row-heading">
+
+                            <strong>
+                                {{ notification.title }}
+                            </strong>
+
+                            <span class="admin-status gold">
+
+                                {{ notification.get_notification_type_display }}
+
+                            </span>
+
+                        </span>
+
+                        <span class="admin-notification-message">
+
+                            {{ notification.message }}
+
+                        </span>
+
+                        <small>
+
+                            <i class="bi bi-clock"></i>
+
+                            {{ notification.created_at|date:"Y/m/d - H:i" }}
+
+                        </small>
+
+                    </span>
+
+                    {% if not notification.is_read %}
+
+                        <span class="admin-notification-dot"
+                              aria-label="غير مقروء"></span>
+
+                    {% else %}
+
+                        <i class="bi bi-check2-all admin-notification-read-icon"
+                           aria-label="مقروء"></i>
+
+                    {% endif %}
+
+                    {% if notification.target_url %}
+
+                        <i class="bi bi-chevron-left admin-notification-arrow"></i>
+
+                    {% endif %}
+
+                </button>
+
+            </form>
+
+        {% empty %}
+
+            <div class="admin-list-empty">
+
+                <i class="bi bi-bell-slash"></i>
+
+                <h3>لا توجد إشعارات</h3>
+
+                <p>
+                    لا توجد إشعارات مطابقة لخيارات البحث والتصفية.
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% include "dashboard/components/pagination.html" %}
+
+</section>
+
+{% endblock %}
