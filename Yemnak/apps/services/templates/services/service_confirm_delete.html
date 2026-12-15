@@ -1,0 +1,27 @@
+{% extends "providers/provider_base.html" %}
+
+{% block title %}حذف الخدمة | يمناك{% endblock %}
+
+{% block provider_content %}
+
+<header class="pv-header"><h1>حذف الخدمة</h1></header>
+
+<section class="pv-card">
+    {% if blocked %}
+    <p class="pv-error" role="alert">لا يمكن حذف «{{ service.name }}» لأن عليها حجوزات. يمكنك أرشفتها بدلاً من حذفها.</p>
+    <div class="pv-actions">
+        <form method="post" action="{% url 'providers:service_archive' service.pk %}">{% csrf_token %}<button type="submit" class="btn btn-gold">أرشفة الخدمة</button></form>
+        <a href="{% url 'providers:services' %}" class="btn btn-outline">رجوع</a>
+    </div>
+    {% else %}
+    <p>هل تريد حذف «{{ service.name }}» نهائياً؟ سيتم حذف صورها وبيانات توفرها، ولا يمكن التراجع عن ذلك.</p>
+    <p class="pv-muted">إذا أردت إخفاءها فقط، فالأرشفة أنسب.</p>
+    <div class="pv-actions">
+        <form method="post">{% csrf_token %}<button type="submit" class="btn btn-outline sv-danger">نعم، احذف نهائياً</button></form>
+        <form method="post" action="{% url 'providers:service_archive' service.pk %}">{% csrf_token %}<button type="submit" class="btn btn-gold">أرشفة بدلاً من الحذف</button></form>
+        <a href="{% url 'providers:services' %}" class="btn btn-outline">إلغاء</a>
+    </div>
+    {% endif %}
+</section>
+
+{% endblock %}

@@ -171,3 +171,22 @@
 .pv-field.has-error .pv-input { border-color: var(--danger); }
 
 .alert.info { border-color: var(--accent); }
+
+/* Public profile */
+
+.pv-public { padding-block: 32px; display: flex; flex-direction: column; gap: 24px; }
+.pv-public-name { font-size: 24px; margin: 36px 0 6px; color: var(--primary); }
+.pv-cover { overflow: hidden; }
+.pv-cover img { width: 100%; height: 100%; object-fit: cover; }
+.pv-logo-placeholder img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.pv-badge-ok { background: var(--surface-secondary); color: var(--success); border-color: var(--success); }
+
+.pv-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.pv-links i { color: var(--accent); margin-inline-end: 6px; }
+.pv-links a:hover { color: var(--accent); }
+
+.pv-service-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.pv-service-card { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; }
+.pv-service-card h3 { font-size: 16px; margin-bottom: 4px; }
+
+.pv-service-cover { width: 100%; height: 140px; object-fit: cover; border-radius: var(--radius-sm); margin-bottom: 8px; }

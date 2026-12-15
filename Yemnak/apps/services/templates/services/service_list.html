@@ -71,9 +71,16 @@
                     <td>{{ service.base_price }} ر.س / {{ service.get_pricing_unit_display }}</td>
                     <td>{{ service.get_status_display }}</td>
                     <td class="sv-row-actions">
-                        <span class="sv-disabled" aria-disabled="true"><i class="bi bi-pencil"></i> تعديل</span>
-                        <span class="sv-disabled" aria-disabled="true"><i class="bi bi-eye"></i> معاينة</span>
-                        <span class="sv-disabled" aria-disabled="true"><i class="bi bi-trash"></i> حذف</span>
+                        {% if service.status != "archived" %}
+                        <a href="{% url 'providers:service_edit' service.pk %}"><i class="bi bi-pencil"></i> تعديل</a>
+                        {% endif %}
+                        <a href="{% url 'providers:service_preview' service.pk %}"><i class="bi bi-eye"></i> معاينة</a>
+                        {% if service.status == "archived" %}
+                        <form method="post" action="{% url 'providers:service_restore' service.pk %}" class="sv-inline">{% csrf_token %}<button type="submit" class="sv-link"><i class="bi bi-arrow-counterclockwise"></i> استعادة</button></form>
+                        {% else %}
+                        <form method="post" action="{% url 'providers:service_archive' service.pk %}" class="sv-inline">{% csrf_token %}<button type="submit" class="sv-link"><i class="bi bi-archive"></i> أرشفة</button></form>
+                        {% endif %}
+                        <a href="{% url 'providers:service_delete' service.pk %}" class="sv-danger"><i class="bi bi-trash"></i> حذف</a>
                     </td>
                 </tr>
                 {% endfor %}
@@ -99,7 +106,7 @@
 
     {% else %}
 
-    {% include "providers/partials/empty_state.html" with icon="bi-briefcase" title="لا توجد خدمات بعد" text="ستظهر هنا خدماتك بعد تفعيل إدارة الخدمات." %}
+    {% include "providers/partials/empty_state.html" with icon="bi-briefcase" title="لا توجد خدمات بعد" text="لم تضف أي خدمة بعد. ابدأ بإضافة أول خدمة لك." %}
 
     {% endif %}
 

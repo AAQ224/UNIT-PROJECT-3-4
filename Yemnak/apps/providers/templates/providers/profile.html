@@ -7,23 +7,40 @@
 <header class="pv-header pv-header-row">
     <h1>ملفي التجاري</h1>
     <div class="pv-actions">
-        <a href="{% url 'providers:profile_edit' %}" class="btn btn-gold"><i class="bi bi-pencil"></i> تعديل الملف</a>
+        <a href="{% url 'providers:profile_edit' %}" class="btn btn-gold"><i class="bi bi-pencil"></i> {% if provider %}تعديل الملف{% else %}إنشاء الملف{% endif %}</a>
     </div>
 </header>
 
+{% if not provider %}
+
+<section class="pv-card">
+    {% include "providers/partials/empty_state.html" with icon="bi-shop" title="لم تنشئ ملفك التجاري بعد" text="أنشئ ملفك لتبدأ بإضافة خدماتك." %}
+</section>
+
+{% else %}
+
 <section class="pv-card pv-profile-hero">
-    <div class="pv-cover" aria-hidden="true"><i class="bi bi-image"></i></div>
+    <div class="pv-cover">
+        {% if provider.cover %}<img src="{{ provider.cover.url }}" alt="">{% else %}<i class="bi bi-image" aria-hidden="true"></i>{% endif %}
+    </div>
     <div class="pv-profile-id">
-        <div class="pv-logo-placeholder pv-logo-lg" aria-hidden="true"><i class="bi bi-shop"></i></div>
+        <div class="pv-logo-placeholder pv-logo-lg">
+            {% if provider.logo %}<img src="{{ provider.logo.url }}" alt="شعار {{ provider.business_name }}">{% else %}<i class="bi bi-shop" aria-hidden="true"></i>{% endif %}
+        </div>
         <div>
-            <h2>{{ provider.business_name|default:"اسم النشاط غير محدد" }}</h2>
+            <h2>{{ provider.business_name }}</h2>
             <div class="pv-badges">
-                <span class="pv-badge pv-badge-muted">{{ provider.status_label|default:"غير مكتمل" }}</span>
-                <span class="pv-badge pv-badge-muted"><i class="bi bi-patch-check"></i> {{ provider.verification_label|default:"غير موثّق" }}</span>
+                <span class="pv-badge pv-badge-muted">{{ provider.get_status_display }}</span>
+                <span class="pv-badge pv-badge-muted"><i class="bi bi-patch-check"></i> {{ provider.get_verification_status_display }}</span>
+                <span class="pv-badge pv-badge-muted">اكتمال الملف {{ completion }}%</span>
             </div>
         </div>
     </div>
 </section>
+
+{% if not provider.is_approved %}
+<p class="pv-note"><i class="bi bi-info-circle" aria-hidden="true"></i> يمكنك إضافة خدماتك كمسودات، وتظهر للعملاء بعد اعتماد حسابك.</p>
+{% endif %}
 
 <div class="pv-grid">
 
@@ -56,5 +73,7 @@
     </section>
 
 </div>
+
+{% endif %}
 
 {% endblock %}

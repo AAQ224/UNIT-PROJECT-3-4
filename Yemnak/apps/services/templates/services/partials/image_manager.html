@@ -1,0 +1,25 @@
+{% if service %}
+<section class="pv-card sv-images">
+    <h2>صور الخدمة</h2>
+    {% with images=service.images.all %}
+    {% if images %}
+    <ul class="sv-image-grid">
+        {% for image in images %}
+        <li class="sv-image-item">
+            <img src="{{ image.image.url }}" alt="{{ image.alt_text }}">
+            {% if image.is_cover %}<span class="pv-badge pv-badge-ok">الغلاف</span>{% endif %}
+            <div class="sv-image-actions">
+                {% if not image.is_cover %}
+                <form method="post" action="{% url 'providers:service_image_cover' service.pk image.pk %}">{% csrf_token %}<button type="submit" class="btn btn-outline">تعيين كغلاف</button></form>
+                {% endif %}
+                <form method="post" action="{% url 'providers:service_image_delete' service.pk image.pk %}">{% csrf_token %}<button type="submit" class="btn btn-outline sv-danger">حذف</button></form>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    {% include "providers/partials/empty_state.html" with icon="bi-image" title="لا توجد صور" text="ارفع صوراً من النموذج أعلاه." %}
+    {% endif %}
+    {% endwith %}
+</section>
+{% endif %}

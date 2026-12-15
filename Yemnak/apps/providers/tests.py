@@ -141,8 +141,116 @@ class ProfileEditViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.context["form"].errors)
 
-    def test_valid_post_does_not_claim_saved(self):
-        response = self.client.post(self.url, valid_data(), follow=True)
-        self.assertEqual(response.status_code, 200)
-        texts = [str(m) for m in response.context["messages"]]
-        self.assertTrue(any("سيتم تفعيل الحفظ" in t for t in texts))
+    def test_valid_post_saves_and_redirects(self):
+        response = self.client.post(self.url, valid_data())
+        self.assertRedirects(response, reverse("providers:profile"))
+        self.assertTrue(
+            ProviderProfile.objects.filter(business_name="قاعة الريان").exists()
+        )
+
+
+from types import SimpleNamespace
+
+from django.contrib.auth.models import AnonymousUser
+from django.template.loader import render_to_string
+from django.test import RequestFactory
+
+
+def _render_public(**overrides):
+    provider = SimpleNamespace(
+        business_name="قاعة الريان",
+        description="قاعة مناسبات",
+        logo=None,
+        cover=None,
+        city="الرياض",
+        address="حي النخيل شارع سري 123",
+        phone="0512345678",
+        public_email="info@example.com",
+        instagram="",
+        x_url="",
+        website="",
+        coverage_radius_km=25,
+        verification_status="approved",
+    )
+    for key, value in overrides.items():
+        setattr(provider, key, value)
+    request = RequestFactory().get("/")
+    request.user = AnonymousUser()
+    return render_to_string(
+        "providers/public_profile.html",
+        {"provider": provider, "services": [], "rating": None},
+        request=request,
+    )
+
+
+class PublicProfileTests(TestCase):
+    def test_route_is_404_until_models_exist(self):
+        url = reverse("providers:public_profile", args=[1])
+        self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_shows_public_information(self):
+        html = _render_public()
+        self.assertIn("قاعة الريان", html)
+        self.assertIn("الرياض", html)
+        self.assertIn("info@example.com", html)
+        self.assertIn("مزوّد موثّق", html)
+
+    def test_hides_private_information(self):
+        html = _render_public()
+        self.assertNotIn("0512345678", html)
+        self.assertNotIn("حي النخيل شارع سري 123", html)
+
+    def test_unverified_has_no_badge(self):
+        self.assertNotIn("مزوّد موثّق", _render_public(verification_status="unverified"))
+
+    def test_empty_services_and_reviews(self):
+        html = _render_public()
+        self.assertIn("لا توجد خدمات منشورة", html)
+        self.assertIn("لا توجد تقييمات بعد", html)
+
+
+from django.db import IntegrityError, transaction
+
+from .models import ProviderProfile
+
+
+class ProviderProfileModelTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = make_user("model_provider", User.Role.PROVIDER)
+
+    def test_defaults(self):
+        profile = ProviderProfile.objects.create(
+            user=self.user, business_name="قاعة الريان"
+        )
+        self.assertEqual(profile.status, ProviderProfile.Status.ACTIVE)
+        self.assertEqual(
+            profile.verification_status, ProviderProfile.Verification.PENDING
+        )
+        self.assertFalse(profile.is_approved)
+        self.assertEqual(str(profile), "قاعة الريان")
+        self.assertEqual(self.user.provider_profile, profile)
+
+    def test_one_profile_per_user(self):
+        ProviderProfile.objects.create(user=self.user, business_name="أ")
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                ProviderProfile.objects.create(user=self.user, business_name="ب")
+
+    def test_completion_percent_uses_real_data(self):
+        profile = ProviderProfile(user=self.user, business_name="قاعة الريان")
+        self.assertEqual(profile.completion_percent, 12)  # 1 من 8
+        profile.city = "الرياض"
+        profile.address = "حي النخيل"
+        profile.phone = "0512345678"
+        profile.description = "قاعة مناسبات"
+        self.assertEqual(profile.completion_percent, 62)  # 5 من 8
+
+    def test_is_approved_requires_active_and_approved(self):
+        profile = ProviderProfile(
+            user=self.user, business_name="أ",
+            verification_status=ProviderProfile.Verification.APPROVED,
+        )
+        self.assertTrue(profile.is_approved)
+        profile.status = ProviderProfile.Status.SUSPENDED
+        self.assertFalse(profile.is_approved)

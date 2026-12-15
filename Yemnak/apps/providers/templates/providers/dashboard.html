@@ -11,16 +11,22 @@
 
 <section class="pv-card pv-summary" aria-labelledby="profile-summary">
     <div class="pv-summary-main">
-        <div class="pv-logo-placeholder" aria-hidden="true"><i class="bi bi-shop"></i></div>
+        <div class="pv-logo-placeholder">
+            {% if profile and profile.logo %}<img src="{{ profile.logo.url }}" alt="">{% else %}<i class="bi bi-shop" aria-hidden="true"></i>{% endif %}
+        </div>
         <div>
-            <h2 id="profile-summary">ملفك التجاري</h2>
+            <h2 id="profile-summary">{% if profile %}{{ profile.business_name }}{% else %}ملفك التجاري{% endif %}</h2>
+            {% if profile %}
+            <p class="pv-muted">{{ profile.get_verification_status_display }} · اكتمال الملف {{ completion }}%</p>
+            {% else %}
             <p class="pv-muted">لم يتم إنشاء الملف التجاري بعد. أكمله ليظهر للعملاء.</p>
+            {% endif %}
         </div>
     </div>
-    <div class="pv-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="اكتمال الملف التجاري">
-        <div class="pv-progress-bar" style="width: 0%"></div>
+    <div class="pv-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ completion }}" aria-label="اكتمال الملف التجاري">
+        <div class="pv-progress-bar" style="width: {{ completion }}%"></div>
     </div>
-    <a href="{% url 'providers:profile_edit' %}" class="btn btn-gold">أكمل ملفك التجاري</a>
+    <a href="{% url 'providers:profile_edit' %}" class="btn btn-gold">{% if profile %}تعديل الملف التجاري{% else %}أكمل ملفك التجاري{% endif %}</a>
 </section>
 
 <section class="pv-stats" aria-label="مؤشرات الأداء">
