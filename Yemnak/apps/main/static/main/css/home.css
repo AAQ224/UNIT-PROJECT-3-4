@@ -1,22 +1,14 @@
-/* ========================================
-   YEMNAK HOME PAGE
-======================================== */
-
 #occasions,
 #ai-planner,
 #how-it-works {
     scroll-margin-top: 100px;
 }
 
-/* ========================================
-   HERO
-======================================== */
-
 .home-hero {
     position: relative;
     isolation: isolate;
 
-    min-height: 680px;
+    min-height: 700px;
 
     display: flex;
     align-items: center;
@@ -24,8 +16,18 @@
 
     overflow: hidden;
 
-    background: #173e35;
+    background: radial-gradient(circle at 80% 15%, #2f6350 0%, #173e35 50%, #0b211a 100%);
     color: #ffffff;
+}
+
+.home-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%23d4b67f' stroke-width='1'%3E%3Crect x='15' y='15' width='30' height='30'/%3E%3Crect x='15' y='15' width='30' height='30' transform='rotate(45 30 30)'/%3E%3C/g%3E%3C/svg%3E");
+    opacity: 0.08;
 }
 
 .hero-background {
@@ -46,8 +48,8 @@
 
     background: linear-gradient(
         90deg,
-        rgb(8 24 18 / 50%),
-        rgb(8 24 18 / 83%)
+        rgb(8 24 18 / 45%),
+        rgb(8 24 18 / 85%)
     );
 
     z-index: -2;
@@ -55,8 +57,17 @@
 
 .hero-content {
     position: relative;
-    padding-block: 100px;
+    padding-block: 110px;
 }
+
+.hero-content > * {
+    animation: riseIn 0.9s ease both;
+}
+
+.hero-content > :nth-child(2) { animation-delay: 0.1s; }
+.hero-content > :nth-child(3) { animation-delay: 0.2s; }
+.hero-content > :nth-child(4) { animation-delay: 0.3s; }
+.hero-content > :nth-child(5) { animation-delay: 0.4s; }
 
 .hero-eyebrow {
     display: flex;
@@ -86,7 +97,13 @@
 }
 
 .hero-content h1 span {
-    color: #d4b67f;
+    background: linear-gradient(90deg, #bd9b60, #f1dfb5, #bd9b60);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+
+    animation: goldShine 6s linear infinite;
 }
 
 .hero-content > p {
@@ -110,6 +127,13 @@
 .hero-actions .btn {
     min-height: 54px;
     padding-inline: 30px;
+
+    transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.hero-actions .btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgb(189 155 96 / 35%);
 }
 
 .hero-ai-btn {
@@ -136,6 +160,7 @@
 
 .hero-ai-btn:hover {
     background: #ffffff25;
+    transform: translateY(-3px);
 }
 
 .hero-ai-btn i {
@@ -185,12 +210,21 @@
     animation: scrollHint 2s infinite;
 }
 
-/* ========================================
-   OCCASIONS
-======================================== */
-
 .occasions-section {
-    padding-block: 90px;
+    position: relative;
+    isolation: isolate;
+
+    padding-block: 100px;
+}
+
+.occasions-section::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%23bd9b60' stroke-width='1'%3E%3Crect x='15' y='15' width='30' height='30'/%3E%3Crect x='15' y='15' width='30' height='30' transform='rotate(45 30 30)'/%3E%3C/g%3E%3C/svg%3E");
+    opacity: 0.07;
 }
 
 .section-eyebrow {
@@ -210,26 +244,76 @@
 }
 
 .occasion-card {
+    --tone: var(--accent);
+    --rx: 0deg;
+    --ry: 0deg;
+    --lift: 0px;
+
     position: relative;
     isolation: isolate;
 
     min-width: 0;
     aspect-ratio: 3 / 4.5;
 
-    border-radius: 20px;
+    border-radius: 22px;
     overflow: hidden;
 
-    background: #173e35;
+    background: linear-gradient(
+        165deg,
+        color-mix(in srgb, var(--tone) 60%, #0f2a23),
+        #0b211a
+    );
     color: #ffffff;
 
     box-shadow: var(--shadow-sm);
 
+    transform: perspective(900px) translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry));
+
     transition:
-        transform 350ms ease,
+        transform 200ms ease-out,
         box-shadow 350ms ease;
 }
 
-.occasion-card img {
+.occasion-card[data-occasion="wedding"] { --tone: #c9877a; }
+.occasion-card[data-occasion="graduation"] { --tone: #4a6fa5; }
+.occasion-card[data-occasion="newborn"] { --tone: #7fb3d5; }
+.occasion-card[data-occasion="engagement"] { --tone: #a8475a; }
+.occasion-card[data-occasion="family"] { --tone: #c98a3d; }
+.occasion-card[data-occasion="other"] { --tone: #2f7a63; }
+
+.occasion-card::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+
+    height: 4px;
+    background: var(--tone);
+
+    scale: 0 1;
+    transform-origin: right;
+
+    transition: scale 400ms ease;
+}
+
+.occasion-card:hover,
+.occasion-card:focus-visible {
+    --lift: -10px;
+
+    box-shadow: 0 22px 45px rgb(0 0 0 / 25%);
+}
+
+.occasion-card:hover::after,
+.occasion-card:focus-visible::after {
+    scale: 1 1;
+}
+
+.occasion-card:focus-visible {
+    outline: 3px solid var(--tone);
+    outline-offset: 3px;
+}
+
+.occasion-img {
     position: absolute;
     inset: 0;
 
@@ -240,7 +324,17 @@
 
     z-index: -3;
 
-    transition: transform 600ms ease;
+    transition:
+        transform 700ms ease,
+        opacity 600ms ease;
+}
+
+.occasion-card:hover .occasion-img {
+    transform: scale(1.1);
+}
+
+.js-reveal .occasion-img:not(.is-loaded) {
+    opacity: 0;
 }
 
 .occasion-overlay {
@@ -249,12 +343,18 @@
 
     z-index: -2;
 
-    background: linear-gradient(
-        to top,
-        rgb(8 22 16 / 98%) 0%,
-        rgb(8 22 16 / 45%) 40%,
-        rgb(8 22 16 / 10%) 100%
-    );
+    background:
+        linear-gradient(
+            to top,
+            rgb(8 22 16 / 96%) 0%,
+            rgb(8 22 16 / 40%) 45%,
+            rgb(8 22 16 / 8%) 100%
+        ),
+        linear-gradient(
+            to bottom,
+            color-mix(in srgb, var(--tone) 35%, transparent),
+            transparent 40%
+        );
 }
 
 .occasion-icon {
@@ -262,8 +362,8 @@
     top: 15px;
     right: 15px;
 
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
 
     display: grid;
     place-items: center;
@@ -271,11 +371,20 @@
     border: 1px solid #ffffff50;
     border-radius: 50%;
 
-    background: #ffffff18;
+    background: color-mix(in srgb, var(--tone) 35%, transparent);
     backdrop-filter: blur(8px);
 
     font-size: 19px;
     color: #ffffff;
+
+    transition:
+        transform 350ms ease,
+        background-color 350ms ease;
+}
+
+.occasion-card:hover .occasion-icon {
+    background: var(--tone);
+    transform: rotate(-10deg) scale(1.12);
 }
 
 .occasion-content {
@@ -284,7 +393,7 @@
     right: 0;
     left: 0;
 
-    padding: 20px 16px;
+    padding: 22px 16px;
 }
 
 .occasion-content h3 {
@@ -307,120 +416,44 @@
     font-size: 13px;
     font-weight: 600;
 
-    color: #d4b67f;
+    color: #f1dfb5;
 }
 
-.occasion-card:hover {
-    transform: translateY(-8px);
-    box-shadow: var(--shadow-md);
+.occasion-action i {
+    transition: transform 300ms ease;
 }
 
-.occasion-card:hover img {
-    transform: scale(1.1);
+.occasion-card:hover .occasion-action i {
+    transform: translateX(-8px);
 }
 
-/* ========================================
-   ANIMATIONS
-======================================== */
+.js-reveal .reveal {
+    opacity: 0;
+    translate: 0 32px;
 
-@keyframes heroZoom {
-    from {
-        transform: scale(1);
-    }
-
-    to {
-        transform: scale(1.06);
-    }
+    transition:
+        opacity 700ms ease,
+        translate 700ms ease;
 }
 
-@keyframes scrollHint {
-    0%,
-    100% {
-        transform: translate(-50%, 0);
-    }
-
-    50% {
-        transform: translate(-50%, 6px);
-    }
+.js-reveal .reveal.is-visible {
+    opacity: 1;
+    translate: 0 0;
 }
 
-/* ========================================
-   RESPONSIVE
-======================================== */
-
-@media (max-width: 1200px) {
-    .occasions-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .occasion-card {
-        aspect-ratio: 4 / 5;
-    }
+.js-reveal .occasion-card.reveal {
+    transition:
+        opacity 700ms ease calc(var(--delay, 0) * 90ms),
+        translate 700ms ease calc(var(--delay, 0) * 90ms),
+        transform 200ms ease-out,
+        box-shadow 350ms ease;
 }
 
-@media (max-width: 768px) {
-    .home-hero {
-        min-height: 600px;
-    }
-
-    .hero-content {
-        text-align: center;
-        padding-block: 70px;
-    }
-
-    .hero-content > p {
-        margin-inline: auto;
-    }
-
-    .hero-eyebrow,
-    .hero-actions,
-    .hero-features {
-        justify-content: center;
-    }
-
-    .hero-features {
-        gap: 15px;
-    }
-
-    .occasions-section {
-        padding-block: 50px;
-    }
-
-    .occasions-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 14px;
-    }
-}
-
-@media (max-width: 480px) {
-    .hero-actions {
-        flex-direction: column;
-    }
-
-    .hero-actions > a {
-        width: 100%;
-    }
-
-    .hero-features {
-        font-size: 12px;
-    }
-
-    .occasion-content {
-        padding: 14px;
-    }
-
-    .occasion-content p {
-        font-size: 11px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .hero-background,
-    .hero-scroll {
-        animation: none;
-    }
-}
 .ai-banner {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -437,6 +470,20 @@
     );
 
     color: #ffffff;
+}
+
+.ai-banner::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: -80px;
+    top: -80px;
+    z-index: -1;
+
+    width: 320px;
+    height: 320px;
+
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(212 182 127 / 30%), transparent 70%);
 }
 
 .ai-label {
@@ -470,6 +517,120 @@
 .ai-banner-icon {
     font-size: clamp(50px, 10vw, 140px);
     color: #d4b67f;
+
+    animation: floatY 4s ease-in-out infinite;
+}
+
+@keyframes heroZoom {
+    from {
+        transform: scale(1);
+    }
+
+    to {
+        transform: scale(1.06);
+    }
+}
+
+@keyframes scrollHint {
+    0%,
+    100% {
+        transform: translate(-50%, 0);
+    }
+
+    50% {
+        transform: translate(-50%, 6px);
+    }
+}
+
+@keyframes riseIn {
+    from {
+        opacity: 0;
+        transform: translateY(26px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes goldShine {
+    to {
+        background-position: 200% center;
+    }
+}
+
+@keyframes floatY {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-14px);
+    }
+}
+
+@media (hover: hover) {
+    .occasion-content p {
+        max-height: 0;
+        opacity: 0;
+        overflow: hidden;
+
+        transition:
+            max-height 400ms ease,
+            opacity 400ms ease;
+    }
+
+    .occasion-card:hover .occasion-content p,
+    .occasion-card:focus-visible .occasion-content p {
+        max-height: 70px;
+        opacity: 1;
+    }
+}
+
+@media (max-width: 1200px) {
+    .occasions-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .occasion-card {
+        aspect-ratio: 4 / 5;
+    }
+}
+
+@media (max-width: 768px) {
+    .home-hero {
+        min-height: 620px;
+    }
+
+    .hero-content {
+        text-align: center;
+        padding-block: 70px;
+    }
+
+    .hero-content > p {
+        margin-inline: auto;
+    }
+
+    .hero-eyebrow,
+    .hero-actions,
+    .hero-features {
+        justify-content: center;
+    }
+
+    .hero-features {
+        gap: 15px;
+    }
+
+    .occasions-section {
+        padding-block: 55px;
+    }
+
+    .occasions-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
 }
 
 @media (max-width: 600px) {
@@ -479,3 +640,44 @@
     }
 }
 
+@media (max-width: 480px) {
+    .hero-actions {
+        flex-direction: column;
+    }
+
+    .hero-actions > a {
+        width: 100%;
+    }
+
+    .hero-features {
+        font-size: 12px;
+    }
+
+    .occasion-content {
+        padding: 14px;
+    }
+
+    .occasion-content p {
+        font-size: 11px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+    }
+
+    .js-reveal .reveal {
+        opacity: 1;
+        translate: 0 0;
+        transition: none;
+    }
+
+    .occasion-card,
+    .occasion-img,
+    .occasion-icon {
+        transition: none;
+    }
+}
