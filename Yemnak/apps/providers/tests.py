@@ -141,11 +141,12 @@ class ProfileEditViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.context["form"].errors)
 
-    def test_valid_post_does_not_claim_saved(self):
-        response = self.client.post(self.url, valid_data(), follow=True)
-        self.assertEqual(response.status_code, 200)
-        texts = [str(m) for m in response.context["messages"]]
-        self.assertTrue(any("سيتم تفعيل الحفظ" in t for t in texts))
+    def test_valid_post_saves_and_redirects(self):
+        response = self.client.post(self.url, valid_data())
+        self.assertRedirects(response, reverse("providers:profile"))
+        self.assertTrue(
+            ProviderProfile.objects.filter(business_name="قاعة الريان").exists()
+        )
 
 
 from types import SimpleNamespace

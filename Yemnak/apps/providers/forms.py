@@ -4,6 +4,8 @@ from urllib.parse import urlparse
 from django import forms
 from django.core.validators import FileExtensionValidator
 
+from .models import ProviderProfile
+
 CITIES = [
     "الرياض", "جدة", "مكة المكرمة", "المدينة المنورة", "الدمام", "الخبر",
     "الظهران", "الطائف", "أبها", "خميس مشيط", "تبوك", "بريدة", "حائل",
@@ -11,7 +13,14 @@ CITIES = [
 ]
 
 MAX_IMAGE_MB = 2
+ALLOWED_IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "webp"]
 PHONE_RE = re.compile(r"^(05\d{8}|\+9665\d{8})$")
+
+# حقول يجعلها الفورم مطلوبة (الموديل يسمح بتركها فاضية للمسودات).
+REQUIRED_FIELDS = (
+    "business_name", "description", "city",
+    "address", "coverage_radius_km", "phone",
+)
 
 
 def validate_image_size(file):
@@ -21,53 +30,42 @@ def validate_image_size(file):
         )
 
 
-def image_field(label):
-    return forms.ImageField(
-        label=label,
-        required=False,
-        validators=[
-            FileExtensionValidator(["jpg", "jpeg", "png", "webp"]),
-            validate_image_size,
-        ],
-        widget=forms.ClearableFileInput(attrs={"accept": "image/*"}),
-    )
-
-
-class BusinessProfileForm(forms.Form):
-    business_name = forms.CharField(label="اسم النشاط التجاري", max_length=120)
-    description = forms.CharField(
-        label="وصف النشاط",
-        max_length=1000,
-        widget=forms.Textarea(attrs={"rows": 5}),
-    )
-    logo = image_field("الشعار")
-    cover = image_field("صورة الغلاف")
-
+class BusinessProfileForm(forms.ModelForm):
     city = forms.ChoiceField(
         label="المدينة",
         choices=[("", "اختر المدينة")] + [(c, c) for c in CITIES],
     )
-    address = forms.CharField(label="عنوان النشاط", max_length=255)
-    coverage_radius_km = forms.IntegerField(
-        label="نطاق التغطية (كم)",
-        min_value=1,
-        max_value=500,
-        help_text="المسافة التي تخدمها من موقعك.",
-    )
 
-    phone = forms.CharField(
-        label="رقم التواصل",
-        max_length=15,
-        help_text="مثال: 0512345678",
-    )
-    public_email = forms.EmailField(label="البريد العام", required=False)
-
-    instagram = forms.URLField(label="إنستغرام", required=False)
-    x_url = forms.URLField(label="منصة X", required=False)
-    website = forms.URLField(label="الموقع الإلكتروني", required=False)
+    class Meta:
+        model = ProviderProfile
+        # status و verification_status و user ليست هنا عمداً:
+        # لا يستطيع المزوّد تغييرها حتى لو أرسل POST معدّل.
+        fields = [
+            "business_name", "description", "logo", "cover",
+            "city", "address", "coverage_radius_km",
+            "phone", "public_email", "instagram", "x_url", "website",
+        ]
+        widgets = {"description": forms.Textarea(attrs={"rows": 5})}
+        help_texts = {
+            "coverage_radius_km": "المسافة التي تخدمها من موقعك.",
+            "phone": "مثال: 0512345678",
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        for name in REQUIRED_FIELDS:
+            self.fields[name].required = True
+        for name in ("logo", "cover"):
+            field = self.fields[name]
+            field.validators = [
+                *field.validators,
+                FileExtensionValidator(
+                    ALLOWED_IMAGE_EXTENSIONS,
+                    message="امتداد الصورة غير مسموح (المسموح: jpg, jpeg, png, webp).",
+                ),
+                validate_image_size,
+            ]
+            field.widget.attrs["accept"] = "image/*"
         for field in self.fields.values():
             field.widget.attrs.setdefault("class", "pv-input")
 
