@@ -1,8 +1,9 @@
+
 import hashlib
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -29,6 +30,33 @@ def is_safe_notification_url(url):
 
 
 # ==========================================
+# NORMALIZE DEDUPLICATION KEY
+# ==========================================
+
+def normalize_deduplication_key(key):
+
+    if key is None:
+        return None
+
+    if not isinstance(key, str):
+        raise ValidationError(
+            "مفتاح منع التكرار غير صالح."
+        )
+
+    key = key.strip()
+
+    if not key:
+        return None
+
+    if len(key) > 180:
+        raise ValidationError(
+            "مفتاح منع التكرار يتجاوز الحد المسموح."
+        )
+
+    return key
+
+
+# ==========================================
 # CREATE SINGLE NOTIFICATION
 # ==========================================
 
@@ -41,7 +69,12 @@ def create_notification(
     sender=None,
     url_name=None,
     url_kwargs=None,
+    deduplication_key=None,
 ):
+
+    deduplication_key = normalize_deduplication_key(
+        deduplication_key
+    )
 
     target_url = ""
 
@@ -65,11 +98,62 @@ def create_notification(
         message=message,
         notification_type=notification_type,
         target_url=target_url,
+        deduplication_key=deduplication_key,
     )
 
-    notification.full_clean()
+    # Validate notification content.
+    # Deduplication is enforced by the database constraint.
 
-    notification.save()
+    notification.full_clean(
+        validate_constraints=False,
+    )
+
+    # Normal notifications without a deduplication key.
+
+    if deduplication_key is None:
+
+        notification.save()
+
+        return notification
+
+    # Return an existing notification if already created.
+
+    existing = Notification.objects.filter(
+        recipient=recipient,
+        deduplication_key=deduplication_key,
+    ).first()
+
+    if existing is not None:
+
+        return existing
+
+    # Create the notification inside an isolated transaction.
+
+    try:
+
+        with transaction.atomic():
+
+            notification.save(
+                force_insert=True,
+            )
+
+    except IntegrityError:
+
+        # Another operation may have created the
+        # same notification concurrently.
+
+        existing = Notification.objects.filter(
+            recipient=recipient,
+            deduplication_key=deduplication_key,
+        ).first()
+
+        if existing is not None:
+
+            return existing
+
+        # Do not hide unrelated database errors.
+
+        raise
 
     return notification
 
@@ -159,13 +243,9 @@ def get_broadcast_recipients(
 
     users = get_eligible_users()
 
-    # All Active Customers and Providers
-
     if audience == NotificationBroadcast.Audience.ALL:
 
         return users
-
-    # Customers Only
 
     if audience == NotificationBroadcast.Audience.CUSTOMERS:
 
@@ -173,15 +253,11 @@ def get_broadcast_recipients(
             role="customer"
         )
 
-    # Providers Only
-
     if audience == NotificationBroadcast.Audience.PROVIDERS:
 
         return users.filter(
             role="provider"
         )
-
-    # Multiple Selected Users
 
     if audience == NotificationBroadcast.Audience.INDIVIDUAL:
 

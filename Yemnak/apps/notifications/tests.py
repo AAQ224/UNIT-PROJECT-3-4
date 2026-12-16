@@ -1,7 +1,10 @@
+
 import uuid
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.urls import reverse
 
@@ -17,6 +20,7 @@ from .services import (
     get_broadcast_recipients,
     recipients_fingerprint,
     create_broadcast,
+    normalize_deduplication_key,
 )
 
 
@@ -83,7 +87,12 @@ class NotificationTestBase(TestCase):
 
         return create_notification(**data)
 
-    def make_broadcast(self, audience="all", target_users=None, **kwargs):
+    def make_broadcast(
+        self,
+        audience="all",
+        target_users=None,
+        **kwargs,
+    ):
 
         recipients = get_broadcast_recipients(
             audience=audience,
@@ -446,9 +455,9 @@ class NotificationViewTests(NotificationTestBase):
             )
         )
 
-        self.assertEqual(response.status_code, 404)
-
         notification.refresh_from_db()
+
+        self.assertEqual(response.status_code, 404)
 
         self.assertFalse(notification.is_read)
 
@@ -465,9 +474,9 @@ class NotificationViewTests(NotificationTestBase):
             )
         )
 
-        self.assertEqual(response.status_code, 405)
-
         notification.refresh_from_db()
+
+        self.assertEqual(response.status_code, 405)
 
         self.assertFalse(notification.is_read)
 
@@ -867,4 +876,377 @@ class BroadcastServiceTests(NotificationTestBase):
         self.assertEqual(
             Notification.objects.count(),
             3,
+        )
+
+
+# ==========================================
+# NOTIFICATION DEDUPLICATION TESTS
+# ==========================================
+
+class NotificationDeduplicationTests(NotificationTestBase):
+
+    def test_notification_with_deduplication_key(self):
+
+        notification = self.make_notification(
+            deduplication_key="booking:101:created",
+        )
+
+        notification.refresh_from_db()
+
+        self.assertEqual(
+            notification.deduplication_key,
+            "booking:101:created",
+        )
+
+    def test_duplicate_key_returns_existing_notification(self):
+
+        first = self.make_notification(
+            deduplication_key="booking:101:confirmed",
+        )
+
+        second = self.make_notification(
+            deduplication_key="booking:101:confirmed",
+        )
+
+        self.assertEqual(first.pk, second.pk)
+
+        self.assertEqual(
+            Notification.objects.count(),
+            1,
+        )
+
+    def test_same_key_is_allowed_for_different_recipients(self):
+
+        first = self.make_notification(
+            recipient=self.customer1,
+            deduplication_key="booking:101:cancelled",
+        )
+
+        second = self.make_notification(
+            recipient=self.provider,
+            deduplication_key="booking:101:cancelled",
+        )
+
+        self.assertNotEqual(first.pk, second.pk)
+
+        self.assertEqual(
+            Notification.objects.count(),
+            2,
+        )
+
+    def test_different_keys_are_allowed_for_same_recipient(self):
+
+        first = self.make_notification(
+            deduplication_key="booking:101:created",
+        )
+
+        second = self.make_notification(
+            deduplication_key="booking:101:confirmed",
+        )
+
+        self.assertNotEqual(first.pk, second.pk)
+
+        self.assertEqual(
+            Notification.objects.count(),
+            2,
+        )
+
+    def test_notifications_without_keys_are_not_deduplicated(self):
+
+        first = self.make_notification()
+
+        second = self.make_notification()
+
+        self.assertNotEqual(first.pk, second.pk)
+
+        self.assertIsNone(first.deduplication_key)
+
+        self.assertIsNone(second.deduplication_key)
+
+        self.assertEqual(
+            Notification.objects.count(),
+            2,
+        )
+
+    def test_empty_keys_are_normalized_to_none(self):
+
+        for key in (None, "", " ", "   "):
+
+            with self.subTest(key=key):
+
+                self.assertIsNone(
+                    normalize_deduplication_key(key)
+                )
+
+                notification = self.make_notification(
+                    deduplication_key=key,
+                )
+
+                self.assertIsNone(
+                    notification.deduplication_key
+                )
+
+        self.assertEqual(
+            Notification.objects.count(),
+            4,
+        )
+
+    def test_key_whitespace_is_normalized(self):
+
+        first = self.make_notification(
+            deduplication_key="  booking:101:confirmed  ",
+        )
+
+        second = self.make_notification(
+            deduplication_key="booking:101:confirmed",
+        )
+
+        self.assertEqual(
+            first.deduplication_key,
+            "booking:101:confirmed",
+        )
+
+        self.assertEqual(first.pk, second.pk)
+
+        self.assertEqual(
+            Notification.objects.count(),
+            1,
+        )
+
+    def test_key_maximum_length_is_allowed(self):
+
+        key = "a" * 180
+
+        notification = self.make_notification(
+            deduplication_key=key,
+        )
+
+        self.assertEqual(
+            notification.deduplication_key,
+            key,
+        )
+
+    def test_key_exceeding_maximum_length_is_rejected(self):
+
+        with self.assertRaises(ValidationError):
+
+            self.make_notification(
+                deduplication_key="a" * 181,
+            )
+
+        self.assertEqual(
+            Notification.objects.count(),
+            0,
+        )
+
+    def test_non_string_keys_are_rejected(self):
+
+        for key in (123, True, [], {}):
+
+            with self.subTest(key=key):
+
+                with self.assertRaises(ValidationError):
+
+                    self.make_notification(
+                        deduplication_key=key,
+                    )
+
+        self.assertEqual(
+            Notification.objects.count(),
+            0,
+        )
+
+    def test_duplicate_preserves_original_content(self):
+
+        first = self.make_notification(
+            title="Original title",
+            message="Original message",
+            deduplication_key="booking:101:confirmed",
+        )
+
+        second = self.make_notification(
+            title="Different title",
+            message="Different message",
+            deduplication_key="booking:101:confirmed",
+        )
+
+        self.assertEqual(first.pk, second.pk)
+
+        self.assertEqual(
+            second.title,
+            "Original title",
+        )
+
+        self.assertEqual(
+            second.message,
+            "Original message",
+        )
+
+        self.assertEqual(
+            first.created_at,
+            second.created_at,
+        )
+
+    def test_duplicate_preserves_read_status(self):
+
+        first = self.make_notification(
+            deduplication_key="booking:101:confirmed",
+        )
+
+        mark_as_read(first)
+
+        original_read_at = first.read_at
+
+        second = self.make_notification(
+            deduplication_key="booking:101:confirmed",
+        )
+
+        self.assertEqual(first.pk, second.pk)
+
+        self.assertTrue(second.is_read)
+
+        self.assertEqual(
+            second.read_at,
+            original_read_at,
+        )
+
+        self.assertEqual(
+            get_unread_count(self.customer1),
+            0,
+        )
+
+    def test_invalid_content_is_not_hidden_by_existing_key(self):
+
+        self.make_notification(
+            deduplication_key="booking:101:confirmed",
+        )
+
+        with self.assertRaises(ValidationError):
+
+            self.make_notification(
+                title="",
+                deduplication_key="booking:101:confirmed",
+            )
+
+        self.assertEqual(
+            Notification.objects.count(),
+            1,
+        )
+
+    def test_database_constraint_prevents_duplicate_keys(self):
+
+        self.make_notification(
+            deduplication_key="booking:101:confirmed",
+        )
+
+        with self.assertRaises(IntegrityError):
+
+            with transaction.atomic():
+
+                Notification.objects.create(
+                    recipient=self.customer1,
+                    title="Duplicate notification",
+                    message="Duplicate content",
+                    deduplication_key="booking:101:confirmed",
+                )
+
+        self.assertEqual(
+            Notification.objects.count(),
+            1,
+        )
+
+    def test_notification_rolls_back_with_outer_transaction(self):
+
+        with self.assertRaises(RuntimeError):
+
+            with transaction.atomic():
+
+                self.make_notification(
+                    deduplication_key="booking:101:confirmed",
+                )
+
+                raise RuntimeError(
+                    "Simulated business operation failure"
+                )
+
+        self.assertFalse(
+            Notification.objects.filter(
+                deduplication_key="booking:101:confirmed",
+            ).exists()
+        )
+
+    # ==========================================
+    # INTEGRITY ERROR RECOVERY
+    # ==========================================
+
+    def test_integrity_error_recovers_existing_notification(self):
+
+        key = "booking:101:confirmed"
+
+        existing = self.make_notification(
+            deduplication_key=key,
+        )
+
+        original_filter = Notification.objects.filter
+
+        lookup_count = 0
+
+        def simulated_filter(*args, **kwargs):
+
+            nonlocal lookup_count
+
+            if kwargs.get("deduplication_key") == key:
+
+                lookup_count += 1
+
+                if lookup_count == 1:
+
+                    return Notification.objects.none()
+
+            return original_filter(*args, **kwargs)
+
+        with patch.object(
+            Notification.objects,
+            "filter",
+            side_effect=simulated_filter,
+        ):
+
+            result = self.make_notification(
+                deduplication_key=key,
+            )
+
+        self.assertEqual(
+            result.pk,
+            existing.pk,
+        )
+
+        self.assertGreaterEqual(
+            lookup_count,
+            2,
+        )
+
+        self.assertEqual(
+            Notification.objects.count(),
+            1,
+        )
+
+    def test_unrelated_integrity_error_is_not_suppressed(self):
+
+        with patch.object(
+            Notification,
+            "save",
+            side_effect=IntegrityError(
+                "Simulated unrelated database error"
+            ),
+        ):
+
+            with self.assertRaises(IntegrityError):
+
+                self.make_notification(
+                    deduplication_key="booking:102:created",
+                )
+
+        self.assertEqual(
+            Notification.objects.count(),
+            0,
         )

@@ -80,6 +80,7 @@ class NotificationBroadcast(models.Model):
 
         return self.title
 
+
 class Notification(models.Model):
 
     class Type(models.TextChoices):
@@ -99,7 +100,6 @@ class Notification(models.Model):
         REVIEW = "review", "التقييمات"
 
         SYSTEM = "system", "النظام"
-
 
     recipient = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -148,6 +148,18 @@ class Notification(models.Model):
         verbose_name="الرابط المرتبط",
     )
 
+    # ==========================================
+    # NOTIFICATION DEDUPLICATION
+    # ==========================================
+
+    deduplication_key = models.CharField(
+        max_length=180,
+        null=True,
+        blank=True,
+        default=None,
+        verbose_name="مفتاح منع التكرار",
+    )
+
     is_read = models.BooleanField(
         default=False,
         verbose_name="تمت القراءة",
@@ -163,7 +175,6 @@ class Notification(models.Model):
         auto_now_add=True,
         verbose_name="تاريخ الإنشاء",
     )
-
 
     class Meta:
 
@@ -183,6 +194,18 @@ class Notification(models.Model):
             ),
         ]
 
+        constraints = [
+            models.UniqueConstraint(
+                fields=[
+                    "recipient",
+                    "deduplication_key",
+                ],
+                condition=models.Q(
+                    deduplication_key__isnull=False,
+                ),
+                name="unique_notification_recipient_key",
+            ),
+        ]
 
     def __str__(self):
 
