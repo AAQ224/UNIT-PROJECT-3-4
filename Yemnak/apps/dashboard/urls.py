@@ -1,6 +1,8 @@
+
 from django.urls import path
 
 from . import views
+from . import provider_views
 
 
 app_name = "dashboard"
@@ -8,7 +10,9 @@ app_name = "dashboard"
 
 urlpatterns = [
 
-    # Dashboard
+    # ==========================================
+    # DASHBOARD
+    # ==========================================
 
     path(
         "",
@@ -16,7 +20,9 @@ urlpatterns = [
         name="index",
     ),
 
-    # Users
+    # ==========================================
+    # USERS
+    # ==========================================
 
     path(
         "users/",
@@ -42,7 +48,25 @@ urlpatterns = [
         name="user_toggle_active",
     ),
 
-    # Events
+    # ==========================================
+    # PROVIDERS
+    # ==========================================
+
+    path(
+        "providers/",
+        provider_views.providers_list,
+        name="providers_list",
+    ),
+
+    path(
+        "providers/<int:pk>/",
+        provider_views.provider_detail,
+        name="provider_detail",
+    ),
+
+    # ==========================================
+    # EVENTS
+    # ==========================================
 
     path(
         "events/",
@@ -56,7 +80,9 @@ urlpatterns = [
         name="event_detail",
     ),
 
-    # Notifications
+    # ==========================================
+    # NOTIFICATIONS
+    # ==========================================
 
     path(
         "notifications/",
@@ -76,11 +102,15 @@ urlpatterns = [
         name="notifications_read_all",
     ),
 
-        path(
+    path(
         "notifications/send/",
         views.notification_send,
         name="notification_send",
     ),
+
+    # ==========================================
+    # NOTIFICATION BROADCASTS
+    # ==========================================
 
     path(
         "notifications/broadcasts/",
@@ -94,10 +124,14 @@ urlpatterns = [
         name="broadcast_detail",
     ),
 
+    # ==========================================
+    # AJAX USER SEARCH
+    # ==========================================
+
     path(
-    "notifications/users/search/",
-    views.search_notification_users,
-    name="search_notification_users",
+        "notifications/users/search/",
+        views.search_notification_users,
+        name="search_notification_users",
     ),
 
 ]

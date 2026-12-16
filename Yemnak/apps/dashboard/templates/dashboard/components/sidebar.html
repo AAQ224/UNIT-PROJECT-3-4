@@ -35,10 +35,14 @@
 
         </a>
 
-        <span class="admin-nav-link disabled">
+        <a href="{% url 'dashboard:providers_list' %}"
+        class="admin-nav-link {% if request.resolver_match.url_name == 'providers_list' or request.resolver_match.url_name == 'provider_detail' %}active{% endif %}">
+
             <i class="bi bi-shop"></i>
+
             <span>مزودو الخدمات</span>
-        </span>
+
+        </a>
 
         <span class="admin-nav-link disabled">
             <i class="bi bi-patch-check"></i>

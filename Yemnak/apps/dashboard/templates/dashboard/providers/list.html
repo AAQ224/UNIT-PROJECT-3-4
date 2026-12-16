@@ -1,0 +1,833 @@
+
+{% extends "dashboard/base.html" %}
+
+{% block title %}
+إدارة مزودي الخدمات | يمناك
+{% endblock %}
+
+{% block content %}
+
+<!-- ==========================================
+     PAGE HEADING
+=========================================== -->
+
+<div class="admin-page-heading">
+
+    <div>
+
+        <span class="admin-eyebrow">
+            إدارة الحسابات
+        </span>
+
+        <h1>مزودو الخدمات</h1>
+
+        <p>
+            متابعة وإدارة مزودي الخدمات وحالات الاعتماد
+            والنشاط في منصة يمناك.
+        </p>
+
+    </div>
+
+    <div class="admin-date">
+
+        <i class="bi bi-shop"></i>
+
+        {{ total_results }} مزود خدمة
+
+    </div>
+
+</div>
+
+
+<!-- ==========================================
+     PROVIDER STATISTICS
+=========================================== -->
+
+<div class="admin-stats-grid">
+
+    <!-- Total Providers -->
+
+    <div class="admin-stat-card">
+
+        <div class="admin-stat-icon gold">
+            <i class="bi bi-shop"></i>
+        </div>
+
+        <div>
+
+            <span>إجمالي المزودين</span>
+
+            <h3>{{ statistics.total_providers }}</h3>
+
+            <small>جميع الملفات التجارية</small>
+
+        </div>
+
+    </div>
+
+
+    <!-- Approved Providers -->
+
+    <div class="admin-stat-card">
+
+        <div class="admin-stat-icon green">
+            <i class="bi bi-patch-check"></i>
+        </div>
+
+        <div>
+
+            <span>المزودون المعتمدون</span>
+
+            <h3>{{ statistics.approved_providers }}</h3>
+
+            <small>ملفات تجارية معتمدة</small>
+
+        </div>
+
+    </div>
+
+
+    <!-- Pending Providers -->
+
+    <div class="admin-stat-card">
+
+        <div class="admin-stat-icon gold">
+            <i class="bi bi-hourglass-split"></i>
+        </div>
+
+        <div>
+
+            <span>بانتظار الاعتماد</span>
+
+            <h3>{{ statistics.pending_providers }}</h3>
+
+            <small>تشمل الملفات غير المقدمة للمراجعة</small>
+
+        </div>
+
+    </div>
+
+
+    <!-- Rejected Providers -->
+
+    <div class="admin-stat-card">
+
+        <div class="admin-stat-icon red">
+            <i class="bi bi-patch-exclamation"></i>
+        </div>
+
+        <div>
+
+            <span>المزودون المرفوضون</span>
+
+            <h3>{{ statistics.rejected_providers }}</h3>
+
+            <small>ملفات تجارية مرفوضة</small>
+
+        </div>
+
+    </div>
+
+
+    <!-- Active Providers -->
+
+    <div class="admin-stat-card">
+
+        <div class="admin-stat-icon green">
+            <i class="bi bi-check-circle"></i>
+        </div>
+
+        <div>
+
+            <span>المزودون النشطون</span>
+
+            <h3>{{ statistics.active_providers }}</h3>
+
+            <small>حالة النشاط التجاري نشطة</small>
+
+        </div>
+
+    </div>
+
+
+    <!-- Suspended Providers -->
+
+    <div class="admin-stat-card">
+
+        <div class="admin-stat-icon red">
+            <i class="bi bi-slash-circle"></i>
+        </div>
+
+        <div>
+
+            <span>المزودون الموقوفون</span>
+
+            <h3>{{ statistics.suspended_providers }}</h3>
+
+            <small>نشاط تجاري موقوف</small>
+
+        </div>
+
+    </div>
+
+
+    <!-- Active Accounts -->
+
+    <div class="admin-stat-card">
+
+        <div class="admin-stat-icon green">
+            <i class="bi bi-person-check"></i>
+        </div>
+
+        <div>
+
+            <span>حسابات الدخول النشطة</span>
+
+            <h3>{{ statistics.active_accounts }}</h3>
+
+            <small>مزودون بحسابات دخول مفعّلة</small>
+
+        </div>
+
+    </div>
+
+
+    <!-- Inactive Accounts -->
+
+    <div class="admin-stat-card">
+
+        <div class="admin-stat-icon red">
+            <i class="bi bi-person-x"></i>
+        </div>
+
+        <div>
+
+            <span>حسابات الدخول المعطلة</span>
+
+            <h3>{{ statistics.inactive_accounts }}</h3>
+
+            <small>مزودون لا يمكنهم تسجيل الدخول</small>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ==========================================
+     PROVIDERS LIST
+=========================================== -->
+
+<section class="admin-panel">
+
+    <div class="admin-panel-header">
+
+        <div>
+
+            <h2>قائمة مزودي الخدمات</h2>
+
+            <p>
+                البحث والتصفية حسب التصنيف والمدينة
+                والاعتماد وحالة النشاط والحساب.
+            </p>
+
+        </div>
+
+        <i class="bi bi-shop-window"></i>
+
+    </div>
+
+
+    <!-- ======================================
+         SEARCH AND FILTERS
+    ======================================= -->
+
+    <form method="get" class="admin-filter-form">
+
+        <!-- Search -->
+
+        <div class="admin-filter-field search-field">
+
+            <label for="search">البحث</label>
+
+            <div class="admin-search-input">
+
+                <i class="bi bi-search"></i>
+
+                <input
+                    type="search"
+                    id="search"
+                    name="q"
+                    value="{{ search }}"
+                    maxlength="150"
+                    placeholder="اسم النشاط أو المزود أو رقم التواصل..."
+                >
+
+            </div>
+
+        </div>
+
+
+        <!-- City -->
+
+        <div class="admin-filter-field">
+
+            <label for="city">المدينة</label>
+
+            <select name="city" id="city">
+
+                <option value="">جميع المدن</option>
+
+                {% for city in cities %}
+
+                    <option value="{{ city }}"
+                        {% if selected_city == city %}selected{% endif %}>
+
+                        {{ city }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+
+        <!-- Service Category -->
+
+        <div class="admin-filter-field">
+
+            <label for="category">
+                تصنيف الخدمات
+            </label>
+
+            <select name="category" id="category">
+
+                <option value="">
+                    جميع التصنيفات
+                </option>
+
+                {% for category in categories %}
+
+                    <option value="{{ category.slug }}"
+                        {% if selected_category == category.slug %}selected{% endif %}>
+
+                        {{ category.name }}
+
+                        {% if not category.is_active %}
+                            (معطل)
+                        {% endif %}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+
+        <!-- Verification -->
+
+        <div class="admin-filter-field">
+
+            <label for="verification">
+                حالة الاعتماد
+            </label>
+
+            <select name="verification" id="verification">
+
+                <option value="">
+                    جميع حالات الاعتماد
+                </option>
+
+                {% for value, label in verification_choices %}
+
+                    <option value="{{ value }}"
+                        {% if selected_verification == value %}selected{% endif %}>
+
+                        {{ label }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+
+        <!-- Provider Status -->
+
+        <div class="admin-filter-field">
+
+            <label for="status">حالة النشاط</label>
+
+            <select name="status" id="status">
+
+                <option value="">
+                    جميع حالات النشاط
+                </option>
+
+                {% for value, label in status_choices %}
+
+                    <option value="{{ value }}"
+                        {% if selected_status == value %}selected{% endif %}>
+
+                        {{ label }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+
+        <!-- User Account Status -->
+
+        <div class="admin-filter-field">
+
+            <label for="account_status">
+                حساب الدخول
+            </label>
+
+            <select name="account_status" id="account_status">
+
+                <option value="">
+                    جميع الحسابات
+                </option>
+
+                <option value="active"
+                    {% if selected_account_status == "active" %}selected{% endif %}>
+                    نشط
+                </option>
+
+                <option value="inactive"
+                    {% if selected_account_status == "inactive" %}selected{% endif %}>
+                    معطل
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <!-- Sorting -->
+
+        <div class="admin-filter-field">
+
+            <label for="sort">الترتيب</label>
+
+            <select name="sort" id="sort">
+
+                <option value="newest"
+                    {% if selected_sort == "newest" %}selected{% endif %}>
+                    الأحدث تسجيلًا
+                </option>
+
+                <option value="oldest"
+                    {% if selected_sort == "oldest" %}selected{% endif %}>
+                    الأقدم تسجيلًا
+                </option>
+
+                <option value="name"
+                    {% if selected_sort == "name" %}selected{% endif %}>
+                    اسم النشاط التجاري
+                </option>
+
+                <option value="services_high"
+                    {% if selected_sort == "services_high" %}selected{% endif %}>
+                    الأكثر خدمات
+                </option>
+
+                <option value="services_low"
+                    {% if selected_sort == "services_low" %}selected{% endif %}>
+                    الأقل خدمات
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <!-- Filter Actions -->
+
+        <div class="admin-filter-actions">
+
+            <button type="submit" class="admin-btn primary">
+
+                <i class="bi bi-funnel"></i>
+
+                تصفية
+
+            </button>
+
+            <a href="{% url 'dashboard:providers_list' %}"
+               class="admin-btn secondary">
+
+                <i class="bi bi-arrow-counterclockwise"></i>
+
+                إعادة ضبط
+
+            </a>
+
+        </div>
+
+    </form>
+
+
+    <!-- ======================================
+         PROVIDERS TABLE
+    ======================================= -->
+
+    <div class="admin-table-wrapper">
+
+        <table class="admin-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>النشاط التجاري</th>
+
+                    <th>تصنيفات الخدمات</th>
+
+                    <th>المدينة</th>
+
+                    <th>التواصل</th>
+
+                    <th>الاعتماد</th>
+
+                    <th>حالة النشاط</th>
+
+                    <th>حساب الدخول</th>
+
+                    <th>الخدمات</th>
+
+                    <th>تاريخ التسجيل</th>
+
+                    <th>الإجراءات</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for provider in page_obj %}
+
+                    <tr>
+
+                        <!-- Business Information -->
+
+                        <td>
+
+                            <div class="admin-table-user">
+
+                                <div class="admin-avatar">
+
+                                    {% if provider.logo %}
+
+                                        <img
+                                            src="{{ provider.logo.url }}"
+                                            alt="شعار {{ provider.business_name }}"
+                                            width="40"
+                                            height="40"
+                                            loading="lazy"
+                                            style="object-fit: cover; border-radius: inherit;"
+                                        >
+
+                                    {% else %}
+
+                                        {{ provider.business_name|first|upper }}
+
+                                    {% endif %}
+
+                                </div>
+
+                                <div>
+
+                                    <strong>
+                                        {{ provider.business_name }}
+                                    </strong>
+
+                                    <small dir="ltr">
+                                        @{{ provider.user.username }}
+                                    </small>
+
+                                    <small>
+                                        #{{ provider.pk }}
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- Service Categories -->
+
+                        <td>
+
+                            <div style="display: flex; flex-wrap: wrap; gap: 5px; min-width: 120px;">
+
+                                {% for category in provider.service_categories %}
+
+                                    <span class="admin-status {% if category.is_active %}gold{% else %}red{% endif %}">
+
+                                        <i class="bi {{ category.icon|default:'bi-grid' }}"></i>
+
+                                        {{ category.name }}
+
+                                        {% if not category.is_active %}
+                                            (معطل)
+                                        {% endif %}
+
+                                    </span>
+
+                                {% empty %}
+
+                                    <small>
+                                        لا توجد خدمات مصنفة
+                                    </small>
+
+                                {% endfor %}
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- City -->
+
+                        <td>
+
+                            {{ provider.city|default:"—" }}
+
+                        </td>
+
+
+                        <!-- Contact -->
+
+                        <td>
+
+                            <div>
+
+                                <strong dir="ltr">
+                                    {{ provider.phone|default:"—" }}
+                                </strong>
+
+                            </div>
+
+                            <small dir="ltr">
+                                {{ provider.public_email|default:"—" }}
+                            </small>
+
+                        </td>
+
+
+                        <!-- Verification Status -->
+
+                        <td>
+
+                            {% if provider.verification_status == "approved" %}
+
+                                <span class="admin-status green">
+
+                                    <i class="bi bi-patch-check"></i>
+
+                                    معتمد
+
+                                </span>
+
+                            {% elif provider.verification_status == "rejected" %}
+
+                                <span class="admin-status red">
+
+                                    <i class="bi bi-x-circle"></i>
+
+                                    مرفوض
+
+                                </span>
+
+                            {% elif provider.verification_status == "pending" %}
+
+                                <span class="admin-status gold">
+
+                                    <i class="bi bi-clock"></i>
+
+                                    بانتظار الاعتماد
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="admin-status">
+                                    {{ provider.get_verification_status_display }}
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- Provider Activity -->
+
+                        <td>
+
+                            {% if provider.status == "active" %}
+
+                                <span class="admin-status green">
+                                    نشط
+                                </span>
+
+                            {% elif provider.status == "suspended" %}
+
+                                <span class="admin-status red">
+                                    موقوف
+                                </span>
+
+                            {% else %}
+
+                                <span class="admin-status">
+                                    {{ provider.get_status_display }}
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- User Account -->
+
+                        <td>
+
+                            {% if provider.user.is_active %}
+
+                                <span class="admin-status green">
+                                    نشط
+                                </span>
+
+                            {% else %}
+
+                                <span class="admin-status red">
+                                    معطل
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- Services Count -->
+
+                        <td>
+
+                            <div>
+
+                                <strong>
+                                    {{ provider.services_count }}
+                                </strong>
+
+                                خدمة
+
+                            </div>
+
+                            <small>
+                                {{ provider.published_services_count }}
+                                منشورة
+                            </small>
+
+                        </td>
+
+
+                        <!-- Created At -->
+
+                        <td>
+
+                            {{ provider.created_at|date:"Y/m/d" }}
+
+                        </td>
+
+
+                        <!-- Actions -->
+
+                        <td>
+
+                            <a href="{% url 'dashboard:provider_detail' pk=provider.pk %}"
+                               class="admin-btn secondary">
+
+                                <i class="bi bi-eye"></i>
+
+                                التفاصيل
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+
+                        <td colspan="10">
+
+                            <div class="admin-list-empty">
+
+                                <i class="bi bi-shop"></i>
+
+                                {% if search or selected_city or selected_category or selected_verification or selected_status or selected_account_status %}
+
+                                    <h3>لا توجد نتائج مطابقة</h3>
+
+                                    <p>
+                                        جرب تغيير البحث
+                                        أو خيارات التصفية.
+                                    </p>
+
+                                {% else %}
+
+                                    <h3>لا يوجد مزودو خدمات</h3>
+
+                                    <p>
+                                        ستظهر هنا بيانات المزودين
+                                        المسجلين في منصة يمناك.
+                                    </p>
+
+                                {% endif %}
+
+                                <a href="{% url 'dashboard:providers_list' %}"
+                                   class="admin-btn secondary">
+
+                                    عرض جميع المزودين
+
+                                </a>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- Pagination -->
+
+    {% include "dashboard/components/pagination.html" %}
+
+</section>
+
+{% endblock %}
