@@ -80,12 +80,7 @@ def build_venue_snapshot(*, event):
 
 
 def _check_customer(actor, event):
-    if (
-        not actor.is_authenticated
-        or actor.is_staff
-        or actor.is_superuser
-        or getattr(actor, "role", None) != "customer"
-    ):
+    if not getattr(actor, "is_customer", False):
         raise PermissionDenied
     if event.owner_id != actor.pk:
         raise Http404("المناسبة غير موجودة.")
@@ -169,6 +164,8 @@ from .selectors import get_booking_for_actor, get_competing_pending_bookings
 
 
 def _provider_booking(actor, booking_id):
+    if not getattr(actor, "is_provider", False):
+        raise PermissionDenied
     booking = get_booking_for_actor(actor=actor, booking_id=booking_id)
     if booking.service.provider.user_id != actor.pk:
         raise PermissionDenied
@@ -178,7 +175,10 @@ def _provider_booking(actor, booking_id):
 def reject_conflicting_pending_bookings(
     *, actor, service, date, exclude_booking_id, reason
 ):
-    if service.provider.user_id != actor.pk:
+    if (
+        not getattr(actor, "is_provider", False)
+        or service.provider.user_id != actor.pk
+    ):
         raise PermissionDenied
     if not (reason or "").strip():
         raise ValidationError("سبب الرفض مطلوب.")
@@ -286,8 +286,10 @@ def cancel_booking(*, actor, booking_id, reason):
     if not reason:
         raise ValidationError("سبب الإلغاء مطلوب.")
     booking = get_booking_for_actor(actor=actor, booking_id=booking_id)
-    is_admin = actor.is_staff or actor.is_superuser
-    is_customer_owner = not is_admin and booking.event.owner_id == actor.pk
+    is_admin = getattr(actor, "is_platform_admin", False)
+    is_customer_owner = (
+        getattr(actor, "is_customer", False) and booking.event.owner_id == actor.pk
+    )
     if not (is_admin or is_customer_owner):
         raise PermissionDenied
     if (
