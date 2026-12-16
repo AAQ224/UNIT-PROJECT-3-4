@@ -1,9 +1,147 @@
+
+from uuid import UUID
+
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.urls import NoReverseMatch, reverse
 
 from .models import Notification
 from .services import create_notification
+
+
+# ==========================================
+# SHARED HELPERS
+# ==========================================
+
+def normalize_transition_id(transition_id):
+    """
+    Validate a stable transition UUID.
+    The same transition must reuse the same ID.
+    """
+
+    try:
+        return str(UUID(str(transition_id)))
+
+    except (ValueError, TypeError, AttributeError):
+        raise ValidationError(
+            "معرف العملية غير صالح."
+        )
+
+
+def get_optional_notification_route(
+    url_name,
+    url_kwargs=None,
+):
+    """
+    Allow notification creation before the target
+    application finishes implementing its URLs.
+    """
+
+    try:
+        reverse(
+            url_name,
+            kwargs=url_kwargs,
+        )
+
+    except NoReverseMatch:
+        return {
+            "url_name": None,
+            "url_kwargs": None,
+        }
+
+    return {
+        "url_name": url_name,
+        "url_kwargs": url_kwargs,
+    }
+
+
+def validate_saved_object(obj):
+    if getattr(obj, "pk", None) is None:
+        raise ValidationError(
+            "يجب حفظ السجل قبل إنشاء الإشعار."
+        )
+
+
+def validate_booking_status(booking, expected_status):
+    validate_saved_object(booking)
+
+    if booking.status != expected_status:
+        raise ValidationError(
+            "حالة الحجز لا تتوافق مع نوع الإشعار."
+        )
+
+
+def get_booking_participants(booking):
+    customer = booking.event.owner
+    provider = booking.service.provider.user
+
+    validate_saved_object(customer)
+    validate_saved_object(provider)
+
+    if customer.pk == provider.pk:
+        raise ValidationError(
+            "لا يمكن أن يكون العميل والمزود "
+            "الحساب نفسه."
+        )
+
+    return customer, provider
+
+
+def get_booking_service_name(booking):
+    return (
+        booking.service_name
+        or booking.service.name
+    )
+
+
+def get_booking_notification_route(
+    booking,
+    recipient_type,
+):
+    if recipient_type == "provider":
+
+        return get_optional_notification_route(
+            "providers:booking_detail",
+            {"pk": booking.pk},
+        )
+
+    if recipient_type == "customer":
+
+        return get_optional_notification_route(
+            "bookings:detail",
+            {"pk": booking.pk},
+        )
+
+    raise ValidationError(
+        "نوع مستلم إشعار الحجز غير صالح."
+    )
+
+
+def create_booking_event_notification(
+    *,
+    booking,
+    event,
+    recipient,
+    recipient_type,
+    sender,
+    title,
+    message,
+):
+    return create_notification(
+        recipient=recipient,
+        sender=sender,
+        title=title,
+        message=message,
+        notification_type=Notification.Type.BOOKING,
+        deduplication_key=(
+            f"booking:{booking.pk}:{event}"
+        ),
+        **get_booking_notification_route(
+            booking,
+            recipient_type,
+        ),
+    )
 
 
 # ==========================================
@@ -69,7 +207,8 @@ def notify_provider_verification_changed(
 
         message = (
             "تم اعتماد ملفك التجاري بنجاح. "
-            "يمكنك الآن نشر خدماتك وفق شروط المنصة."
+            "يمكنك نشر خدماتك وفق شروط المنصة "
+            "وحالة نشاط حسابك."
         )
 
     elif status == "rejected":
@@ -169,6 +308,375 @@ def notify_provider_status_changed(
         deduplication_key=(
             f"provider:{provider.pk}:"
             f"{event}:{transition_id}"
+        ),
+    )
+
+    return [notification]
+
+
+# ==========================================
+# BOOKING CREATED
+# ==========================================
+
+@transaction.atomic
+def notify_booking_created(booking):
+
+    validate_booking_status(
+        booking,
+        "pending",
+    )
+
+    customer, provider = (
+        get_booking_participants(booking)
+    )
+
+    service_name = get_booking_service_name(
+        booking
+    )
+
+    notification = create_booking_event_notification(
+        booking=booking,
+        event="created",
+        recipient=provider,
+        recipient_type="provider",
+        sender=customer,
+        title="طلب حجز جديد",
+        message=(
+            f"لديك طلب حجز جديد رقم "
+            f"#{booking.pk} "
+            f"لخدمة {service_name}. "
+            "يرجى مراجعة الطلب واتخاذ الإجراء المناسب."
+        ),
+    )
+
+    return [notification]
+
+
+# ==========================================
+# BOOKING CONFIRMED
+# ==========================================
+
+@transaction.atomic
+def notify_booking_confirmed(booking):
+
+    validate_booking_status(
+        booking,
+        "confirmed",
+    )
+
+    customer, provider = (
+        get_booking_participants(booking)
+    )
+
+    service_name = get_booking_service_name(
+        booking
+    )
+
+    notification = create_booking_event_notification(
+        booking=booking,
+        event="confirmed",
+        recipient=customer,
+        recipient_type="customer",
+        sender=provider,
+        title="تم قبول طلب الحجز",
+        message=(
+            f"تم قبول طلب حجزك رقم "
+            f"#{booking.pk} "
+            f"لخدمة {service_name}. "
+            "يمكنك مراجعة تفاصيل الحجز."
+        ),
+    )
+
+    return [notification]
+
+
+# ==========================================
+# BOOKING REJECTED
+# ==========================================
+
+@transaction.atomic
+def notify_booking_rejected(booking):
+
+    validate_booking_status(
+        booking,
+        "rejected",
+    )
+
+    customer, provider = (
+        get_booking_participants(booking)
+    )
+
+    service_name = get_booking_service_name(
+        booking
+    )
+
+    notification = create_booking_event_notification(
+        booking=booking,
+        event="rejected",
+        recipient=customer,
+        recipient_type="customer",
+        sender=None,
+        title="لم يتم قبول طلب الحجز",
+        message=(
+            f"لم يتم قبول طلب حجزك رقم "
+            f"#{booking.pk} "
+            f"لخدمة {service_name}. "
+            "يرجى مراجعة تفاصيل الحجز لمعرفة السبب."
+        ),
+    )
+
+    return [notification]
+
+
+# ==========================================
+# BOOKING CANCELLED
+# ==========================================
+
+@transaction.atomic
+def notify_booking_cancelled(booking):
+
+    validate_booking_status(
+        booking,
+        "cancelled",
+    )
+
+    customer, provider = (
+        get_booking_participants(booking)
+    )
+
+    actor = booking.cancelled_by
+
+    service_name = get_booking_service_name(
+        booking
+    )
+
+    notifications = []
+
+    # Customer Cancellation
+
+    if actor is not None and actor.pk == customer.pk:
+
+        notification = create_booking_event_notification(
+            booking=booking,
+            event="cancelled",
+            recipient=provider,
+            recipient_type="provider",
+            sender=actor,
+            title="تم إلغاء الحجز من العميل",
+            message=(
+                f"ألغى العميل الحجز رقم "
+                f"#{booking.pk} "
+                f"لخدمة {service_name}. "
+                "يمكنك مراجعة تفاصيل الحجز."
+            ),
+        )
+
+        notifications.append(notification)
+
+    # Administrative Cancellation
+
+    elif actor is not None and actor.is_superuser:
+
+        recipients = [
+            (customer, "customer"),
+            (provider, "provider"),
+        ]
+
+        for recipient, recipient_type in recipients:
+
+            notification = (
+                create_booking_event_notification(
+                    booking=booking,
+                    event="cancelled",
+                    recipient=recipient,
+                    recipient_type=recipient_type,
+                    sender=actor,
+                    title="تم إلغاء الحجز إداريًا",
+                    message=(
+                        f"تم إلغاء الحجز رقم "
+                        f"#{booking.pk} "
+                        f"لخدمة {service_name} "
+                        "بواسطة إدارة المنصة. "
+                        "يرجى مراجعة تفاصيل الحجز."
+                    ),
+                )
+            )
+
+            notifications.append(notification)
+
+    else:
+
+        raise ValidationError(
+            "منفذ عملية إلغاء الحجز غير صالح."
+        )
+
+    return notifications
+
+
+# ==========================================
+# BOOKING COMPLETED
+# ==========================================
+
+@transaction.atomic
+def notify_booking_completed(booking):
+
+    validate_booking_status(
+        booking,
+        "completed",
+    )
+
+    customer, provider = (
+        get_booking_participants(booking)
+    )
+
+    service_name = get_booking_service_name(
+        booking
+    )
+
+    notification = create_booking_event_notification(
+        booking=booking,
+        event="completed",
+        recipient=customer,
+        recipient_type="customer",
+        sender=provider,
+        title="تم إكمال الحجز",
+        message=(
+            f"تم إكمال حجزك رقم "
+            f"#{booking.pk} "
+            f"لخدمة {service_name}. "
+            "يمكنك الآن تقييم تجربتك مع الخدمة."
+        ),
+    )
+
+    return [notification]
+
+
+# ==========================================
+# REVIEW CREATED
+# ==========================================
+
+@transaction.atomic
+def notify_review_created(review):
+
+    validate_saved_object(review)
+
+    booking = review.booking
+
+    validate_booking_status(
+        booking,
+        "completed",
+    )
+
+    customer, provider = (
+        get_booking_participants(booking)
+    )
+
+    service_name = get_booking_service_name(
+        booking
+    )
+
+    notification = create_notification(
+        recipient=provider,
+        sender=customer,
+        title="تقييم جديد لخدمتك",
+        message=(
+            f"أضاف العميل تقييمًا جديدًا "
+            f"لخدمة {service_name} "
+            f"المرتبطة بالحجز رقم #{booking.pk}. "
+            "يمكنك مراجعة تفاصيل الحجز."
+        ),
+        notification_type=Notification.Type.REVIEW,
+        deduplication_key=(
+            f"review:{review.pk}:created"
+        ),
+        **get_booking_notification_route(
+            booking,
+            "provider",
+        ),
+    )
+
+    return [notification]
+
+
+# ==========================================
+# REVIEW MODERATED
+# ==========================================
+
+@transaction.atomic
+def notify_review_moderated(
+    review,
+    transition_id,
+):
+
+    validate_saved_object(review)
+
+    transition_id = normalize_transition_id(
+        transition_id
+    )
+
+    booking = review.booking
+
+    validate_booking_status(
+        booking,
+        "completed",
+    )
+
+    customer, provider = (
+        get_booking_participants(booking)
+    )
+
+    moderator = review.moderated_by
+
+    if (
+        moderator is None
+        or not moderator.is_superuser
+    ):
+        raise ValidationError(
+            "منفذ إجراء الرقابة غير صالح."
+        )
+
+    service_name = get_booking_service_name(
+        booking
+    )
+
+    if review.is_visible:
+
+        event = "restored"
+
+        title = "تمت استعادة تقييمك"
+
+        message = (
+            f"تمت استعادة ظهور تقييمك "
+            f"لخدمة {service_name} "
+            "بعد مراجعة إدارة المنصة."
+        )
+
+    else:
+
+        event = "hidden"
+
+        title = "تم إخفاء تقييمك"
+
+        message = (
+            f"تم إخفاء تقييمك "
+            f"لخدمة {service_name} "
+            "بواسطة إدارة المنصة. "
+            "يرجى مراجعة تفاصيل التقييم."
+        )
+
+    notification = create_notification(
+        recipient=customer,
+        sender=moderator,
+        title=title,
+        message=message,
+        notification_type=Notification.Type.REVIEW,
+        deduplication_key=(
+            f"review:{review.pk}:"
+            f"{event}:{transition_id}"
+        ),
+        **get_booking_notification_route(
+            booking,
+            "customer",
         ),
     )
 
