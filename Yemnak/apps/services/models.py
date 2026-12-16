@@ -149,6 +149,24 @@ class Service(models.Model):
             except ValidationError as error:
                 raise ValidationError({"details": error.messages})
 
+        from .pricing import CAPACITY_REQUIRED_SLUGS, resolve_capacity
+
+        slug = self.category.slug if self.category_id else ""
+        try:
+            resolve_capacity(
+                capacity=self.capacity,
+                max_guests=(self.details or {}).get("max_guests"),
+                required=(
+                    self.status == self.Status.PUBLISHED
+                    and slug in CAPACITY_REQUIRED_SLUGS
+                ),
+            )
+        except ValidationError as error:
+            raise ValidationError({
+                ("capacity" if field == "capacity" else "details"): messages
+                for field, messages in error.message_dict.items()
+            })
+
     def has_bookings(self):
         """هل للخدمة حجوزات فعلية؟ يُحسب accessor الحجوزات فقط (العقد §5.3)."""
         manager = getattr(self, "bookings", None)

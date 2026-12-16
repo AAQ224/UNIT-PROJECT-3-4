@@ -1,19 +1,18 @@
 from decimal import Decimal
 
 from django import forms
+from django.core.exceptions import ValidationError
 from django.core.validators import FileExtensionValidator
 from django.db.models import Q
 
 from apps.providers.forms import CITIES
 
 from .models import MAX_IMAGES_PER_SERVICE, Category, Service, ServiceImage
+from .pricing import MAX_CAPACITY, CAPACITY_REQUIRED_SLUGS, resolve_capacity
 from .validators import MAX_FEATURE_LENGTH, MAX_FEATURES
 
 MAX_IMAGE_MB = 2
 ALLOWED_IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "webp"]
-
-# Hall categories must have a positive capacity to be published (contract).
-CAPACITY_REQUIRED_SLUGS = ("wedding-halls", "chalets")
 
 PUBLISH_CHOICES = [
     ("draft", "مسودة"),
@@ -160,7 +159,7 @@ class ServiceForm(forms.Form):
     )
     capacity = forms.IntegerField(
         label="\u0627\u0644\u0633\u0639\u0629 (\u0639\u062f\u062f \u0627\u0644\u0636\u064a\u0648\u0641)",
-        required=False, min_value=1, max_value=100000,
+        required=False, min_value=1, max_value=MAX_CAPACITY,
     )
     coverage_radius_km = forms.IntegerField(
         label="نطاق التغطية (كم)", required=False, min_value=1, max_value=500,
@@ -321,31 +320,19 @@ class ServiceForm(forms.Form):
                     "\u0623\u062f\u062e\u0644 \u062e\u0637 \u0627\u0644\u0639\u0631\u0636 \u0648\u062e\u0637 \u0627\u0644\u0637\u0648\u0644 \u0645\u0639\u0627\u064b.",
                 )
 
-        capacity = cleaned.get("capacity")
-        max_guests = details.get("max_guests")
         if "capacity" not in self._errors:
-            if capacity is None and isinstance(max_guests, int):
-                cleaned["capacity"] = capacity = max_guests
-            elif (
-                capacity is not None
-                and isinstance(max_guests, int)
-                and capacity != max_guests
-            ):
-                self.add_error(
-                    "capacity",
-                    "\u0627\u0644\u0633\u0639\u0629 \u064a\u062c\u0628 \u0623\u0646 \u062a\u0633\u0627\u0648\u064a \u0627\u0644\u062d\u062f \u0627\u0644\u0623\u0642\u0635\u0649 \u0644\u0644\u0636\u064a\u0648\u0641.",
+            slug = category.slug if category is not None else ""
+            try:
+                cleaned["capacity"] = resolve_capacity(
+                    capacity=cleaned.get("capacity"),
+                    max_guests=details.get("max_guests"),
+                    required=publishing and slug in CAPACITY_REQUIRED_SLUGS,
                 )
-            if (
-                publishing
-                and category is not None
-                and category.slug in CAPACITY_REQUIRED_SLUGS
-                and not capacity
-                and "capacity" not in self._errors
-            ):
-                self.add_error(
-                    "capacity",
-                    "\u0627\u0644\u0633\u0639\u0629 \u0645\u0637\u0644\u0648\u0628\u0629 \u0644\u0646\u0634\u0631 \u0647\u0630\u0647 \u0627\u0644\u062e\u062f\u0645\u0629.",
-                )
+            except ValidationError as error:
+                for field, messages in error.message_dict.items():
+                    key = "capacity" if field == "capacity" else f"{slug}__max_guests"
+                    if key in self.fields:
+                        self.add_error(key, messages)
 
         self.details = details
         return cleaned
