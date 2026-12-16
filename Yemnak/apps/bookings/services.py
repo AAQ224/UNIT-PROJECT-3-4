@@ -266,3 +266,40 @@ def complete_booking(*, actor, booking_id):
             raise InvalidBookingTransition()
     booking.refresh_from_db()
     return booking
+
+
+
+
+
+
+def cancel_booking(*, actor, booking_id, reason):
+    reason = (reason or "").strip()
+    if not reason:
+        raise ValidationError("سبب الإلغاء مطلوب.")
+    booking = get_booking_for_actor(actor=actor, booking_id=booking_id)
+    is_admin = actor.is_staff or actor.is_superuser
+    is_customer_owner = not is_admin and booking.event.owner_id == actor.pk
+    if not (is_admin or is_customer_owner):
+        raise PermissionDenied
+    if (
+        is_customer_owner
+        and booking.status == Booking.Status.CONFIRMED
+        and booking.event_date <= timezone.localdate()
+    ):
+        raise ValidationError("لا يمكن إلغاء حجز مؤكد في يوم المناسبة أو بعده.")
+    now = timezone.now()
+    with transaction.atomic():
+        updated = Booking.objects.filter(
+            pk=booking.pk,
+            status__in=[Booking.Status.PENDING, Booking.Status.CONFIRMED],
+        ).update(
+            status=Booking.Status.CANCELLED,
+            cancellation_reason=reason,
+            cancelled_by=actor,
+            cancelled_at=now,
+            updated_at=now,
+        )
+        if not updated:
+            raise InvalidBookingTransition()
+    booking.refresh_from_db()
+    return booking
