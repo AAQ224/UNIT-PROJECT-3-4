@@ -12,6 +12,14 @@ from apps.services.pricing import (
 )
 
 from .exceptions import BookingConflictError, DuplicateBookingError
+from apps.notifications.domain_events import (
+    notify_booking_cancelled,
+    notify_booking_completed,
+    notify_booking_confirmed,
+    notify_booking_created,
+    notify_booking_rejected,
+)
+
 from .models import Booking
 from .selectors import has_active_event_booking, has_booking_conflict
 
@@ -144,6 +152,8 @@ def submit_event_bookings(*, actor, event, submission_id, review_token):
             except IntegrityError:
                 raise DuplicateBookingError()
             bookings.append(booking)
+            bookings.append(booking)
+            notify_booking_created(booking)
 
         return bookings
 
@@ -186,6 +196,8 @@ def reject_conflicting_pending_bookings(
         booking.save(
             update_fields=["status", "rejection_reason", "rejected_at", "updated_at"]
         )
+    for booking in competing:
+        notify_booking_rejected(booking)
     return competing
 
 
@@ -215,7 +227,7 @@ def confirm_booking(*, actor, booking_id):
                 booking.save(update_fields=["status", "confirmed_at", "updated_at"])
         except IntegrityError:
             raise BookingConflictError()
-
+        notify_booking_confirmed(booking)
         reject_conflicting_pending_bookings(
             actor=actor,
             service=booking.service,
@@ -245,7 +257,8 @@ def reject_booking(*, actor, booking_id, reason):
         )
         if not updated:
             raise InvalidBookingTransition()
-    booking.refresh_from_db()
+        booking.refresh_from_db()
+        notify_booking_rejected(booking)
     return booking
 
 
@@ -264,12 +277,9 @@ def complete_booking(*, actor, booking_id):
         )
         if not updated:
             raise InvalidBookingTransition()
-    booking.refresh_from_db()
+        booking.refresh_from_db()
+        notify_booking_completed(booking)
     return booking
-
-
-
-
 
 
 def cancel_booking(*, actor, booking_id, reason):
@@ -301,5 +311,6 @@ def cancel_booking(*, actor, booking_id, reason):
         )
         if not updated:
             raise InvalidBookingTransition()
-    booking.refresh_from_db()
+        booking.refresh_from_db()
+        notify_booking_cancelled(booking)
     return booking
