@@ -64,3 +64,8 @@
 .sv-price small { font-size: 13px; color: var(--text-muted); font-weight: 400; }
 .sv-features { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .sv-features i { color: var(--accent); margin-inline-end: 6px; }
+
+/* Public service detail */
+
+.sv-availability { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 10px; }
+.sv-availability .pv-field { margin-bottom: 0; }

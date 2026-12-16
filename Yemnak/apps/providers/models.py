@@ -61,6 +61,35 @@ class ProviderProfile(models.Model):
         choices=Verification.choices, default=Verification.PENDING, db_index=True,
     )
 
+    # بيانات الاعتماد والإيقاف (العقد 6.4). تتغير عبر دوال التقديم وقرارات الإدارة فقط.
+    verification_submitted_at = models.DateTimeField(
+        "وقت تقديم الاعتماد", null=True, blank=True,
+    )
+    rejection_reason = models.TextField("سبب الرفض", blank=True, default="")
+    verification_updated_at = models.DateTimeField(
+        "وقت قرار الاعتماد", null=True, blank=True,
+    )
+    verification_updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="processed_provider_verifications",
+        verbose_name="منفذ قرار الاعتماد",
+    )
+    suspension_reason = models.TextField("سبب الإيقاف", blank=True, default="")
+    status_updated_at = models.DateTimeField(
+        "وقت تغيير حالة النشاط", null=True, blank=True,
+    )
+    status_updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="processed_provider_statuses",
+        verbose_name="منفذ تغيير حالة النشاط",
+    )
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
