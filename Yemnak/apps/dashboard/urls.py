@@ -1,5 +1,13 @@
+
 from django.urls import path
-from . import views, provider_views, category_views
+
+from . import (
+    views,
+    provider_views,
+    category_views,
+    service_views,
+    placeholder_views,
+)
 
 
 app_name = "dashboard"
@@ -62,6 +70,72 @@ urlpatterns = [
     ),
 
     # ==========================================
+    # PROVIDER APPROVALS - A04
+    # ==========================================
+
+    path(
+        "providers/approvals/",
+        placeholder_views.provider_approvals,
+        name="provider_approvals",
+    ),
+
+    # ==========================================
+    # CATEGORY MANAGEMENT
+    # ==========================================
+
+    path(
+        "categories/",
+        category_views.categories_list,
+        name="categories_list",
+    ),
+
+    path(
+        "categories/create/",
+        category_views.category_create,
+        name="category_create",
+    ),
+
+    path(
+        "categories/<int:pk>/",
+        category_views.category_detail,
+        name="category_detail",
+    ),
+
+    path(
+        "categories/<int:pk>/edit/",
+        category_views.category_edit,
+        name="category_edit",
+    ),
+
+    path(
+        "categories/<int:pk>/schema/",
+        category_views.category_schema_edit,
+        name="category_schema_edit",
+    ),
+
+    path(
+        "categories/<int:pk>/status/",
+        category_views.category_status_update,
+        name="category_status_update",
+    ),
+
+    # ==========================================
+    # SERVICE MANAGEMENT
+    # ==========================================
+
+    path(
+        "services/",
+        service_views.services_list,
+        name="services_list",
+    ),
+
+    path(
+        "services/<int:pk>/",
+        service_views.service_detail,
+        name="service_detail",
+    ),
+
+    # ==========================================
     # EVENTS
     # ==========================================
 
@@ -75,6 +149,26 @@ urlpatterns = [
         "events/<int:event_id>/",
         views.event_detail,
         name="event_detail",
+    ),
+
+    # ==========================================
+    # BOOKINGS - A07
+    # ==========================================
+
+    path(
+        "bookings/",
+        placeholder_views.bookings_list,
+        name="bookings_list",
+    ),
+
+    # ==========================================
+    # REVIEWS - A08
+    # ==========================================
+
+    path(
+        "reviews/",
+        placeholder_views.reviews_list,
+        name="reviews_list",
     ),
 
     # ==========================================
@@ -132,43 +226,23 @@ urlpatterns = [
     ),
 
     # ==========================================
-    # CATEGORY MANAGEMENT
+    # REPORTS - A09
     # ==========================================
 
     path(
-        "categories/",
-        category_views.categories_list,
-        name="categories_list",
+        "reports/",
+        placeholder_views.reports,
+        name="reports",
     ),
 
-    path(
-        "categories/create/",
-        category_views.category_create,
-        name="category_create",
-    ),
+    # ==========================================
+    # SETTINGS - A10 - A13
+    # ==========================================
 
     path(
-        "categories/<int:pk>/",
-        category_views.category_detail,
-        name="category_detail",
-    ),
-
-    path(
-        "categories/<int:pk>/edit/",
-        category_views.category_edit,
-        name="category_edit",
-    ),
-
-    path(
-    "categories/<int:pk>/schema/",
-    category_views.category_schema_edit,
-    name="category_schema_edit",
-    ),
-
-    path(
-    "categories/<int:pk>/status/",
-    category_views.category_status_update,
-    name="category_status_update",
+        "settings/",
+        placeholder_views.settings,
+        name="settings",
     ),
 
 ]

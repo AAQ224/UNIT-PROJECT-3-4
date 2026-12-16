@@ -1,0 +1,973 @@
+
+/* ==========================================
+   YEMNAK - ADMIN SERVICE DETAILS
+========================================== */
+
+.service-detail-page {
+    --sd-gold: #b79a60;
+    --sd-green: #16845b;
+    --sd-red: #dc5252;
+    --sd-border: rgba(128, 128, 128, 0.18);
+    --sd-muted-bg: rgba(128, 128, 128, 0.045);
+    min-width: 0;
+}
+
+.service-detail-page .admin-panel {
+    min-width: 0;
+}
+
+.service-detail-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+
+/* ==========================================
+   PROFILE
+========================================== */
+
+.service-profile-cover,
+.service-profile-placeholder {
+    width: 100px;
+    height: 100px;
+    border-radius: 20px;
+    flex-shrink: 0;
+}
+
+.service-profile-cover {
+    object-fit: cover;
+}
+
+.service-profile-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #143d35;
+    color: #d6ba81;
+    font-size: 38px;
+}
+
+.service-detail-page .admin-user-identity {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+
+/* ==========================================
+   PAGE GRID
+========================================== */
+
+.service-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        2,
+        minmax(0, 1fr)
+    );
+    gap: 20px;
+    align-items: stretch;
+}
+
+.service-detail-grid > .admin-panel {
+    margin: 0;
+}
+
+.service-panel-wide {
+    grid-column: 1 / -1;
+}
+
+.service-panel-body {
+    padding: 22px;
+    min-width: 0;
+}
+
+.service-detail-page .service-panel-body .admin-detail-grid {
+    padding: 0;
+    margin: 0;
+}
+
+.service-detail-page .admin-detail-grid {
+    grid-template-columns: repeat(
+        2,
+        minmax(0, 1fr)
+    );
+}
+
+.service-detail-page .admin-detail-item {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.service-detail-page .service-profile-grid {
+    grid-template-columns: repeat(
+        4,
+        minmax(0, 1fr)
+    );
+}
+
+
+/* ==========================================
+   TEXT AND CONTENT
+========================================== */
+
+.service-description {
+    font-size: 14px;
+    line-height: 1.95;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    margin: 12px 0 0;
+}
+
+.service-muted {
+    opacity: 0.68;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.service-content-section {
+    margin-top: 22px;
+}
+
+.service-content-section > strong {
+    font-size: 14px;
+}
+
+.service-numeric-value {
+    display: inline-block;
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-variant-numeric: tabular-nums;
+}
+
+.service-small-label {
+    font-size: 12px;
+    opacity: 0.65;
+}
+
+
+/* ==========================================
+   RELATED PROVIDER AND CATEGORY
+========================================== */
+
+.service-related-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border: 1px solid var(--sd-border);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 20px;
+}
+
+.service-related-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: rgba(183, 154, 96, 0.13);
+    color: var(--sd-gold);
+    font-size: 23px;
+    flex-shrink: 0;
+}
+
+.service-related-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+}
+
+.service-related-info strong {
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.service-related-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+
+/* ==========================================
+   VISIBILITY AND VALIDATION NOTICES
+========================================== */
+
+.service-notice {
+    padding: 18px;
+    border-radius: 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.service-notice.success {
+    background: rgba(22, 132, 91, 0.08);
+    border: 1px solid rgba(22, 132, 91, 0.24);
+}
+
+.service-notice.danger {
+    background: rgba(220, 82, 82, 0.075);
+    border: 1px solid rgba(220, 82, 82, 0.24);
+}
+
+.service-notice.warning {
+    background: rgba(183, 154, 96, 0.09);
+    border: 1px solid rgba(183, 154, 96, 0.3);
+}
+
+.service-notice > i {
+    font-size: 23px;
+    flex-shrink: 0;
+}
+
+.service-notice.success > i {
+    color: var(--sd-green);
+}
+
+.service-notice.danger > i {
+    color: var(--sd-red);
+}
+
+.service-notice.warning > i {
+    color: var(--sd-gold);
+}
+
+.service-notice strong {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 7px;
+}
+
+.service-notice p {
+    font-size: 13px;
+    line-height: 1.85;
+    margin: 0;
+}
+
+.service-notice ul {
+    margin: 12px 0 0;
+    padding-inline-start: 20px;
+    font-size: 13px;
+    line-height: 1.85;
+    overflow-wrap: anywhere;
+}
+
+.service-condition-list {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.service-condition-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--sd-border);
+}
+
+.service-condition-row:last-child {
+    border-bottom: 0;
+}
+
+.service-condition-label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13px;
+}
+
+
+/* ==========================================
+   DYNAMIC FIELD STATISTICS
+========================================== */
+
+.service-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        4,
+        minmax(0, 1fr)
+    );
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.service-metric {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid var(--sd-border);
+    background: var(--sd-muted-bg);
+}
+
+.service-metric > i {
+    font-size: 21px;
+    color: var(--sd-gold);
+}
+
+.service-metric.success > i {
+    color: var(--sd-green);
+}
+
+.service-metric.danger > i {
+    color: var(--sd-red);
+}
+
+.service-metric strong {
+    font-size: 24px;
+    font-variant-numeric: tabular-nums;
+}
+
+.service-metric span {
+    font-size: 12px;
+    opacity: 0.72;
+}
+
+.service-completion {
+    margin-bottom: 24px;
+}
+
+.service-completion-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+    font-size: 13px;
+}
+
+.service-progress {
+    display: block;
+    width: 100%;
+    height: 9px;
+    border: 0;
+    border-radius: 20px;
+    overflow: hidden;
+    appearance: none;
+    background: rgba(128, 128, 128, 0.17);
+}
+
+.service-progress::-webkit-progress-bar {
+    background: rgba(128, 128, 128, 0.17);
+    border-radius: 20px;
+}
+
+.service-progress::-webkit-progress-value {
+    background: var(--sd-green);
+    border-radius: 20px;
+}
+
+.service-progress::-moz-progress-bar {
+    background: var(--sd-green);
+    border-radius: 20px;
+}
+
+
+/* ==========================================
+   DYNAMIC FIELDS
+========================================== */
+
+.service-dynamic-field-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        2,
+        minmax(0, 1fr)
+    );
+    gap: 14px;
+}
+
+.service-dynamic-field {
+    padding: 18px;
+    border: 1px solid var(--sd-border);
+    border-radius: 14px;
+    background: var(--sd-muted-bg);
+    min-width: 0;
+}
+
+.service-dynamic-field.invalid {
+    border-color: rgba(220, 82, 82, 0.4);
+}
+
+.service-dynamic-field.missing_required {
+    border-color: rgba(183, 154, 96, 0.5);
+}
+
+.service-dynamic-field-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.service-dynamic-field-identity {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.service-dynamic-field-identity strong {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.service-field-code {
+    font-size: 11px;
+    font-family: monospace;
+    opacity: 0.6;
+    overflow-wrap: anywhere;
+}
+
+.service-field-value {
+    display: block;
+    padding: 16px 0;
+    font-weight: 700;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.service-field-value.empty {
+    opacity: 0.5;
+    font-weight: 400;
+    font-size: 13px;
+}
+
+.service-field-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--sd-border);
+}
+
+.service-field-help {
+    font-size: 12px;
+    line-height: 1.8;
+    opacity: 0.7;
+    overflow-wrap: anywhere;
+    margin-bottom: 12px;
+}
+
+.service-field-errors {
+    color: var(--sd-red);
+    font-size: 12px;
+    line-height: 1.8;
+    padding-inline-start: 18px;
+    margin-top: 12px;
+}
+
+.service-unknown-fields {
+    margin-top: 22px;
+}
+
+.service-unknown-field {
+    border: 1px solid rgba(220, 82, 82, 0.22);
+    border-radius: 10px;
+    padding: 14px;
+    margin-top: 10px;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+
+/* ==========================================
+   FEATURES
+========================================== */
+
+.service-feature-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.service-feature-list li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 10px;
+    padding: 10px 14px;
+    border: 1px solid rgba(22, 132, 91, 0.2);
+    background: rgba(22, 132, 91, 0.06);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.service-feature-list i {
+    color: var(--sd-green);
+    flex-shrink: 0;
+}
+
+
+/* ==========================================
+   IMAGE GALLERY
+========================================== */
+
+.service-gallery-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.service-gallery-main {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--sd-border);
+    background: var(--sd-muted-bg);
+    margin-bottom: 16px;
+}
+
+.service-gallery-main > a {
+    display: block;
+}
+
+.service-gallery-main img {
+    width: 100%;
+    height: clamp(220px, 36vw, 440px);
+    object-fit: contain;
+    display: block;
+    background: rgba(128, 128, 128, 0.08);
+}
+
+.service-gallery-main-label {
+    position: absolute;
+    inset-inline-start: 14px;
+    top: 14px;
+    padding: 8px 12px;
+    border-radius: 9px;
+    background: #143d35;
+    color: #e7ce98;
+    font-size: 12px;
+    pointer-events: none;
+}
+
+.service-gallery-main-footer {
+    padding: 14px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.service-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        3,
+        minmax(0, 1fr)
+    );
+    gap: 14px;
+}
+
+.service-gallery-item {
+    position: relative;
+    border: 1px solid var(--sd-border);
+    border-radius: 12px;
+    background: var(--sd-muted-bg);
+    overflow: hidden;
+    min-width: 0;
+}
+
+.service-gallery-item.effective-cover {
+    outline: 2px solid var(--sd-gold);
+    outline-offset: -2px;
+}
+
+.service-gallery-link {
+    position: relative;
+    display: block;
+    text-decoration: none;
+    color: inherit;
+}
+
+.service-gallery-link img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.2s ease;
+}
+
+.service-gallery-link:hover img {
+    transform: scale(1.025);
+}
+
+.service-gallery-zoom {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(20, 61, 53, 0.92);
+    color: #fff;
+    border-radius: 9px;
+}
+
+.service-gallery-item-label {
+    position: absolute;
+    top: 8px;
+    inset-inline-start: 8px;
+    padding: 5px 9px;
+    background: #143d35;
+    color: #e7ce98;
+    font-size: 10px;
+    border-radius: 7px;
+    pointer-events: none;
+}
+
+.service-gallery-item-info {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+
+/* ==========================================
+   IMAGE VIEWER DIALOG
+========================================== */
+
+.service-gallery-dialog {
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 20px;
+    padding: 0;
+    width: min(1000px, calc(100% - 32px));
+    max-width: calc(100% - 32px);
+    max-height: calc(100dvh - 32px);
+    background: #102c26;
+    color: #fff;
+    overflow: auto;
+    margin: auto;
+}
+
+.service-gallery-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(5px);
+}
+
+.service-gallery-dialog-inner {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.service-gallery-dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.service-gallery-dialog-header h2 {
+    margin: 0;
+    font-size: 17px;
+}
+
+.service-gallery-dialog-close,
+.service-gallery-nav-button {
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    border-radius: 10px;
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.service-gallery-nav-button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.service-gallery-dialog-image {
+    width: 100%;
+    max-height: 65vh;
+    object-fit: contain;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.2);
+}
+
+.service-gallery-dialog-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+}
+
+.service-gallery-dialog-caption {
+    text-align: center;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.service-gallery-dialog-counter {
+    min-width: 55px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* ==========================================
+   BOOKING TERMS
+========================================== */
+
+.service-terms-item {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--sd-border);
+}
+
+.service-terms-item:first-child {
+    padding-top: 0;
+}
+
+.service-terms-item:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.service-terms-item h3 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 15px;
+    margin: 0 0 12px;
+}
+
+.service-terms-item h3 i {
+    color: var(--sd-gold);
+}
+
+
+/* ==========================================
+   AVAILABILITY
+========================================== */
+
+.service-availability-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        3,
+        minmax(0, 1fr)
+    );
+    gap: 12px;
+}
+
+.service-availability-card {
+    padding: 18px 12px;
+    border: 1px solid var(--sd-border);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+}
+
+.service-availability-card > i {
+    font-size: 23px;
+    color: var(--sd-gold);
+}
+
+.service-availability-card.available > i {
+    color: var(--sd-green);
+}
+
+.service-availability-card.blocked > i {
+    color: var(--sd-red);
+}
+
+.service-availability-card strong {
+    font-size: 26px;
+}
+
+.service-availability-card span {
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+
+/* ==========================================
+   INFORMATION AND EMPTY STATES
+========================================== */
+
+.service-info-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 15px;
+    margin-top: 18px;
+    border-radius: 12px;
+    background: rgba(183, 154, 96, 0.08);
+    border: 1px solid rgba(183, 154, 96, 0.22);
+    font-size: 13px;
+    line-height: 1.85;
+    overflow-wrap: anywhere;
+}
+
+.service-info-note > i {
+    color: var(--sd-gold);
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.service-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 140px;
+    text-align: center;
+    padding: 24px;
+    margin-top: 14px;
+    border: 1px dashed rgba(128, 128, 128, 0.25);
+    border-radius: 14px;
+}
+
+.service-empty-state > i {
+    color: var(--sd-gold);
+    font-size: 32px;
+}
+
+.service-empty-state strong {
+    font-size: 14px;
+}
+
+.service-empty-state p {
+    opacity: 0.65;
+    font-size: 12px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+.service-admin-readonly {
+    margin-top: 20px;
+}
+
+
+/* ==========================================
+   ACCESSIBILITY
+========================================== */
+
+.service-detail-page a:focus-visible,
+.service-detail-page button:focus-visible,
+.service-gallery-dialog button:focus-visible {
+    outline: 2px solid #b79a60;
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .service-gallery-link img {
+        transition: none;
+    }
+
+}
+
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 1200px) {
+
+    .service-detail-page .service-profile-grid {
+        grid-template-columns: repeat(
+            2,
+            minmax(0, 1fr)
+        );
+    }
+
+}
+
+@media (max-width: 1000px) {
+
+    .service-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .service-metrics-grid {
+        grid-template-columns: repeat(
+            2,
+            minmax(0, 1fr)
+        );
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .service-panel-body {
+        padding: 15px;
+    }
+
+    .service-profile-cover,
+    .service-profile-placeholder {
+        width: 76px;
+        height: 76px;
+        border-radius: 16px;
+    }
+
+    .service-related-card {
+        flex-wrap: wrap;
+    }
+
+    .service-related-card > .admin-btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .service-detail-page .admin-detail-grid,
+    .service-detail-page .service-profile-grid,
+    .service-dynamic-field-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .service-gallery-grid {
+        grid-template-columns: repeat(
+            2,
+            minmax(0, 1fr)
+        );
+    }
+
+    .service-availability-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .service-gallery-dialog-inner {
+        padding: 12px;
+    }
+
+    .service-gallery-dialog-image {
+        max-height: 55vh;
+    }
+
+}
