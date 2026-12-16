@@ -20,3 +20,11 @@ class InvalidBookingTransition(BookingError):
 
 class DuplicateBookingError(BookingError):
     default_message = "يوجد طلب حجز نشط لهذه الخدمة في هذه المناسبة."
+
+
+
+
+
+
+class BookingBusyError(BookingError):
+    default_message = "النظام مشغول حالياً، حاول مرة أخرى بعد قليل."

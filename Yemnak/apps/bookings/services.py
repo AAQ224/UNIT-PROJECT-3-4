@@ -201,39 +201,56 @@ def reject_conflicting_pending_bookings(
 
 
 def confirm_booking(*, actor, booking_id):
-    booking = _provider_booking(actor, booking_id)
-    with transaction.atomic():
-        booking = Booking.objects.select_related(
-            "service", "service__provider"
-        ).get(pk=booking.pk)
-        if booking.status != Booking.Status.PENDING:
-            raise InvalidBookingTransition()
-        if booking.event_date < timezone.localdate():
-            raise ValidationError("لا يمكن تأكيد حجز تاريخه مضى.")
-        if not Service.objects.public().filter(pk=booking.service_id).exists():
-            raise ValidationError("هذه الخدمة غير متاحة حالياً.")
-        if has_booking_conflict(
-            service=booking.service,
-            date=booking.event_date,
-            exclude_booking_id=booking.pk,
-        ):
-            raise BookingConflictError()
+    if not getattr(actor, "is_provider", False):
+        raise PermissionDenied
+    return run_write_transaction(lambda: _confirm_booking(actor, booking_id))
 
-        booking.status = Booking.Status.CONFIRMED
-        booking.confirmed_at = timezone.now()
-        try:
-            with transaction.atomic():
-                booking.save(update_fields=["status", "confirmed_at", "updated_at"])
-        except IntegrityError:
-            raise BookingConflictError()
-        notify_booking_confirmed(booking)
-        reject_conflicting_pending_bookings(
-            actor=actor,
-            service=booking.service,
-            date=booking.event_date,
-            exclude_booking_id=booking.pk,
-            reason="تم حجز هذه الخدمة لطلب آخر في نفس اليوم.",
-        )
+
+def _confirm_booking(actor, booking_id):
+    booking = _provider_booking(actor, booking_id)
+    booking = Booking.objects.select_related("service", "service__provider").get(
+        pk=booking.pk
+    )
+    if booking.status != Booking.Status.PENDING:
+        raise InvalidBookingTransition()
+    if not Service.objects.public().filter(pk=booking.service_id).exists():
+        raise ValidationError("هذه الخدمة غير متاحة حالياً.")
+    validate_service_availability(
+        service=booking.service,
+        date=booking.event_date,
+        exclude_booking_id=booking.pk,
+    )
+    if has_booking_conflict(
+        service=booking.service,
+        date=booking.event_date,
+        exclude_booking_id=booking.pk,
+    ):
+        raise BookingConflictError()
+
+    now = timezone.now()
+    try:
+        with transaction.atomic():
+            updated = Booking.objects.filter(
+                pk=booking.pk, status=Booking.Status.PENDING
+            ).update(
+                status=Booking.Status.CONFIRMED,
+                confirmed_at=now,
+                updated_at=now,
+            )
+    except IntegrityError:
+        raise BookingConflictError()
+    if not updated:
+        raise InvalidBookingTransition()
+
+    booking.refresh_from_db()
+    notify_booking_confirmed(booking)
+    reject_conflicting_pending_bookings(
+        actor=actor,
+        service=booking.service,
+        date=booking.event_date,
+        exclude_booking_id=booking.pk,
+        reason="تم حجز هذه الخدمة لطلب آخر في نفس اليوم.",
+    )
     return booking
 
 
@@ -315,3 +332,47 @@ def cancel_booking(*, actor, booking_id, reason):
         booking.refresh_from_db()
         notify_booking_cancelled(booking)
     return booking
+
+
+
+
+
+
+
+
+import time
+
+from django.db import OperationalError, connection
+from django.db.models import F
+
+from .exceptions import BookingBusyError
+
+WRITE_RETRY_ATTEMPTS = 4
+WRITE_RETRY_DELAY = 0.05
+
+
+def _is_busy_error(error):
+    message = str(error).lower()
+    return "locked" in message or "busy" in message
+
+
+def _acquire_write_lock():
+    if connection.vendor == "sqlite":
+        Booking.objects.filter(pk=0).update(status=F("status"))
+
+
+def run_write_transaction(operation):
+    attempts = 1 if connection.in_atomic_block else WRITE_RETRY_ATTEMPTS
+    delay = WRITE_RETRY_DELAY
+    for attempt in range(1, attempts + 1):
+        try:
+            with transaction.atomic():
+                _acquire_write_lock()
+                return operation()
+        except OperationalError as error:
+            if not _is_busy_error(error):
+                raise
+            if attempt == attempts:
+                raise BookingBusyError() from error
+            time.sleep(delay)
+            delay *= 2
