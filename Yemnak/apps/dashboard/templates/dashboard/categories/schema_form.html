@@ -1,0 +1,712 @@
+
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %}
+إدارة الحقول الديناميكية | يمناك
+{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{% static 'dashboard/css/category-schema.css' %}">
+
+<!-- PAGE HEADING -->
+
+<div class="admin-page-heading">
+
+    <div>
+        <span class="admin-eyebrow">إدارة المنصة</span>
+
+        <h1>إدارة الحقول الديناميكية</h1>
+
+        <p>
+            تخصيص البيانات المطلوبة من مزودي الخدمات
+            ضمن تصنيف {{ category.name }}.
+        </p>
+    </div>
+
+    <a href="{% url 'dashboard:category_detail' pk=category.pk %}"
+       class="admin-btn secondary">
+
+        <i class="bi bi-arrow-right"></i>
+        العودة للتصنيف
+
+    </a>
+
+</div>
+
+
+<!-- CATEGORY PROFILE -->
+
+<section class="admin-panel">
+
+    <div class="admin-user-profile">
+
+        <div class="admin-avatar admin-avatar-large">
+
+            <i class="bi {{ category.icon|default:'bi-grid' }}"></i>
+
+        </div>
+
+        <div class="admin-user-identity">
+
+            <h2>{{ category.name }}</h2>
+
+            <p>
+                <bdi dir="ltr">{{ category.slug }}</bdi>
+            </p>
+
+            <div class="admin-user-badges">
+
+                {% if category.is_active %}
+
+                    <span class="admin-status green">
+                        تصنيف مفعل
+                    </span>
+
+                {% else %}
+
+                    <span class="admin-status red">
+                        تصنيف معطل
+                    </span>
+
+                {% endif %}
+
+                <span class="admin-status gold">
+
+                    {{ service_statistics.total_services }}
+                    خدمة مرتبطة
+
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- LIVE STATISTICS -->
+
+<div class="admin-stats-grid">
+
+    <div class="admin-stat-card">
+
+        <div class="admin-stat-icon gold">
+            <i class="bi bi-ui-checks-grid"></i>
+        </div>
+
+        <div>
+            <span>إجمالي الحقول</span>
+            <h3 id="schema-total-count">
+                {{ category.fields_schema|length }}
+            </h3>
+            <small>الحد الأقصى {{ max_fields }} حقلًا</small>
+        </div>
+
+    </div>
+
+    <div class="admin-stat-card">
+
+        <div class="admin-stat-icon red">
+            <i class="bi bi-asterisk"></i>
+        </div>
+
+        <div>
+            <span>الحقول الإلزامية</span>
+            <h3 id="schema-required-count">0</h3>
+            <small>مطلوبة عند نشر الخدمة</small>
+        </div>
+
+    </div>
+
+    <div class="admin-stat-card">
+
+        <div class="admin-stat-icon green">
+            <i class="bi bi-list-check"></i>
+        </div>
+
+        <div>
+            <span>الحقول الاختيارية</span>
+            <h3 id="schema-optional-count">0</h3>
+            <small>بيانات إضافية للخدمة</small>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- DATA PROTECTION -->
+
+<div class="schema-notice">
+
+    <i class="bi bi-shield-check"></i>
+
+    <div>
+
+        <strong>حماية بيانات الخدمات</strong>
+
+        <p>
+
+            {% if service_statistics.total_services %}
+
+                يرتبط هذا التصنيف بعدد
+                {{ service_statistics.total_services }}
+                من الخدمات، منها
+                {{ service_statistics.published_services }}
+                خدمة منشورة.
+
+                لن يسمح النظام بحفظ أي تعديل
+                يتعارض مع بيانات الخدمات الحالية.
+
+            {% else %}
+
+                لا توجد خدمات مرتبطة بهذا التصنيف حاليًا.
+                يمكنك تخصيص الحقول وفق احتياجات التصنيف،
+                مع المحافظة على قواعد التكامل.
+
+            {% endif %}
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- SCHEMA FORM -->
+
+<form method="post"
+      id="category-schema-form"
+      data-max-fields="{{ max_fields }}"
+      data-category-slug="{{ category.slug }}">
+
+    {% csrf_token %}
+
+    {{ form.fields_schema }}
+
+    <input type="hidden"
+           name="schema_token"
+           value="{{ schema_token }}">
+
+
+    <!-- SERVER ERRORS -->
+
+    {% if form.errors %}
+
+        <div class="schema-errors" role="alert">
+
+            <strong>
+
+                <i class="bi bi-exclamation-triangle"></i>
+
+                تعذر حفظ التعديلات
+
+            </strong>
+
+            <ul>
+
+                {% for error in form.non_field_errors %}
+
+                    <li>{{ error }}</li>
+
+                {% endfor %}
+
+                {% for error in form.fields_schema.errors %}
+
+                    <li>{{ error }}</li>
+
+                {% endfor %}
+
+            </ul>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- CLIENT ERRORS -->
+
+    <div id="schema-client-errors"
+         class="schema-errors"
+         role="alert"
+         hidden>
+
+    </div>
+
+
+    <section class="admin-panel">
+
+        <div class="admin-panel-header">
+
+            <div>
+                <h2>محرر الحقول</h2>
+
+                <p>
+                    إضافة وتعديل وترتيب الحقول
+                    الخاصة بهذا التصنيف.
+                </p>
+            </div>
+
+            <i class="bi bi-sliders"></i>
+
+        </div>
+
+
+        <!-- TABS -->
+
+        <div class="schema-tabs">
+
+            <button type="button"
+                    class="schema-tab active"
+                    data-schema-tab="editor"
+                    aria-pressed="true">
+
+                <i class="bi bi-pencil-square"></i>
+
+                محرر الحقول
+
+            </button>
+
+            <button type="button"
+                    class="schema-tab"
+                    data-schema-tab="preview"
+                    aria-pressed="false">
+
+                <i class="bi bi-eye"></i>
+
+                معاينة المزود
+
+            </button>
+
+            <button type="button"
+                    class="schema-tab"
+                    data-schema-tab="json"
+                    aria-pressed="false">
+
+                <i class="bi bi-code-slash"></i>
+
+                JSON
+
+            </button>
+
+        </div>
+
+
+        <!-- EDITOR -->
+
+        <div class="schema-tab-panel"
+             data-schema-panel="editor">
+
+            <div class="schema-toolbar">
+
+                <div>
+                    <strong>حقول التصنيف</strong>
+
+                    <small id="schema-limit-text">
+                        الحد الأقصى {{ max_fields }} حقلًا
+                    </small>
+                </div>
+
+                <button type="button"
+                        id="schema-add-field"
+                        class="admin-btn primary">
+
+                    <i class="bi bi-plus-lg"></i>
+
+                    إضافة حقل
+
+                </button>
+
+            </div>
+
+            <div id="schema-fields-container"></div>
+
+            <div id="schema-empty-state"
+                 class="admin-list-empty"
+                 hidden>
+
+                <i class="bi bi-ui-checks-grid"></i>
+
+                <h3>لا توجد حقول ديناميكية</h3>
+
+                <p>
+                    أضف حقلًا جديدًا لتخصيص
+                    نموذج مزود الخدمة.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- PROVIDER PREVIEW -->
+
+        <div class="schema-tab-panel"
+             data-schema-panel="preview"
+             hidden>
+
+            <div class="schema-preview-heading">
+
+                <h3>تفاصيل الخدمة</h3>
+
+                <p>
+                    معاينة للحقول التي ستظهر
+                    لمزود الخدمة.
+                </p>
+
+            </div>
+
+            <div id="schema-preview-container"></div>
+
+        </div>
+
+
+        <!-- JSON PREVIEW -->
+
+        <div class="schema-tab-panel"
+             data-schema-panel="json"
+             hidden>
+
+            <div class="schema-toolbar">
+
+                <div>
+                    <strong>مخطط الحقول</strong>
+
+                    <small>
+                        يتم توليده تلقائيًا من المحرر.
+                    </small>
+                </div>
+
+                <button type="button"
+                        id="schema-copy-json"
+                        class="admin-btn secondary">
+
+                    <i class="bi bi-clipboard"></i>
+
+                    نسخ JSON
+
+                </button>
+
+            </div>
+
+            <pre id="schema-json-preview"
+                 class="schema-json-preview"
+                 dir="ltr"></pre>
+
+        </div>
+
+
+        <!-- FORM ACTIONS -->
+
+        <div class="schema-form-actions">
+
+            <span id="schema-change-status"
+                  class="schema-change-status">
+
+                لا توجد تغييرات
+
+            </span>
+
+            <div class="schema-action-buttons">
+
+                <a href="{% url 'dashboard:category_detail' pk=category.pk %}"
+                   class="admin-btn secondary">
+
+                    إلغاء
+
+                </a>
+
+                <button type="submit"
+                        id="schema-save-button"
+                        class="admin-btn primary"
+                        disabled>
+
+                    <i class="bi bi-check-lg"></i>
+
+                    حفظ الحقول
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <noscript>
+
+        <div class="schema-errors">
+
+            يجب تفعيل JavaScript لاستخدام
+            محرر الحقول الديناميكية.
+
+        </div>
+
+    </noscript>
+
+</form>
+
+
+<!-- FIELD CARD TEMPLATE -->
+
+<template id="schema-field-template">
+
+    <article class="schema-field-card">
+
+        <div class="schema-field-header">
+
+            <div class="schema-field-title">
+
+                <i class="bi bi-grip-vertical"></i>
+
+                <strong data-role="field-title">
+                    حقل جديد
+                </strong>
+
+                <span class="admin-status gold"
+                      data-role="protected-badge"
+                      hidden>
+
+                    <i class="bi bi-lock"></i>
+
+                    حقل محمي
+
+                </span>
+
+            </div>
+
+            <div class="schema-field-actions">
+
+                <button type="button"
+                        class="schema-icon-button"
+                        data-action="up"
+                        title="نقل الحقل للأعلى"
+                        aria-label="نقل الحقل للأعلى">
+
+                    <i class="bi bi-arrow-up"></i>
+
+                </button>
+
+                <button type="button"
+                        class="schema-icon-button"
+                        data-action="down"
+                        title="نقل الحقل للأسفل"
+                        aria-label="نقل الحقل للأسفل">
+
+                    <i class="bi bi-arrow-down"></i>
+
+                </button>
+
+                <button type="button"
+                        class="schema-icon-button danger"
+                        data-action="remove"
+                        title="حذف الحقل"
+                        aria-label="حذف الحقل">
+
+                    <i class="bi bi-trash3"></i>
+
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="schema-field-grid">
+
+            <label class="schema-input-group">
+
+                <span>عنوان الحقل *</span>
+
+                <input type="text"
+                       class="admin-input"
+                       data-field="label"
+                       maxlength="100"
+                       placeholder="مثال: عدد العاملين"
+                       required>
+
+            </label>
+
+            <label class="schema-input-group">
+
+                <span>الاسم البرمجي *</span>
+
+                <input type="text"
+                       class="admin-input"
+                       data-field="name"
+                       maxlength="40"
+                       placeholder="staff_count"
+                       pattern="[a-z][a-z0-9_]{0,39}"
+                       dir="ltr"
+                       required>
+
+                <small>
+                    حروف إنجليزية صغيرة وأرقام وشرطة سفلية.
+                </small>
+
+            </label>
+
+            <label class="schema-input-group">
+
+                <span>نوع البيانات *</span>
+
+                <select class="admin-input"
+                        data-field="kind">
+
+                    <option value="int">
+                        عدد صحيح — Integer
+                    </option>
+
+                    <option value="decimal">
+                        عدد عشري — Decimal
+                    </option>
+
+                    <option value="text">
+                        نص — Text
+                    </option>
+
+                    <option value="bool">
+                        نعم أو لا — Boolean
+                    </option>
+
+                </select>
+
+            </label>
+
+            <label class="schema-input-group">
+
+                <span>النص المساعد</span>
+
+                <input type="text"
+                       class="admin-input"
+                       data-field="help"
+                       maxlength="300"
+                       placeholder="تعليمات اختيارية للمزود">
+
+            </label>
+
+        </div>
+
+        <label class="schema-required-option">
+
+            <input type="checkbox"
+                   data-field="required">
+
+            <div>
+
+                <strong>حقل إلزامي</strong>
+
+                <small>
+                    يجب تعبئته قبل نشر الخدمة.
+                </small>
+
+            </div>
+
+        </label>
+
+    </article>
+
+</template>
+
+<!-- ==========================================
+     SCHEMA CONFIRMATION DIALOG
+=========================================== -->
+
+<dialog id="schema-confirm-dialog"
+        class="admin-dialog category-status-dialog"
+        aria-labelledby="schema-confirm-title">
+
+    <div class="category-dialog-content">
+
+        <div class="category-dialog-header">
+
+            <div id="schema-confirm-icon"
+                 class="category-dialog-icon danger">
+
+                <i class="bi bi-trash3"></i>
+
+            </div>
+
+            <div class="category-dialog-heading">
+
+                <h2 id="schema-confirm-title">
+                    تأكيد العملية
+                </h2>
+
+                <p>{{ category.name }}</p>
+
+            </div>
+
+            <button type="button"
+                    class="category-dialog-close"
+                    data-close-dialog
+                    aria-label="إغلاق النافذة">
+
+                <i class="bi bi-x-lg"></i>
+
+            </button>
+
+        </div>
+
+
+        <!-- Dialog Body -->
+
+        <div class="category-dialog-body">
+
+            <p id="schema-confirm-message"></p>
+
+            <div class="category-dialog-notice">
+
+                <i class="bi bi-shield-check"></i>
+
+                <div>
+
+                    <strong>حماية بيانات الخدمات</strong>
+
+                    <p id="schema-confirm-notice"></p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Dialog Actions -->
+
+        <div class="category-dialog-actions">
+
+            <button type="button"
+                    class="admin-btn secondary"
+                    data-close-dialog
+                    autofocus>
+
+                إلغاء
+
+            </button>
+
+            <button type="button"
+                    id="schema-confirm-button"
+                    class="admin-btn danger">
+
+                <i class="bi bi-check-lg"></i>
+
+                <span id="schema-confirm-label">
+                    تأكيد
+                </span>
+
+            </button>
+
+        </div>
+
+    </div>
+
+</dialog>
+<script src="{% static 'dashboard/js/category-schema.js' %}"
+        defer></script>
+
+{% endblock %}

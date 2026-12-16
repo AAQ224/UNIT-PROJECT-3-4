@@ -1,0 +1,1102 @@
+
+{% extends "dashboard/base.html" %}
+
+{% block title %}
+{{ page_title }} | يمناك
+{% endblock %}
+
+{% block content %}
+
+<!-- ==========================================
+     PAGE HEADING
+=========================================== -->
+
+<div class="admin-page-heading">
+
+    <div>
+
+        <span class="admin-eyebrow">
+            إدارة المنصة
+        </span>
+
+        <h1>{{ page_title }}</h1>
+
+        <p>
+
+            {% if is_edit %}
+
+                تعديل البيانات الأساسية للتصنيف
+                والمحافظة على الخدمات المرتبطة به.
+
+            {% else %}
+
+                إنشاء تصنيف جديد لتنظيم الخدمات
+                المقدمة في منصة يمناك.
+
+            {% endif %}
+
+        </p>
+
+    </div>
+
+    <a href="{% url 'dashboard:categories_list' %}"
+       class="admin-btn secondary">
+
+        <i class="bi bi-arrow-right"></i>
+
+        العودة للتصنيفات
+
+    </a>
+
+</div>
+
+
+<!-- ==========================================
+     CATEGORY FORM
+=========================================== -->
+
+<section class="admin-panel">
+
+    <div class="admin-panel-header">
+
+        <div>
+
+            <h2>البيانات الأساسية</h2>
+
+            <p>
+                المعلومات الرئيسية الخاصة بتصنيف الخدمات.
+            </p>
+
+        </div>
+
+        <i class="bi bi-tags"></i>
+
+    </div>
+
+
+    <form method="post"
+          id="category-form"
+          data-initial-active="{% if is_edit %}{{ category.is_active|yesno:'true,false' }}{% else %}true{% endif %}">
+
+        {% csrf_token %}
+
+
+        <!-- ==================================
+             NON FIELD ERRORS
+        =================================== -->
+
+        {% if form.non_field_errors %}
+
+            <div role="alert"
+                 style="padding: 20px; color: #c65d63;">
+
+                {% for error in form.non_field_errors %}
+
+                    <p>
+
+                        <i class="bi bi-exclamation-circle"></i>
+
+                        {{ error }}
+
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+
+        <div class="admin-detail-grid">
+
+
+            <!-- ==================================
+                 CATEGORY NAME
+            =================================== -->
+
+            <div class="admin-detail-item">
+
+                <label for="{{ form.name.id_for_label }}">
+
+                    اسم التصنيف *
+
+                </label>
+
+                {{ form.name }}
+
+                {% for error in form.name.errors %}
+
+                    <small style="color: #c65d63;">
+
+                        {{ error }}
+
+                    </small>
+
+                {% endfor %}
+
+                <small>
+
+                    الاسم الذي سيظهر للعملاء ومزودي الخدمات.
+
+                </small>
+
+            </div>
+
+
+            <!-- ==================================
+                 CATEGORY SLUG
+            =================================== -->
+
+            <div class="admin-detail-item">
+
+                <label for="{{ form.slug.id_for_label }}">
+
+                    المعرف البرمجي *
+
+                    {% if is_edit %}
+
+                        <i class="bi bi-lock"></i>
+
+                    {% endif %}
+
+                </label>
+
+                {{ form.slug }}
+
+                {% for error in form.slug.errors %}
+
+                    <small style="color: #c65d63;">
+
+                        {{ error }}
+
+                    </small>
+
+                {% endfor %}
+
+                <small>
+
+                    {{ form.slug.help_text }}
+
+                </small>
+
+            </div>
+
+
+            <!-- ==================================
+                 DISPLAY ORDER
+            =================================== -->
+
+            <div class="admin-detail-item">
+
+                <label for="{{ form.order.id_for_label }}">
+
+                    ترتيب العرض *
+
+                </label>
+
+                {{ form.order }}
+
+                {% for error in form.order.errors %}
+
+                    <small style="color: #c65d63;">
+
+                        {{ error }}
+
+                    </small>
+
+                {% endfor %}
+
+                <small>
+
+                    التصنيفات ذات الأرقام الأقل تظهر أولًا.
+
+                </small>
+
+            </div>
+
+
+            <!-- ==================================
+                 CATEGORY DESCRIPTION
+            =================================== -->
+
+            <div class="admin-detail-item"
+                 style="grid-column: 1 / -1;">
+
+                <label for="{{ form.description.id_for_label }}">
+
+                    وصف التصنيف
+
+                </label>
+
+                {{ form.description }}
+
+                {% for error in form.description.errors %}
+
+                    <small style="color: #c65d63;">
+
+                        {{ error }}
+
+                    </small>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- ==================================
+                 CATEGORY ICON
+            =================================== -->
+
+            <div class="admin-detail-item"
+                 style="grid-column: 1 / -1;">
+
+                <label for="{{ form.icon.id_for_label }}">
+
+                    أيقونة التصنيف
+
+                </label>
+
+                {{ form.icon }}
+
+                {% for error in form.icon.errors %}
+
+                    <small style="color: #c65d63;">
+
+                        {{ error }}
+
+                    </small>
+
+                {% endfor %}
+
+                <small>
+
+                    اختر أيقونة من الخيارات التالية
+                    أو أدخل اسم أيقونة Bootstrap.
+
+                </small>
+
+
+                <!-- Icon Picker -->
+
+                <div id="category-icon-picker"
+                     style="
+                        display: grid;
+                        grid-template-columns:
+                            repeat(auto-fit, minmax(75px, 1fr));
+                        gap: 10px;
+                        margin-top: 16px;
+                     ">
+
+                </div>
+
+            </div>
+
+
+            <!-- ==================================
+                 CATEGORY STATUS
+            =================================== -->
+
+            <div class="admin-detail-item"
+                 style="grid-column: 1 / -1;">
+
+                <span>
+
+                    حالة التصنيف
+
+                </span>
+
+                {% if is_edit %}
+
+
+                    <!-- Read-only status -->
+
+                    <div style="
+                        display: flex;
+                        align-items: center;
+                        flex-wrap: wrap;
+                        gap: 12px;
+                    ">
+
+                        {% if category.is_active %}
+
+                            <span class="admin-status green">
+
+                                <i class="bi bi-check-circle"></i>
+
+                                تصنيف مفعل
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="admin-status red">
+
+                                <i class="bi bi-slash-circle"></i>
+
+                                تصنيف معطل
+
+                            </span>
+
+                        {% endif %}
+
+
+                        <span class="admin-status gold">
+
+                            <i class="bi bi-lock"></i>
+
+                            للعرض فقط
+
+                        </span>
+
+                    </div>
+
+
+                    <small>
+
+                        يمكن تغيير حالة التصنيف من خلال
+                        صفحة تفاصيل التصنيف فقط.
+
+                    </small>
+
+
+                    <div style="margin-top: 8px;">
+
+                        <a href="{% url 'dashboard:category_detail' pk=category.pk %}"
+                           class="admin-btn secondary">
+
+                            <i class="bi bi-sliders"></i>
+
+                            إدارة حالة التصنيف
+
+                        </a>
+
+                    </div>
+
+                {% else %}
+
+
+                    <!-- Initial category status -->
+
+                    <label style="
+                        display: flex;
+                        align-items: center;
+                        gap: 10px;
+                        cursor: pointer;
+                    ">
+
+                        {{ form.is_active }}
+
+                        <strong>
+
+                            تصنيف مفعل
+
+                        </strong>
+
+                    </label>
+
+
+                    {% for error in form.is_active.errors %}
+
+                        <small style="color: #c65d63;">
+
+                            {{ error }}
+
+                        </small>
+
+                    {% endfor %}
+
+
+                    <small>
+
+                        التصنيف المعطل لا تظهر خدماته
+                        ضمن العرض العام للعملاء.
+
+                    </small>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- ==================================
+             FORM ACTIONS
+        =================================== -->
+
+        <div style="
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 24px;
+            justify-content: flex-end;
+        ">
+
+            {% if is_edit %}
+
+                <a href="{% url 'dashboard:category_detail' pk=category.pk %}"
+                   class="admin-btn secondary">
+
+                    إلغاء
+
+                </a>
+
+            {% else %}
+
+                <a href="{% url 'dashboard:categories_list' %}"
+                   class="admin-btn secondary">
+
+                    إلغاء
+
+                </a>
+
+            {% endif %}
+
+
+            <button type="submit"
+                    class="admin-btn primary">
+
+                <i class="bi bi-check-lg"></i>
+
+                {{ submit_label }}
+
+            </button>
+
+        </div>
+
+    </form>
+
+</section>
+
+
+<!-- ==========================================
+     CATEGORY LIVE PREVIEW
+=========================================== -->
+
+<section class="admin-panel">
+
+    <div class="admin-panel-header">
+
+        <div>
+
+            <h2>معاينة التصنيف</h2>
+
+            <p>
+
+                معاينة مباشرة قبل حفظ البيانات.
+
+            </p>
+
+        </div>
+
+        <i class="bi bi-eye"></i>
+
+    </div>
+
+
+    <div class="admin-user-profile">
+
+        <div class="admin-avatar admin-avatar-large">
+
+            <i id="preview-icon"
+               class="bi bi-grid"></i>
+
+        </div>
+
+
+        <div class="admin-user-identity">
+
+            <h2 id="preview-name">
+
+                اسم التصنيف
+
+            </h2>
+
+            <p id="preview-slug"
+               dir="ltr">
+
+                category-slug
+
+            </p>
+
+            <div class="admin-user-badges">
+
+                <span id="preview-status"
+                      class="admin-status {% if is_edit and not category.is_active %}red{% else %}green{% endif %}">
+
+                    {% if is_edit and not category.is_active %}
+
+                        تصنيف معطل
+
+                    {% else %}
+
+                        تصنيف مفعل
+
+                    {% endif %}
+
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="admin-detail-grid">
+
+        <div class="admin-detail-item">
+
+            <span>
+
+                ترتيب العرض
+
+            </span>
+
+            <strong id="preview-order">
+
+                0
+
+            </strong>
+
+        </div>
+
+
+        <div class="admin-detail-item"
+             style="grid-column: 1 / -1;">
+
+            <span>
+
+                وصف التصنيف
+
+            </span>
+
+            <p id="preview-description"
+               style="white-space: pre-wrap;">
+
+                وصف التصنيف
+
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ==========================================
+     CATEGORY PROTECTION INFORMATION
+=========================================== -->
+
+{% if is_edit %}
+
+    <section class="admin-panel">
+
+        <div class="admin-panel-header">
+
+            <div>
+
+                <h2>حماية بيانات التصنيف</h2>
+
+                <p>
+
+                    المحافظة على ارتباط التصنيف
+                    بالخدمات وبقية أجزاء المنصة.
+
+                </p>
+
+            </div>
+
+            <i class="bi bi-shield-check"></i>
+
+        </div>
+
+
+        <div class="admin-detail-grid">
+
+
+            <!-- Slug Protection -->
+
+            <div class="admin-detail-item">
+
+                <span>
+
+                    المعرف البرمجي
+
+                </span>
+
+                <strong>
+
+                    <i class="bi bi-lock"></i>
+
+                    محمي من التعديل
+
+                </strong>
+
+                <p>
+
+                    لا يمكن تغيير المعرف البرمجي
+                    بعد إنشاء التصنيف.
+
+                </p>
+
+            </div>
+
+
+            <!-- Dynamic Fields Protection -->
+
+            <div class="admin-detail-item">
+
+                <span>
+
+                    الحقول الديناميكية
+
+                </span>
+
+                <strong>
+
+                    {{ category.fields_schema|length }}
+
+                    حقل
+
+                </strong>
+
+                <p>
+
+                    لن تتأثر الحقول الديناميكية
+                    بتعديل البيانات الأساسية.
+
+                </p>
+
+                <div style="margin-top: 8px;">
+
+                    <a href="{% url 'dashboard:category_schema_edit' pk=category.pk %}"
+                       class="admin-btn secondary">
+
+                        <i class="bi bi-ui-checks-grid"></i>
+
+                        إدارة الحقول
+
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <!-- Category Status Protection -->
+
+            <div class="admin-detail-item">
+
+                <span>
+
+                    حالة التصنيف
+
+                </span>
+
+                <strong>
+
+                    <i class="bi bi-shield-check"></i>
+
+                    إدارة مستقلة
+
+                </strong>
+
+                <p>
+
+                    يتم التفعيل والتعطيل من صفحة
+                    تفاصيل التصنيف عبر عملية مستقلة
+                    ومسجلة في سجل الإدارة.
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+{% endif %}
+
+
+<!-- ==========================================
+     CATEGORY ICON PICKER & LIVE PREVIEW
+=========================================== -->
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const form = document.getElementById(
+            "category-form"
+        );
+
+        if (!form) {
+            return;
+        }
+
+
+        // ==================================
+        // FORM INPUTS
+        // ==================================
+
+        const nameInput = document.getElementById(
+            "id_name"
+        );
+
+        const slugInput = document.getElementById(
+            "id_slug"
+        );
+
+        const descriptionInput = document.getElementById(
+            "id_description"
+        );
+
+        const iconInput = document.getElementById(
+            "id_icon"
+        );
+
+        const orderInput = document.getElementById(
+            "id_order"
+        );
+
+        const activeInput = document.getElementById(
+            "id_is_active"
+        );
+
+        const initialActiveStatus = (
+            form.dataset.initialActive === "true"
+        );
+
+
+        // ==================================
+        // PREVIEW ELEMENTS
+        // ==================================
+
+        const picker = document.getElementById(
+            "category-icon-picker"
+        );
+
+        const previewName = document.getElementById(
+            "preview-name"
+        );
+
+        const previewSlug = document.getElementById(
+            "preview-slug"
+        );
+
+        const previewDescription = document.getElementById(
+            "preview-description"
+        );
+
+        const previewIcon = document.getElementById(
+            "preview-icon"
+        );
+
+        const previewOrder = document.getElementById(
+            "preview-order"
+        );
+
+        const previewStatus = document.getElementById(
+            "preview-status"
+        );
+
+
+        // ==================================
+        // ELEMENT VALIDATION
+        // ==================================
+
+        if (
+            !nameInput ||
+            !slugInput ||
+            !descriptionInput ||
+            !iconInput ||
+            !orderInput ||
+            !picker ||
+            !previewName ||
+            !previewSlug ||
+            !previewDescription ||
+            !previewIcon ||
+            !previewOrder ||
+            !previewStatus
+        ) {
+            return;
+        }
+
+
+        // ==================================
+        // AVAILABLE ICONS
+        // ==================================
+
+        const icons = [
+
+            ["bi-grid", "عام"],
+
+            ["bi-building", "قاعات"],
+
+            ["bi-house-door", "استراحات"],
+
+            ["bi-cup-hot", "ضيافة"],
+
+            ["bi-camera", "تصوير"],
+
+            ["bi-basket", "تموين"],
+
+            ["bi-music-note-beamed", "ترفيه"],
+
+            ["bi-stars", "ديكور"],
+
+            ["bi-gift", "هدايا"],
+
+            ["bi-flower1", "ورود"],
+
+            ["bi-speaker", "صوت"],
+
+            ["bi-lightbulb", "إضاءة"],
+
+            ["bi-car-front", "نقل"],
+
+            ["bi-truck", "توصيل"],
+
+            ["bi-palette", "تصميم"],
+
+            ["bi-calendar-event", "مناسبات"],
+
+            ["bi-shop", "متجر"],
+
+            ["bi-heart", "زواج"],
+
+            ["bi-balloon", "احتفالات"],
+
+            ["bi-cake2", "حلويات"],
+
+            ["bi-person-badge", "عاملون"],
+
+            ["bi-mic", "صوتيات"],
+
+            ["bi-film", "فيديو"],
+
+            ["bi-box-seam", "خدمات"],
+
+        ];
+
+
+        // ==================================
+        // SAFE ICON NAME
+        // ==================================
+
+        function getSafeIcon() {
+
+            const value = iconInput.value.trim();
+
+            const valid = /^bi-[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+            return valid.test(value)
+                ? value
+                : "bi-grid";
+
+        }
+
+
+        // ==================================
+        // UPDATE LIVE PREVIEW
+        // ==================================
+
+        function updatePreview() {
+
+            previewName.textContent = (
+                nameInput.value.trim()
+                || "اسم التصنيف"
+            );
+
+            previewSlug.textContent = (
+                slugInput.value.trim()
+                || "category-slug"
+            );
+
+            previewDescription.textContent = (
+                descriptionInput.value.trim()
+                || "وصف التصنيف"
+            );
+
+            previewOrder.textContent = (
+                orderInput.value || "0"
+            );
+
+            previewIcon.className = (
+                "bi " + getSafeIcon()
+            );
+
+
+            // Status is editable on creation only.
+
+            const isActive = activeInput
+                ? activeInput.checked
+                : initialActiveStatus;
+
+            if (isActive) {
+
+                previewStatus.className = (
+                    "admin-status green"
+                );
+
+                previewStatus.textContent = (
+                    "تصنيف مفعل"
+                );
+
+            } else {
+
+                previewStatus.className = (
+                    "admin-status red"
+                );
+
+                previewStatus.textContent = (
+                    "تصنيف معطل"
+                );
+
+            }
+
+
+            // Update selected icon button.
+
+            picker.querySelectorAll("button")
+                .forEach(function (button) {
+
+                    const selected = (
+                        button.dataset.icon
+                        === getSafeIcon()
+                    );
+
+                    button.classList.toggle(
+                        "primary",
+                        selected
+                    );
+
+                    button.classList.toggle(
+                        "secondary",
+                        !selected
+                    );
+
+                    button.setAttribute(
+                        "aria-pressed",
+                        String(selected)
+                    );
+
+                });
+
+        }
+
+
+        // ==================================
+        // BUILD ICON PICKER
+        // ==================================
+
+        icons.forEach(function (item) {
+
+            const iconName = item[0];
+
+            const label = item[1];
+
+            const button = document.createElement(
+                "button"
+            );
+
+            button.type = "button";
+
+            button.className = "admin-btn secondary";
+
+            button.dataset.icon = iconName;
+
+            button.title = iconName;
+
+            button.style.flexDirection = "column";
+
+            button.style.gap = "8px";
+
+            button.style.padding = "14px 8px";
+
+
+            // Bootstrap icon.
+
+            const icon = document.createElement("i");
+
+            icon.className = "bi " + iconName;
+
+            icon.style.fontSize = "22px";
+
+
+            // Icon label.
+
+            const text = document.createElement(
+                "small"
+            );
+
+            text.textContent = label;
+
+
+            button.appendChild(icon);
+
+            button.appendChild(text);
+
+
+            // Select icon.
+
+            button.addEventListener("click", function () {
+
+                iconInput.value = iconName;
+
+                updatePreview();
+
+            });
+
+
+            picker.appendChild(button);
+
+        });
+
+
+        // ==================================
+        // FORM EVENT LISTENERS
+        // ==================================
+
+        [
+
+            nameInput,
+
+            slugInput,
+
+            descriptionInput,
+
+            iconInput,
+
+            orderInput,
+
+            activeInput,
+
+        ].filter(Boolean).forEach(function (input) {
+
+            input.addEventListener(
+                "input",
+                updatePreview
+            );
+
+            input.addEventListener(
+                "change",
+                updatePreview
+            );
+
+        });
+
+
+        // ==================================
+        // INITIALIZE PREVIEW
+        // ==================================
+
+        updatePreview();
+
+    });
+
+</script>
+
+{% endblock %}

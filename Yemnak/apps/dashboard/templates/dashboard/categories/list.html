@@ -1,0 +1,870 @@
+
+{% extends "dashboard/base.html" %}
+
+{% block title %}
+إدارة التصنيفات | يمناك
+{% endblock %}
+
+{% block content %}
+
+<!-- ==========================================
+     PAGE HEADING
+=========================================== -->
+
+<div class="admin-page-heading">
+
+    <div>
+
+        <span class="admin-eyebrow">
+            إدارة المنصة
+        </span>
+
+        <h1>التصنيفات</h1>
+
+        <p>
+            إدارة تصنيفات الخدمات والحقول الديناميكية
+            ومتابعة الخدمات والمزودين المرتبطين بها.
+        </p>
+
+    </div>
+
+    <div style="
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    ">
+
+        <div class="admin-date">
+
+            <i class="bi bi-tags"></i>
+
+            {{ total_results }} تصنيف
+
+        </div>
+
+        <a href="{% url 'dashboard:category_create' %}"
+        class="admin-btn primary">
+
+            <i class="bi bi-plus-lg"></i>
+
+            إضافة تصنيف
+
+        </a>
+
+    </div>
+
+    </div>
+
+
+<!-- ==========================================
+     CATEGORY STATISTICS
+=========================================== -->
+
+<div class="admin-stats-grid">
+
+    <!-- Total Categories -->
+
+    <div class="admin-stat-card">
+
+        <div class="admin-stat-icon gold">
+
+            <i class="bi bi-tags"></i>
+
+        </div>
+
+        <div>
+
+            <span>إجمالي التصنيفات</span>
+
+            <h3>{{ statistics.total_categories }}</h3>
+
+            <small>جميع تصنيفات الخدمات</small>
+
+        </div>
+
+    </div>
+
+
+    <!-- Active Categories -->
+
+    <div class="admin-stat-card">
+
+        <div class="admin-stat-icon green">
+
+            <i class="bi bi-check-circle"></i>
+
+        </div>
+
+        <div>
+
+            <span>التصنيفات المفعلة</span>
+
+            <h3>{{ statistics.active_categories }}</h3>
+
+            <small>تصنيفات مفعلة في المنصة</small>
+
+        </div>
+
+    </div>
+
+
+    <!-- Inactive Categories -->
+
+    <div class="admin-stat-card">
+
+        <div class="admin-stat-icon red">
+
+            <i class="bi bi-slash-circle"></i>
+
+        </div>
+
+        <div>
+
+            <span>التصنيفات المعطلة</span>
+
+            <h3>{{ statistics.inactive_categories }}</h3>
+
+            <small>تصنيفات غير مفعلة</small>
+
+        </div>
+
+    </div>
+
+
+    <!-- Used Categories -->
+
+    <div class="admin-stat-card">
+
+        <div class="admin-stat-icon gold">
+
+            <i class="bi bi-layers"></i>
+
+        </div>
+
+        <div>
+
+            <span>التصنيفات المستخدمة</span>
+
+            <h3>{{ statistics.used_categories }}</h3>
+
+            <small>مرتبطة بخدمة واحدة على الأقل</small>
+
+        </div>
+
+    </div>
+
+
+    <!-- Unused Categories -->
+
+    <div class="admin-stat-card">
+
+        <div class="admin-stat-icon gold">
+
+            <i class="bi bi-folder"></i>
+
+        </div>
+
+        <div>
+
+            <span>التصنيفات غير المستخدمة</span>
+
+            <h3>{{ statistics.unused_categories }}</h3>
+
+            <small>لا توجد خدمات مرتبطة بها</small>
+
+        </div>
+
+    </div>
+
+
+    <!-- Total Services -->
+
+    <div class="admin-stat-card">
+
+        <div class="admin-stat-icon gold">
+
+            <i class="bi bi-box-seam"></i>
+
+        </div>
+
+        <div>
+
+            <span>إجمالي الخدمات</span>
+
+            <h3>{{ statistics.total_services }}</h3>
+
+            <small>الخدمات في جميع التصنيفات</small>
+
+        </div>
+
+    </div>
+
+
+    <!-- Published Services -->
+
+    <div class="admin-stat-card">
+
+        <div class="admin-stat-icon green">
+
+            <i class="bi bi-check-circle"></i>
+
+        </div>
+
+        <div>
+
+            <span>الخدمات المنشورة</span>
+
+            <h3>{{ statistics.published_services }}</h3>
+
+            <small>حسب حالة نشر الخدمة</small>
+
+        </div>
+
+    </div>
+
+
+    <!-- Related Providers -->
+
+    <div class="admin-stat-card">
+
+        <div class="admin-stat-icon green">
+
+            <i class="bi bi-shop"></i>
+
+        </div>
+
+        <div>
+
+            <span>المزودون المرتبطون</span>
+
+            <h3>{{ statistics.total_providers }}</h3>
+
+            <small>مزودون لديهم خدمات مسجلة</small>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ==========================================
+     CATEGORIES LIST
+=========================================== -->
+
+<section class="admin-panel">
+
+    <div class="admin-panel-header">
+
+        <div>
+
+            <h2>قائمة التصنيفات</h2>
+
+            <p>
+                البحث والتصفية حسب حالة التصنيف
+                واستخدامه في الخدمات.
+            </p>
+
+        </div>
+
+        <i class="bi bi-grid"></i>
+
+    </div>
+
+
+    <!-- ======================================
+         SEARCH AND FILTERS
+    ======================================= -->
+
+    <form method="get" class="admin-filter-form">
+
+        <!-- Search -->
+
+        <div class="admin-filter-field search-field">
+
+            <label for="search">
+                البحث
+            </label>
+
+            <div class="admin-search-input">
+
+                <i class="bi bi-search"></i>
+
+                <input
+                    type="search"
+                    id="search"
+                    name="q"
+                    value="{{ search }}"
+                    maxlength="150"
+                    placeholder="اسم التصنيف أو المعرف..."
+                >
+
+            </div>
+
+        </div>
+
+
+        <!-- Category Status -->
+
+        <div class="admin-filter-field">
+
+            <label for="status">
+                حالة التصنيف
+            </label>
+
+            <select name="status" id="status">
+
+                <option value="">
+                    جميع الحالات
+                </option>
+
+                <option value="active"
+                    {% if selected_status == "active" %}
+                        selected
+                    {% endif %}>
+
+                    مفعل
+
+                </option>
+
+                <option value="inactive"
+                    {% if selected_status == "inactive" %}
+                        selected
+                    {% endif %}>
+
+                    معطل
+
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <!-- Category Usage -->
+
+        <div class="admin-filter-field">
+
+            <label for="usage">
+                استخدام التصنيف
+            </label>
+
+            <select name="usage" id="usage">
+
+                <option value="">
+                    جميع الاستخدامات
+                </option>
+
+                <option value="used"
+                    {% if selected_usage == "used" %}
+                        selected
+                    {% endif %}>
+
+                    مستخدم
+
+                </option>
+
+                <option value="unused"
+                    {% if selected_usage == "unused" %}
+                        selected
+                    {% endif %}>
+
+                    غير مستخدم
+
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <!-- Sorting -->
+
+        <div class="admin-filter-field">
+
+            <label for="sort">
+                الترتيب
+            </label>
+
+            <select name="sort" id="sort">
+
+                <option value="display_order"
+                    {% if selected_sort == "display_order" %}
+                        selected
+                    {% endif %}>
+
+                    ترتيب العرض
+
+                </option>
+
+                <option value="newest"
+                    {% if selected_sort == "newest" %}
+                        selected
+                    {% endif %}>
+
+                    الأحدث إضافة
+
+                </option>
+
+                <option value="oldest"
+                    {% if selected_sort == "oldest" %}
+                        selected
+                    {% endif %}>
+
+                    الأقدم إضافة
+
+                </option>
+
+                <option value="name"
+                    {% if selected_sort == "name" %}
+                        selected
+                    {% endif %}>
+
+                    اسم التصنيف
+
+                </option>
+
+                <option value="services_high"
+                    {% if selected_sort == "services_high" %}
+                        selected
+                    {% endif %}>
+
+                    الأكثر خدمات
+
+                </option>
+
+                <option value="services_low"
+                    {% if selected_sort == "services_low" %}
+                        selected
+                    {% endif %}>
+
+                    الأقل خدمات
+
+                </option>
+
+                <option value="providers_high"
+                    {% if selected_sort == "providers_high" %}
+                        selected
+                    {% endif %}>
+
+                    الأكثر مزودين
+
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <!-- Filter Actions -->
+
+        <div class="admin-filter-actions">
+
+            <button type="submit"
+                    class="admin-btn primary">
+
+                <i class="bi bi-funnel"></i>
+
+                تصفية
+
+            </button>
+
+            <a href="{% url 'dashboard:categories_list' %}"
+               class="admin-btn secondary">
+
+                <i class="bi bi-arrow-counterclockwise"></i>
+
+                إعادة ضبط
+
+            </a>
+
+        </div>
+
+    </form>
+
+
+    <!-- ======================================
+         CATEGORIES TABLE
+    ======================================= -->
+
+    <div class="admin-table-wrapper">
+
+        <table class="admin-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>التصنيف</th>
+
+                    <th>الحقول الديناميكية</th>
+
+                    <th>المزودون</th>
+
+                    <th>الخدمات</th>
+
+                    <th>الاستخدام</th>
+
+                    <th>الحالة</th>
+
+                    <th>ترتيب العرض</th>
+
+                    <th>تاريخ الإضافة</th>
+
+                    <th>الإجراءات</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for category in page_obj %}
+
+                    <tr>
+
+                        <!-- Category Information -->
+
+                        <td>
+
+                            <div class="admin-table-user">
+
+                                <div class="admin-avatar">
+
+                                    <i class="bi {{ category.icon|default:'bi-grid' }}"></i>
+
+                                </div>
+
+                                <div>
+
+                                    <strong>
+                                        {{ category.name }}
+                                    </strong>
+
+                                    <small dir="ltr">
+
+                                        {{ category.slug }}
+
+                                    </small>
+
+                                    <small>
+
+                                        #{{ category.pk }}
+
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- Dynamic Fields -->
+
+                        <td>
+
+                            <strong>
+
+                                {{ category.fields_schema|length }}
+
+                            </strong>
+
+                            حقل
+
+                        </td>
+
+
+                        <!-- Providers Count -->
+
+                        <td>
+
+                            <strong>
+
+                                {{ category.providers_count }}
+
+                            </strong>
+
+                            مزود
+
+                        </td>
+
+
+                        <!-- Services Count -->
+
+                        <td>
+
+                            <div>
+
+                                <strong>
+
+                                    {{ category.services_count }}
+
+                                </strong>
+
+                                خدمة
+
+                            </div>
+
+                            <small>
+
+                                {{ category.published_services_count }}
+
+                                منشورة
+
+                            </small>
+
+                        </td>
+
+
+                        <!-- Category Usage -->
+
+                        <td>
+
+                            {% if category.services_count > 0 %}
+
+                                <span class="admin-status green">
+
+                                    <i class="bi bi-link-45deg"></i>
+
+                                    مستخدم
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="admin-status gold">
+
+                                    غير مستخدم
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- Category Status -->
+
+                        <td>
+
+                            {% if category.is_active %}
+
+                                <span class="admin-status green">
+
+                                    <i class="bi bi-check-circle"></i>
+
+                                    مفعل
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="admin-status red">
+
+                                    <i class="bi bi-slash-circle"></i>
+
+                                    معطل
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- Display Order -->
+
+                        <td>
+
+                            {{ category.order }}
+
+                        </td>
+
+
+                        <!-- Created At -->
+
+                        <td>
+
+                            {{ category.created_at|date:"Y/m/d" }}
+
+                        </td>
+
+
+                        <!-- Actions -->
+
+                        <td>
+
+                            <a href="{% url 'dashboard:category_detail' pk=category.pk %}"
+                               class="admin-btn secondary">
+
+                                <i class="bi bi-eye"></i>
+
+                                التفاصيل
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+
+                        <td colspan="9">
+
+                            <div class="admin-list-empty">
+
+                                <i class="bi bi-tags"></i>
+
+                                {% if search or selected_status or selected_usage %}
+
+                                    <h3>
+                                        لا توجد نتائج مطابقة
+                                    </h3>
+
+                                    <p>
+
+                                        جرب تغيير البحث
+                                        أو خيارات التصفية.
+
+                                    </p>
+
+                                {% else %}
+
+                                    <h3>
+                                        لا توجد تصنيفات
+                                    </h3>
+
+                                    <p>
+
+                                        ستظهر هنا تصنيفات
+                                        الخدمات في منصة يمناك.
+
+                                    </p>
+
+                                {% endif %}
+
+                                <a href="{% url 'dashboard:categories_list' %}"
+                                   class="admin-btn secondary">
+
+                                    عرض جميع التصنيفات
+
+                                </a>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- Pagination -->
+
+    {% include "dashboard/components/pagination.html" %}
+
+</section>
+
+
+<!-- ==========================================
+     CATEGORY MANAGEMENT INFORMATION
+=========================================== -->
+
+<section class="admin-panel">
+
+    <div class="admin-panel-header">
+
+        <div>
+
+            <h2>إدارة تصنيفات المنصة</h2>
+
+            <p>
+
+                معلومات حول التصنيفات والحقول
+                الديناميكية المرتبطة بالخدمات.
+
+            </p>
+
+        </div>
+
+        <i class="bi bi-info-circle"></i>
+
+    </div>
+
+    <div class="admin-detail-grid">
+
+        <div class="admin-detail-item">
+
+            <span>الحقول الديناميكية</span>
+
+            <strong>
+
+                تخصيص بيانات الخدمات حسب التصنيف
+
+            </strong>
+
+            <p>
+
+                يحتوي كل تصنيف على مجموعة من الحقول
+                التي تحدد المعلومات المطلوبة من المزود
+                عند إضافة خدمة.
+
+            </p>
+
+        </div>
+
+        <div class="admin-detail-item">
+
+            <span>التصنيفات المعطلة</span>
+
+            <strong>
+
+                إخفاء الخدمات دون حذف البيانات
+
+            </strong>
+
+            <p>
+
+                تستبعد الخدمات التابعة للتصنيفات المعطلة
+                من العرض العام للعملاء، مع الاحتفاظ
+                بسجلاتها في النظام.
+
+            </p>
+
+        </div>
+
+        <div class="admin-detail-item">
+
+            <span>حماية البيانات</span>
+
+            <strong>
+
+                المحافظة على الخدمات المرتبطة
+
+            </strong>
+
+            <p>
+
+                يجب التحقق من توافق الخدمات الحالية
+                قبل إجراء تعديلات على الحقول
+                الديناميكية للتصنيف.
+
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

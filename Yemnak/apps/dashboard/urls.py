@@ -1,8 +1,5 @@
-
 from django.urls import path
-
-from . import views
-from . import provider_views
+from . import views, provider_views, category_views
 
 
 app_name = "dashboard"
@@ -132,6 +129,46 @@ urlpatterns = [
         "notifications/users/search/",
         views.search_notification_users,
         name="search_notification_users",
+    ),
+
+    # ==========================================
+    # CATEGORY MANAGEMENT
+    # ==========================================
+
+    path(
+        "categories/",
+        category_views.categories_list,
+        name="categories_list",
+    ),
+
+    path(
+        "categories/create/",
+        category_views.category_create,
+        name="category_create",
+    ),
+
+    path(
+        "categories/<int:pk>/",
+        category_views.category_detail,
+        name="category_detail",
+    ),
+
+    path(
+        "categories/<int:pk>/edit/",
+        category_views.category_edit,
+        name="category_edit",
+    ),
+
+    path(
+    "categories/<int:pk>/schema/",
+    category_views.category_schema_edit,
+    name="category_schema_edit",
+    ),
+
+    path(
+    "categories/<int:pk>/status/",
+    category_views.category_status_update,
+    name="category_status_update",
     ),
 
 ]
