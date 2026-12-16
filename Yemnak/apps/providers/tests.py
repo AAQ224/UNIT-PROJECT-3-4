@@ -206,3 +206,50 @@ class PublicProfileTests(TestCase):
         html = _render_public()
         self.assertIn("لا توجد خدمات منشورة", html)
         self.assertIn("لا توجد تقييمات بعد", html)
+
+
+from django.db import IntegrityError, transaction
+
+from .models import ProviderProfile
+
+
+class ProviderProfileModelTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = make_user("model_provider", User.Role.PROVIDER)
+
+    def test_defaults(self):
+        profile = ProviderProfile.objects.create(
+            user=self.user, business_name="قاعة الريان"
+        )
+        self.assertEqual(profile.status, ProviderProfile.Status.ACTIVE)
+        self.assertEqual(
+            profile.verification_status, ProviderProfile.Verification.PENDING
+        )
+        self.assertFalse(profile.is_approved)
+        self.assertEqual(str(profile), "قاعة الريان")
+        self.assertEqual(self.user.provider_profile, profile)
+
+    def test_one_profile_per_user(self):
+        ProviderProfile.objects.create(user=self.user, business_name="أ")
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                ProviderProfile.objects.create(user=self.user, business_name="ب")
+
+    def test_completion_percent_uses_real_data(self):
+        profile = ProviderProfile(user=self.user, business_name="قاعة الريان")
+        self.assertEqual(profile.completion_percent, 12)  # 1 من 8
+        profile.city = "الرياض"
+        profile.address = "حي النخيل"
+        profile.phone = "0512345678"
+        profile.description = "قاعة مناسبات"
+        self.assertEqual(profile.completion_percent, 62)  # 5 من 8
+
+    def test_is_approved_requires_active_and_approved(self):
+        profile = ProviderProfile(
+            user=self.user, business_name="أ",
+            verification_status=ProviderProfile.Verification.APPROVED,
+        )
+        self.assertTrue(profile.is_approved)
+        profile.status = ProviderProfile.Status.SUSPENDED
+        self.assertFalse(profile.is_approved)
