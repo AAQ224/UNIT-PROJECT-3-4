@@ -39,3 +39,28 @@
 .sv-category[hidden] { display: none; }
 .pv-check { width: 20px; height: 20px; accent-color: var(--accent); }
 .pv-field:has(.pv-check) { flex-direction: row; align-items: center; gap: 10px; }
+
+/* Lifecycle, preview and images */
+
+.sv-inline { display: inline; margin: 0; }
+.sv-link { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; }
+.sv-link:hover, .sv-row-actions a:hover { color: var(--accent); }
+.sv-danger { color: var(--danger); }
+
+.sv-image-grid {
+    list-style: none; margin: 0 0 16px; padding: 0;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px;
+}
+.sv-image-item {
+    border: 1px solid var(--border); border-radius: var(--radius-md);
+    padding: 10px; display: flex; flex-direction: column; gap: 8px;
+}
+.sv-image-item img { width: 100%; height: 130px; object-fit: cover; border-radius: var(--radius-sm); }
+.sv-image-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.sv-preview h3 { margin-top: 18px; font-size: 16px; color: var(--primary); }
+.sv-title { font-size: 24px; margin: 8px 0; }
+.sv-price { font-size: 22px; font-weight: 700; color: var(--primary); }
+.sv-price small { font-size: 13px; color: var(--text-muted); font-weight: 400; }
+.sv-features { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.sv-features i { color: var(--accent); margin-inline-end: 6px; }

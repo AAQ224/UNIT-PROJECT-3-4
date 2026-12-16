@@ -145,6 +145,17 @@ class Service(models.Model):
             except ValidationError as error:
                 raise ValidationError({"details": error.messages})
 
+    def has_bookings(self):
+        """هل ترتبط بهذه الخدمة سجلات أخرى (مثل الحجوزات)؟ تُكتشف العلاقات تلقائياً."""
+        own = (ServiceImage, ServiceAvailability)
+        for rel in self._meta.related_objects:
+            if not rel.one_to_many or rel.related_model in own:
+                continue
+            accessor = rel.get_accessor_name()
+            if accessor and getattr(self, accessor).exists():
+                return True
+        return False
+
     @property
     def cover_image(self):
         images = list(self.images.all())

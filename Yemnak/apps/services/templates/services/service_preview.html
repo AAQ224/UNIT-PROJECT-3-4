@@ -1,0 +1,81 @@
+{% extends "providers/provider_base.html" %}
+{% load static %}
+
+{% block title %}معاينة: {{ service.name }} | يمناك{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'services/css/style.css' %}">
+{% endblock %}
+
+{% block provider_content %}
+
+<header class="pv-header pv-header-row">
+    <div>
+        <h1>معاينة الخدمة</h1>
+        <p>هكذا ستظهر خدمتك للعملاء. العنوان التفصيلي لا يظهر.</p>
+    </div>
+    <div class="pv-actions">
+        {% if service.status != "archived" %}<a href="{% url 'providers:service_edit' service.pk %}" class="btn btn-gold"><i class="bi bi-pencil"></i> تعديل</a>{% endif %}
+        <a href="{% url 'providers:services' %}" class="btn btn-outline"><i class="bi bi-arrow-right"></i> رجوع</a>
+    </div>
+</header>
+
+{% if note %}
+<p class="pv-note"><i class="bi bi-info-circle" aria-hidden="true"></i> {{ note }}</p>
+{% endif %}
+
+<article class="pv-card sv-preview">
+
+    {% if images %}
+    <ul class="sv-image-grid">
+        {% for image in images %}
+        <li class="sv-image-item">
+            <img src="{{ image.image.url }}" alt="{{ image.alt_text }}">
+            {% if image.is_cover %}<span class="pv-badge pv-badge-ok">الغلاف</span>{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    {% include "providers/partials/empty_state.html" with icon="bi-image" title="لا توجد صور" %}
+    {% endif %}
+
+    <h2 class="sv-title">{{ service.name }}</h2>
+    <div class="pv-badges">
+        <span class="pv-badge pv-badge-muted">{{ service.category.name }}</span>
+        <span class="pv-badge pv-badge-muted">{{ service.get_status_display }}</span>
+    </div>
+
+    <p class="sv-price">{{ service.base_price }} ر.س <small>{{ service.get_pricing_unit_display }}</small></p>
+    <p>{{ service.description }}</p>
+
+    {% if detail_rows %}
+    <h3>تفاصيل الخدمة</h3>
+    <dl class="pv-dl">
+        {% for row in detail_rows %}
+        <div><dt>{{ row.label }}</dt><dd>{{ row.value }}</dd></div>
+        {% endfor %}
+    </dl>
+    {% endif %}
+
+    {% if service.features %}
+    <h3>المميزات</h3>
+    <ul class="sv-features">
+        {% for feature in service.features %}<li><i class="bi bi-check2"></i> {{ feature }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if service.booking_terms %}<h3>شروط الحجز</h3><p>{{ service.booking_terms }}</p>{% endif %}
+    {% if service.cancellation_terms %}<h3>شروط الإلغاء</h3><p>{{ service.cancellation_terms }}</p>{% endif %}
+
+    {% if service.city or service.coverage_radius_km %}
+    <h3>الموقع والتغطية</h3>
+    <dl class="pv-dl">
+        {% if service.city %}<div><dt>المدينة</dt><dd>{{ service.city }}</dd></div>{% endif %}
+        {% if service.coverage_radius_km %}<div><dt>نطاق التغطية</dt><dd>{{ service.coverage_radius_km }} كم</dd></div>{% endif %}
+    </dl>
+    {% endif %}
+
+</article>
+
+{% endblock %}
