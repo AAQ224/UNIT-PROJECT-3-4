@@ -152,7 +152,6 @@ def submit_event_bookings(*, actor, event, submission_id, review_token):
             except IntegrityError:
                 raise DuplicateBookingError()
             bookings.append(booking)
-            bookings.append(booking)
             notify_booking_created(booking)
 
         return bookings
