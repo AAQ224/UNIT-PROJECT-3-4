@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ service.name }} | يمناك{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'providers/css/style.css' %}">
+<link rel="stylesheet" href="{% static 'services/css/style.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container pv-public">
+
+    <header class="pv-card">
+        <h1 class="sv-title">{{ service.name }}</h1>
+        <div class="pv-badges">
+            <span class="pv-badge pv-badge-muted">{{ service.category.name }}</span>
+            {% if service.city %}<span class="pv-badge pv-badge-muted"><i class="bi bi-geo-alt"></i> {{ service.city }}</span>{% endif %}
+        </div>
+        <p>من <a href="{% url 'providers:public_profile' service.provider.pk %}">{{ service.provider.business_name }}</a></p>
+        <p class="sv-price">{{ service.base_price }} ر.س <small>{{ service.get_pricing_unit_display }}</small></p>
+        {# فيصل: زر طلب الحجز يُضاف هنا بعد ربط رحلة العميل. #}
+    </header>
+
+    {% with images=service.images.all %}
+    {% if images %}
+    <section class="pv-card">
+        <ul class="sv-image-grid">
+            {% for image in images %}
+            <li class="sv-image-item"><img src="{{ image.image.url }}" alt="{{ image.alt_text }}"></li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+    {% endwith %}
+
+    <section class="pv-card sv-preview">
+        <h2>عن الخدمة</h2>
+        <p>{{ service.description }}</p>
+
+        {% if detail_rows %}
+        <h3>التفاصيل</h3>
+        <dl class="pv-dl">
+            {% for row in detail_rows %}<div><dt>{{ row.label }}</dt><dd>{{ row.value }}</dd></div>{% endfor %}
+        </dl>
+        {% endif %}
+
+        {% if service.features %}
+        <h3>المميزات</h3>
+        <ul class="sv-features">
+            {% for feature in service.features %}<li><i class="bi bi-check2"></i> {{ feature }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+
+        {% if service.coverage_radius_km %}
+        <h3>التغطية</h3>
+        <p>تخدم حتى {{ service.coverage_radius_km }} كم{% if service.city %} حول {{ service.city }}{% endif %}.</p>
+        {% endif %}
+
+        {% if service.booking_terms %}<h3>شروط الحجز</h3><p>{{ service.booking_terms }}</p>{% endif %}
+        {% if service.cancellation_terms %}<h3>شروط الإلغاء</h3><p>{{ service.cancellation_terms }}</p>{% endif %}
+    </section>
+
+    <section class="pv-card">
+        <h2>التحقق من توفر تاريخ</h2>
+        <form method="get" class="sv-availability">
+            <div class="pv-field">
+                <label for="check-date">تاريخ المناسبة</label>
+                <input type="date" id="check-date" name="date" class="pv-input" value="{{ date_value }}">
+            </div>
+            <button type="submit" class="btn btn-primary">تحقق</button>
+        </form>
+        {% if availability %}
+            {% if availability.error %}
+            <p class="pv-error" role="alert">{{ availability.error }}</p>
+            {% elif availability.available %}
+            <p class="pv-note"><i class="bi bi-check-circle"></i> هذا التاريخ متاح حسب ما حدده المزوّد، والتأكيد النهائي عند الحجز.</p>
+            {% else %}
+            <p class="pv-error" role="alert">هذا التاريخ غير متاح. جرّب تاريخاً آخر.</p>
+            {% endif %}
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}
