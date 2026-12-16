@@ -100,3 +100,75 @@ class SubmitBookingTests(BookingTestMixin, TestCase):
     def test_provider_cannot_submit(self):
         with self.assertRaises(PermissionDenied):
             self.submit(actor=self.provider_user)
+
+
+
+
+
+
+from .exceptions import BookingConflictError, InvalidBookingTransition
+from .services import confirm_booking
+
+
+class ConfirmBookingTests(BookingTestMixin, TestCase):
+    def make_competing_event(self):
+        event = Event.objects.create(
+            owner=self.other_customer,
+            title="مناسبة ثانية",
+            event_type="graduation",
+            date=self.event.date,
+            city="الرياض",
+            venue_choice="private",
+            location="حي الملقا",
+            guests_count=30,
+        )
+        EventService.objects.create(event=event, service=self.service, quantity=1)
+        return event
+
+    def test_provider_confirms_pending_booking(self):
+        booking = self.submit()[0]
+        confirmed = confirm_booking(actor=self.provider_user, booking_id=booking.pk)
+        self.assertEqual(confirmed.status, Booking.Status.CONFIRMED)
+        self.assertIsNotNone(confirmed.confirmed_at)
+
+    def test_confirm_rejects_competing_pending_bookings(self):
+        first = self.submit()[0]
+        event2 = self.make_competing_event()
+        second = self.submit(actor=self.other_customer, event=event2)[0]
+        confirm_booking(actor=self.provider_user, booking_id=first.pk)
+        second.refresh_from_db()
+        self.assertEqual(second.status, Booking.Status.REJECTED)
+        self.assertNotEqual(second.rejection_reason, "")
+        self.assertIsNotNone(second.rejected_at)
+
+    def test_other_provider_gets_404(self):
+        booking = self.submit()[0]
+        other_user = User.objects.create_user(
+            username="provider_b", password="Pass12345!", role=User.Role.PROVIDER
+        )
+        ProviderProfile.objects.create(
+            user=other_user,
+            business_name="مزود ثاني",
+            status=ProviderProfile.Status.ACTIVE,
+            verification_status=ProviderProfile.Verification.APPROVED,
+        )
+        with self.assertRaises(Http404):
+            confirm_booking(actor=other_user, booking_id=booking.pk)
+
+    def test_customer_cannot_confirm(self):
+        booking = self.submit()[0]
+        with self.assertRaises(PermissionDenied):
+            confirm_booking(actor=self.customer, booking_id=booking.pk)
+
+    def test_confirm_twice_is_invalid(self):
+        booking = self.submit()[0]
+        confirm_booking(actor=self.provider_user, booking_id=booking.pk)
+        with self.assertRaises(InvalidBookingTransition):
+            confirm_booking(actor=self.provider_user, booking_id=booking.pk)
+
+    def test_cannot_submit_on_confirmed_day(self):
+        booking = self.submit()[0]
+        confirm_booking(actor=self.provider_user, booking_id=booking.pk)
+        event2 = self.make_competing_event()
+        with self.assertRaises(BookingConflictError):
+            self.submit(actor=self.other_customer, event=event2)
