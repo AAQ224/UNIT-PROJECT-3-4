@@ -224,3 +224,45 @@ def confirm_booking(*, actor, booking_id):
             reason="تم حجز هذه الخدمة لطلب آخر في نفس اليوم.",
         )
     return booking
+
+
+
+
+def reject_booking(*, actor, booking_id, reason):
+    reason = (reason or "").strip()
+    if not reason:
+        raise ValidationError("سبب الرفض مطلوب.")
+    booking = _provider_booking(actor, booking_id)
+    now = timezone.now()
+    with transaction.atomic():
+        updated = Booking.objects.filter(
+            pk=booking.pk, status=Booking.Status.PENDING
+        ).update(
+            status=Booking.Status.REJECTED,
+            rejection_reason=reason,
+            rejected_at=now,
+            updated_at=now,
+        )
+        if not updated:
+            raise InvalidBookingTransition()
+    booking.refresh_from_db()
+    return booking
+
+
+def complete_booking(*, actor, booking_id):
+    booking = _provider_booking(actor, booking_id)
+    if booking.event_date > timezone.localdate():
+        raise ValidationError("لا يمكن إكمال الحجز قبل تاريخ المناسبة.")
+    now = timezone.now()
+    with transaction.atomic():
+        updated = Booking.objects.filter(
+            pk=booking.pk, status=Booking.Status.CONFIRMED
+        ).update(
+            status=Booking.Status.COMPLETED,
+            completed_at=now,
+            updated_at=now,
+        )
+        if not updated:
+            raise InvalidBookingTransition()
+    booking.refresh_from_db()
+    return booking
