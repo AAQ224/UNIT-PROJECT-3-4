@@ -1,10 +1,10 @@
 from django import forms
-from django.utils import timezone
 
+from .forms import EventValidationMixin
 from .models import Event
 
 
-class JourneyDetailsForm(forms.ModelForm):
+class JourneyDetailsForm(EventValidationMixin, forms.ModelForm):
     class Meta:
         model = Event
         fields = [
@@ -31,25 +31,6 @@ class JourneyDetailsForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["city"].required = True
 
-    def clean_date(self):
-        date = self.cleaned_data["date"]
-        if date < timezone.localdate():
-            raise forms.ValidationError("لا يمكن اختيار تاريخ في الماضي.")
-        return date
-
-    def clean_guests_count(self):
-        guests = self.cleaned_data["guests_count"]
-        if guests < 1:
-            raise forms.ValidationError("عدد الضيوف لازم يكون 1 أو أكثر.")
-        return guests
-
-    def clean_budget(self):
-        budget = self.cleaned_data["budget"]
-        if budget is not None and budget < 0:
-            raise forms.ValidationError("الميزانية لا يمكن أن تكون سالبة.")
-        return budget
-
-
 
 class JourneyLocationForm(forms.ModelForm):
     class Meta:
@@ -74,6 +55,8 @@ class JourneyLocationForm(forms.ModelForm):
         if venue_choice == "private":
             if not location:
                 self.add_error("location", "اكتب عنوان الموقع الخاص.")
+            else:
+                cleaned["location"] = location
         else:
             cleaned["location"] = ""
 
