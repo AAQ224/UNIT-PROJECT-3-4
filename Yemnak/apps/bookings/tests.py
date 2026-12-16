@@ -283,3 +283,95 @@ class TransitionTests(BookingTestMixin, TestCase):
         completed = complete_booking(actor=self.provider_user, booking_id=booking.pk)
         self.assertEqual(completed.status, Booking.Status.COMPLETED)
         self.assertIsNotNone(completed.completed_at)
+
+
+
+
+
+from .selectors import (
+    get_admin_bookings,
+    get_booking_for_actor,
+    get_competing_pending_bookings,
+    get_customer_bookings,
+    get_provider_bookings,
+    has_active_event_booking,
+    has_booking_conflict,
+)
+
+
+class SelectorTests(BookingTestMixin, TestCase):
+    def test_customer_sees_only_own_bookings(self):
+        booking = self.submit()[0]
+        self.assertIn(booking, get_customer_bookings(self.customer))
+        self.assertEqual(get_customer_bookings(self.other_customer).count(), 0)
+
+    def test_provider_sees_only_own_service_bookings(self):
+        booking = self.submit()[0]
+        self.assertIn(booking, get_provider_bookings(self.provider_user))
+        self.assertEqual(get_provider_bookings(self.customer).count(), 0)
+
+    def test_admin_bookings_only_for_admin(self):
+        admin = User.objects.create_user(
+            username="admin_s",
+            password="Pass12345!",
+            is_staff=True,
+            is_superuser=True,
+        )
+        booking = self.submit()[0]
+        self.assertIn(booking, get_admin_bookings(admin))
+        self.assertEqual(get_admin_bookings(self.customer).count(), 0)
+
+    def test_get_booking_for_actor_hides_strangers(self):
+        booking = self.submit()[0]
+        found = get_booking_for_actor(actor=self.customer, booking_id=booking.pk)
+        self.assertEqual(found.pk, booking.pk)
+        with self.assertRaises(Http404):
+            get_booking_for_actor(actor=self.other_customer, booking_id=booking.pk)
+
+    def test_conflict_only_for_confirmed_or_completed(self):
+        booking = self.submit()[0]
+        self.assertFalse(
+            has_booking_conflict(service=self.service, date=self.event.date)
+        )
+        confirm_booking(actor=self.provider_user, booking_id=booking.pk)
+        self.assertTrue(
+            has_booking_conflict(service=self.service, date=self.event.date)
+        )
+        self.assertFalse(
+            has_booking_conflict(
+                service=self.service,
+                date=self.event.date,
+                exclude_booking_id=booking.pk,
+            )
+        )
+
+    def test_competing_pending_bookings(self):
+        first = self.submit()[0]
+        event2 = Event.objects.create(
+            owner=self.other_customer,
+            title="مناسبة ثانية",
+            event_type="graduation",
+            date=self.event.date,
+            city="الرياض",
+            venue_choice="private",
+            location="حي الملقا",
+            guests_count=30,
+        )
+        EventService.objects.create(event=event2, service=self.service, quantity=1)
+        second = self.submit(actor=self.other_customer, event=event2)[0]
+        competing = get_competing_pending_bookings(
+            service=self.service,
+            date=self.event.date,
+            exclude_booking_id=first.pk,
+        )
+        self.assertEqual(list(competing), [second])
+
+    def test_active_event_booking_ends_after_cancel(self):
+        booking = self.submit()[0]
+        self.assertTrue(
+            has_active_event_booking(event=self.event, service=self.service)
+        )
+        cancel_booking(actor=self.customer, booking_id=booking.pk, reason="سبب")
+        self.assertFalse(
+            has_active_event_booking(event=self.event, service=self.service)
+        )
