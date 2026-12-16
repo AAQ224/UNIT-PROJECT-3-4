@@ -41,6 +41,7 @@
             {% include "providers/partials/form_field.html" with field=form.base_price %}
             {% include "providers/partials/form_field.html" with field=form.pricing_unit %}
         </div>
+        {% include "providers/partials/form_field.html" with field=form.capacity %}
     </fieldset>
 
     <fieldset class="pv-card">
@@ -62,6 +63,10 @@
             {% include "providers/partials/form_field.html" with field=form.coverage_radius_km %}
         </div>
         {% include "providers/partials/form_field.html" with field=form.address %}
+        <div class="pv-two">
+            {% include "providers/partials/form_field.html" with field=form.latitude %}
+            {% include "providers/partials/form_field.html" with field=form.longitude %}
+        </div>
     </fieldset>
 
     <fieldset class="pv-card">

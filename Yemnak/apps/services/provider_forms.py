@@ -1,12 +1,14 @@
 from decimal import Decimal
 
 from django import forms
+from django.core.exceptions import ValidationError
 from django.core.validators import FileExtensionValidator
 from django.db.models import Q
 
 from apps.providers.forms import CITIES
 
 from .models import MAX_IMAGES_PER_SERVICE, Category, Service, ServiceImage
+from .pricing import MAX_CAPACITY, CAPACITY_REQUIRED_SLUGS, resolve_capacity
 from .validators import MAX_FEATURE_LENGTH, MAX_FEATURES
 
 MAX_IMAGE_MB = 2
@@ -143,6 +145,22 @@ class ServiceForm(forms.Form):
         choices=[("", "اختر المدينة")] + [(c, c) for c in CITIES],
     )
     address = forms.CharField(label="موقع الخدمة", required=False, max_length=255)
+    latitude = forms.DecimalField(
+        label="\u062e\u0637 \u0627\u0644\u0639\u0631\u0636", required=False,
+        min_value=Decimal("-90"), max_value=Decimal("90"),
+        max_digits=9, decimal_places=6,
+        widget=forms.NumberInput(attrs={"step": "any"}),
+    )
+    longitude = forms.DecimalField(
+        label="\u062e\u0637 \u0627\u0644\u0637\u0648\u0644", required=False,
+        min_value=Decimal("-180"), max_value=Decimal("180"),
+        max_digits=9, decimal_places=6,
+        widget=forms.NumberInput(attrs={"step": "any"}),
+    )
+    capacity = forms.IntegerField(
+        label="\u0627\u0644\u0633\u0639\u0629 (\u0639\u062f\u062f \u0627\u0644\u0636\u064a\u0648\u0641)",
+        required=False, min_value=1, max_value=MAX_CAPACITY,
+    )
     coverage_radius_km = forms.IntegerField(
         label="نطاق التغطية (كم)", required=False, min_value=1, max_value=500,
     )
@@ -193,6 +211,9 @@ class ServiceForm(forms.Form):
             "city": inst.city,
             "address": inst.address,
             "coverage_radius_km": inst.coverage_radius_km,
+            "latitude": inst.latitude,
+            "longitude": inst.longitude,
+            "capacity": inst.capacity,
             "status": inst.status if inst.status in ("draft", "published") else "draft",
         })
         for key, (slug, name) in self._dynamic.items():
@@ -291,6 +312,28 @@ class ServiceForm(forms.Form):
             if clash.exists():
                 self.add_error("name", "لديك خدمة بنفس هذا الاسم.")
 
+        lat, lng = cleaned.get("latitude"), cleaned.get("longitude")
+        if "latitude" not in self._errors and "longitude" not in self._errors:
+            if (lat is None) != (lng is None):
+                self.add_error(
+                    "longitude" if lng is None else "latitude",
+                    "\u0623\u062f\u062e\u0644 \u062e\u0637 \u0627\u0644\u0639\u0631\u0636 \u0648\u062e\u0637 \u0627\u0644\u0637\u0648\u0644 \u0645\u0639\u0627\u064b.",
+                )
+
+        if "capacity" not in self._errors:
+            slug = category.slug if category is not None else ""
+            try:
+                cleaned["capacity"] = resolve_capacity(
+                    capacity=cleaned.get("capacity"),
+                    max_guests=details.get("max_guests"),
+                    required=publishing and slug in CAPACITY_REQUIRED_SLUGS,
+                )
+            except ValidationError as error:
+                for field, messages in error.message_dict.items():
+                    key = "capacity" if field == "capacity" else f"{slug}__max_guests"
+                    if key in self.fields:
+                        self.add_error(key, messages)
+
         self.details = details
         return cleaned
 
@@ -305,6 +348,9 @@ class ServiceForm(forms.Form):
         service.city = data.get("city", "")
         service.address = data.get("address", "")
         service.coverage_radius_km = data.get("coverage_radius_km")
+        service.latitude = data.get("latitude")
+        service.longitude = data.get("longitude")
+        service.capacity = data.get("capacity")
         service.features = data.get("features", [])
         service.booking_terms = data.get("booking_terms", "")
         service.cancellation_terms = data.get("cancellation_terms", "")

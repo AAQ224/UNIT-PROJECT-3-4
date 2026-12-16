@@ -6,6 +6,9 @@ from apps.services.models import Service
 
 from .forms import BusinessProfileForm
 from .models import ProviderProfile
+from .verification import material_snapshot, save_profile
+
+RESET_MESSAGE = "\u063a\u064a\u0651\u0631\u062a \u0628\u064a\u0627\u0646\u0627\u062a \u062c\u0648\u0647\u0631\u064a\u0629\u060c \u0641\u0639\u0627\u062f \u0645\u0644\u0641\u0643 \u0625\u0644\u0649 \u062d\u0627\u0644\u0629 \u0628\u0627\u0646\u062a\u0638\u0627\u0631 \u0627\u0644\u0627\u0639\u062a\u0645\u0627\u062f. \u0642\u062f\u0651\u0645\u0647 \u0644\u0644\u0627\u0639\u062a\u0645\u0627\u062f \u0645\u0646 \u062c\u062f\u064a\u062f."
 
 
 def get_profile(user):
@@ -53,12 +56,13 @@ def profile(request):
 def profile_edit(request):
     # ملف المستخدم الحالي فقط، ولا يوجد أي معرّف في الرابط يمكن التلاعب به.
     instance = get_profile(request.user)
+    before = material_snapshot(instance) if instance else None
     if request.method == "POST":
         form = BusinessProfileForm(request.POST, request.FILES, instance=instance)
         if form.is_valid():
-            obj = form.save(commit=False)
-            obj.user = request.user
-            obj.save()
+            _, reset = save_profile(actor=request.user, form=form, before=before)
+            if reset:
+                messages.warning(request, RESET_MESSAGE)
             messages.success(request, "تم حفظ ملفك التجاري.")
             return redirect("providers:profile")
         messages.error(request, "تحقق من الحقول المظللة وأعد المحاولة.")
@@ -74,6 +78,10 @@ def public_profile(request, pk):
         pk=pk,
         status=ProviderProfile.Status.ACTIVE,
         verification_status=ProviderProfile.Verification.APPROVED,
+        user__is_active=True,
+        user__role="provider",
+        user__is_staff=False,
+        user__is_superuser=False,
     )
     services = (
         Service.objects.public()
