@@ -71,7 +71,7 @@
                     <td>{{ service.base_price }} ر.س / {{ service.get_pricing_unit_display }}</td>
                     <td>{{ service.get_status_display }}</td>
                     <td class="sv-row-actions">
-                        <span class="sv-disabled" aria-disabled="true"><i class="bi bi-pencil"></i> تعديل</span>
+                        <a href="{% url 'providers:service_edit' service.pk %}"><i class="bi bi-pencil"></i> تعديل</a>
                         <span class="sv-disabled" aria-disabled="true"><i class="bi bi-eye"></i> معاينة</span>
                         <span class="sv-disabled" aria-disabled="true"><i class="bi bi-trash"></i> حذف</span>
                     </td>
@@ -99,7 +99,7 @@
 
     {% else %}
 
-    {% include "providers/partials/empty_state.html" with icon="bi-briefcase" title="لا توجد خدمات بعد" text="ستظهر هنا خدماتك بعد تفعيل إدارة الخدمات." %}
+    {% include "providers/partials/empty_state.html" with icon="bi-briefcase" title="لا توجد خدمات بعد" text="لم تضف أي خدمة بعد. ابدأ بإضافة أول خدمة لك." %}
 
     {% endif %}
 
