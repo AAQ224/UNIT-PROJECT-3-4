@@ -36,3 +36,61 @@ def validate_fields_schema(value):
 
         if "required" in field and not isinstance(field["required"], bool):
             raise ValidationError(f"قيمة required للحقل «{name}» يجب أن تكون true أو false.")
+
+
+MAX_FEATURES = 10
+MAX_FEATURE_LENGTH = 80
+MAX_TEXT_DETAIL = 300
+
+
+def validate_features(value):
+    if not isinstance(value, list):
+        raise ValidationError("المميزات يجب أن تكون قائمة.")
+    if len(value) > MAX_FEATURES:
+        raise ValidationError(f"الحد الأقصى {MAX_FEATURES} مميزات.")
+    for item in value:
+        if not isinstance(item, str) or not item.strip():
+            raise ValidationError("كل ميزة يجب أن تكون نصاً غير فارغ.")
+        if len(item) > MAX_FEATURE_LENGTH:
+            raise ValidationError(
+                f"الميزة الواحدة يجب ألا تتجاوز {MAX_FEATURE_LENGTH} حرفاً."
+            )
+
+
+def _is_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def validate_details(schema, details, require_complete=False):
+    """يتحقق من حقول الخدمة الخاصة بالفئة حسب fields_schema (على مستوى الخادم)."""
+    if not isinstance(details, dict):
+        raise ValidationError("تفاصيل الخدمة يجب أن تكون كائناً.")
+
+    fields = {field["name"]: field for field in schema}
+    messages = []
+
+    for key in details:
+        if key not in fields:
+            messages.append(f"الحقل «{key}» غير معرّف في هذه الفئة.")
+
+    for name, field in fields.items():
+        value = details.get(name)
+        if value is None or value == "":
+            if require_complete and field.get("required"):
+                messages.append(f"«{field['label']}» مطلوب.")
+            continue
+
+        kind = field["kind"]
+        if kind == "int":
+            ok = isinstance(value, int) and not isinstance(value, bool) and value >= 1
+        elif kind == "decimal":
+            ok = _is_number(value) and value > 0
+        elif kind == "bool":
+            ok = isinstance(value, bool)
+        else:
+            ok = isinstance(value, str) and len(value) <= MAX_TEXT_DETAIL
+        if not ok:
+            messages.append(f"قيمة «{field['label']}» غير صالحة.")
+
+    if messages:
+        raise ValidationError(messages)
