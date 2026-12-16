@@ -204,7 +204,7 @@ class CategoryModelTests(TestCase):
         Category.objects.create(name="ب", slug="b", order=2)
         Category.objects.create(name="أ", slug="a", order=1)
         self.assertEqual(
-            list(Category.objects.values_list("slug", flat=True)), ["a", "b"]
+            list(Category.objects.filter(slug__in=["a", "b"]).values_list("slug", flat=True)), ["a", "b"]
         )
 
     def test_valid_schema(self):

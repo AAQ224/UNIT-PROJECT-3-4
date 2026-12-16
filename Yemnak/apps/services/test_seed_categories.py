@@ -54,3 +54,8 @@ class SeedCategoriesTests(TestCase):
         run_seed()
         self.assertEqual(ProviderProfile.objects.count(), 0)
         self.assertEqual(Service.objects.count(), 0)
+
+
+class SeedMigrationTests(TestCase):
+    def test_categories_exist_after_migrate(self):
+        self.assertEqual(Category.objects.count(), 9)
