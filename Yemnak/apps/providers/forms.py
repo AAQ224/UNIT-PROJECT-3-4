@@ -43,9 +43,14 @@ class BusinessProfileForm(forms.ModelForm):
         fields = [
             "business_name", "description", "logo", "cover",
             "city", "address", "coverage_radius_km",
+            "latitude", "longitude",
             "phone", "public_email", "instagram", "x_url", "website",
         ]
-        widgets = {"description": forms.Textarea(attrs={"rows": 5})}
+        widgets = {
+            "description": forms.Textarea(attrs={"rows": 5}),
+            "latitude": forms.NumberInput(attrs={"step": "any", "min": "-90", "max": "90"}),
+            "longitude": forms.NumberInput(attrs={"step": "any", "min": "-180", "max": "180"}),
+        }
         help_texts = {
             "coverage_radius_km": "المسافة التي تخدمها من موقعك.",
             "phone": "مثال: 0512345678",
@@ -68,6 +73,17 @@ class BusinessProfileForm(forms.ModelForm):
             field.widget.attrs["accept"] = "image/*"
         for field in self.fields.values():
             field.widget.attrs.setdefault("class", "pv-input")
+
+    def clean(self):
+        cleaned = super().clean()
+        lat, lng = cleaned.get("latitude"), cleaned.get("longitude")
+        has_error = "latitude" in self.errors or "longitude" in self.errors
+        if not has_error and (lat is None) != (lng is None):
+            self.add_error(
+                "longitude" if lng is None else "latitude",
+                "\u0623\u062f\u062e\u0644 \u062e\u0637 \u0627\u0644\u0639\u0631\u0636 \u0648\u062e\u0637 \u0627\u0644\u0637\u0648\u0644 \u0645\u0639\u0627\u064b.",
+            )
+        return cleaned
 
     def clean_phone(self):
         phone = re.sub(r"[\s-]", "", self.cleaned_data["phone"])
