@@ -1,6 +1,5 @@
 from django.contrib import messages
-from django.http import Http404
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 
 from apps.accounts.decorators import provider_required
 from apps.services.models import Service
@@ -69,9 +68,23 @@ def profile_edit(request):
 
 
 def public_profile(request, pk):
-    # صفحة عامة: بدون تسجيل دخول، وبدون بيانات خاصة (العنوان التفصيلي، الجوال).
-    # TODO: ربطها بـ ProviderProfile (معتمد ونشط فقط) في خطوة لاحقة.
-    raise Http404("Provider not found")
+    # صفحة عامة: مزوّد نشط ومعتمد فقط، وغيره 404 حتى لا نكشف وجود حساب غير معتمد.
+    provider = get_object_or_404(
+        ProviderProfile,
+        pk=pk,
+        status=ProviderProfile.Status.ACTIVE,
+        verification_status=ProviderProfile.Verification.APPROVED,
+    )
+    services = (
+        Service.objects.public()
+        .filter(provider=provider)
+        .select_related("category")
+        .prefetch_related("images")
+        .order_by("name")
+    )
+    # التقييمات تنتظر موديل فيصل، فلا نعرض تقييماً وهمياً.
+    context = {"provider": provider, "services": services, "rating": None}
+    return render(request, "providers/public_profile.html", context)
 
 
 @provider_required

@@ -30,7 +30,7 @@
                 <h1 class="pv-public-name">{{ provider.business_name }}</h1>
                 <div class="pv-badges">
                     {% if provider.city %}<span class="pv-badge pv-badge-muted"><i class="bi bi-geo-alt"></i> {{ provider.city }}</span>{% endif %}
-                    {% if provider.verification_status == "verified" %}<span class="pv-badge pv-badge-ok"><i class="bi bi-patch-check"></i> مزوّد موثّق</span>{% endif %}
+                    {% if provider.verification_status == "approved" %}<span class="pv-badge pv-badge-ok"><i class="bi bi-patch-check"></i> مزوّد موثّق</span>{% endif %}
                 </div>
             </div>
         </div>
@@ -73,9 +73,12 @@
         <div class="pv-service-grid">
             {% for service in services %}
             <article class="pv-service-card">
+                {% with cover=service.cover_image %}
+                {% if cover %}<img class="pv-service-cover" src="{{ cover.image.url }}" alt="{{ cover.alt_text }}">{% endif %}
+                {% endwith %}
                 <h3>{{ service.name }}</h3>
-                <p class="pv-muted">{{ service.category }}</p>
-                <strong>{{ service.base_price }} ر.س</strong>
+                <p class="pv-muted">{{ service.category.name }}</p>
+                <strong>{{ service.base_price }} ر.س</strong> <small class="pv-muted">{{ service.get_pricing_unit_display }}</small>
             </article>
             {% endfor %}
         </div>

@@ -170,7 +170,7 @@ def _render_public(**overrides):
         x_url="",
         website="",
         coverage_radius_km=25,
-        verification_status="verified",
+        verification_status="approved",
     )
     for key, value in overrides.items():
         setattr(provider, key, value)
