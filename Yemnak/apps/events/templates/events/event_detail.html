@@ -37,7 +37,7 @@
             <div class="detail-item">
                 <i class="bi bi-geo-alt"></i>
                 <span>المكان</span>
-                <strong>{{ event.location }}</strong>
+                <strong>{% if event.location %}{{ event.location }}{% elif event.city %}{{ event.city }}{% else %}غير محدد{% endif %}</strong>
             </div>
             <div class="detail-item">
                 <i class="bi bi-people"></i>
@@ -61,8 +61,19 @@
         {% endif %}
 
         <div class="detail-notes">
-            <h2>خدمات المناسبة</h2>
-            <p>ما أضفت خدمات للحين. بنربطها هنا بعد ما تجهز الحجوزات.</p>
+            <h2>احتياجات المناسبة</h2>
+            {% if needs %}
+                <ul class="needs-list">
+                    {% for need in needs %}
+                        <li>
+                            <span>{{ need.get_category_display }}</span>
+                            <strong>{{ need.get_status_display }}</strong>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>ما حددت احتياجات للمناسبة للحين.</p>
+            {% endif %}
         </div>
 
         <div class="event-actions">
