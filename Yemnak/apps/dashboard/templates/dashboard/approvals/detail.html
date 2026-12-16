@@ -1,0 +1,1519 @@
+
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %}
+مراجعة اعتماد المزود | يمناك
+{% endblock %}
+
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'dashboard/css/provider-approval-review.css' %}">
+
+<link rel="stylesheet"
+      href="{% static 'dashboard/css/provider-decision-modal.css' %}">
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="approval-review-page">
+
+    <!-- ==========================================
+         PAGE HEADING
+    =========================================== -->
+
+    <div class="admin-page-heading">
+
+        <div>
+
+            <span class="admin-eyebrow">
+                طلبات الاعتماد
+            </span>
+
+            <h1>مراجعة الملف التجاري</h1>
+
+            <p>
+                فحص بيانات المزود وأهلية حسابه
+                قبل اتخاذ القرار الإداري.
+            </p>
+
+        </div>
+
+        <div class="review-actions">
+
+            <a href="#admin-decisions"
+               class="admin-btn primary">
+
+                <i class="bi bi-shield-check"></i>
+                القرارات الإدارية
+
+            </a>
+
+            <a href="{% url 'dashboard:provider_detail' pk=provider.pk %}"
+               class="admin-btn secondary">
+
+                <i class="bi bi-shop"></i>
+                تفاصيل المزود
+
+            </a>
+
+            <a href="{% url 'dashboard:provider_approvals' %}"
+               class="admin-btn secondary">
+
+                <i class="bi bi-arrow-right"></i>
+                العودة للطلبات
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- ==========================================
+         PROVIDER IDENTITY
+    =========================================== -->
+
+    <section class="admin-panel">
+
+        {% if provider.cover %}
+
+            <img src="{{ provider.cover.url }}"
+                 alt="غلاف {{ provider.business_name }}"
+                 class="review-cover">
+
+        {% endif %}
+
+        <div class="admin-user-profile">
+
+            <div class="admin-avatar admin-avatar-large">
+
+                {% if provider.logo %}
+
+                    <img src="{{ provider.logo.url }}"
+                         alt="شعار {{ provider.business_name }}"
+                         class="review-logo">
+
+                {% else %}
+
+                    {{ provider.business_name|first|upper }}
+
+                {% endif %}
+
+            </div>
+
+            <div class="admin-user-identity">
+
+                <h2>{{ provider.business_name }}</h2>
+
+                <p>
+
+                    <bdi>@{{ account.username }}</bdi>
+
+                    —
+
+                    <bdi>#{{ provider.pk }}</bdi>
+
+                </p>
+
+                <div class="admin-user-badges">
+
+                    <!-- VERIFICATION STATUS -->
+
+                    <span class="admin-status {% if verification_state == 'approved' %}green{% elif verification_state == 'rejected' %}red{% else %}gold{% endif %}">
+
+                        <i class="bi bi-patch-check"></i>
+
+                        {{ verification_state_label }}
+
+                    </span>
+
+
+                    <!-- ACTIVITY STATUS -->
+
+                    <span class="admin-status {% if provider.status == 'active' %}green{% else %}red{% endif %}">
+
+                        {{ provider.get_status_display }}
+
+                    </span>
+
+
+                    <!-- ACCOUNT ELIGIBILITY -->
+
+                    <span class="admin-status {% if account_report.is_eligible %}green{% else %}red{% endif %}">
+
+                        {% if account_report.is_eligible %}
+
+                            <i class="bi bi-person-check"></i>
+
+                            حساب مؤهل
+
+                        {% else %}
+
+                            <i class="bi bi-person-x"></i>
+
+                            حساب غير مؤهل
+
+                        {% endif %}
+
+                    </span>
+
+                </div>
+
+            </div>
+
+            <a href="{% url 'dashboard:user_detail' user_id=account.pk %}"
+               class="admin-btn secondary">
+
+                <i class="bi bi-person"></i>
+
+                حساب المستخدم
+
+            </a>
+
+        </div>
+
+        <div class="admin-detail-grid">
+
+            <div class="admin-detail-item">
+
+                <span>تاريخ تقديم الاعتماد</span>
+
+                <strong>
+
+                    {% if provider.verification_submitted_at %}
+
+                        {{ provider.verification_submitted_at|date:"Y/m/d - H:i" }}
+
+                    {% elif verification_state == "draft" %}
+
+                        لم يقدم بعد
+
+                    {% else %}
+
+                        غير مسجل
+
+                    {% endif %}
+
+                </strong>
+
+            </div>
+
+            <div class="admin-detail-item">
+
+                <span>آخر قرار اعتماد</span>
+
+                <strong>
+
+                    {{ provider.verification_updated_at|date:"Y/m/d - H:i"|default:"لا يوجد" }}
+
+                </strong>
+
+            </div>
+
+            <div class="admin-detail-item">
+
+                <span>آخر تحديث للملف</span>
+
+                <strong>
+
+                    {{ provider.updated_at|date:"Y/m/d - H:i" }}
+
+                </strong>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ==========================================
+         REVIEW STATISTICS
+    =========================================== -->
+
+    <div class="review-stat-grid">
+
+        <div class="review-stat-card">
+
+            <i class="bi bi-clipboard-check"></i>
+
+            <span>المتطلبات الصالحة</span>
+
+            <strong>
+
+                {{ required_fields_report.valid }}/{{ required_fields_report.total }}
+
+            </strong>
+
+            <small>الحقول التجارية الإلزامية</small>
+
+        </div>
+
+
+        <div class="review-stat-card">
+
+            <i class="bi bi-box-seam"></i>
+
+            <span>إجمالي الخدمات</span>
+
+            <strong>
+
+                {{ service_statistics.total_services }}
+
+            </strong>
+
+            <small>جميع خدمات المزود</small>
+
+        </div>
+
+
+        <div class="review-stat-card">
+
+            <i class="bi bi-eye"></i>
+
+            <span>الخدمات الظاهرة</span>
+
+            <strong>
+
+                {{ service_statistics.visible_services }}
+
+            </strong>
+
+            <small>حسب شروط الظهور الحالية</small>
+
+        </div>
+
+
+        <div class="review-stat-card">
+
+            <i class="bi bi-eye-slash"></i>
+
+            <span>منشورة وغير ظاهرة</span>
+
+            <strong>
+
+                {{ service_statistics.hidden_published_services }}
+
+            </strong>
+
+            <small>لا تستوفي شروط الظهور</small>
+
+        </div>
+
+    </div>
+
+
+    <!-- ==========================================
+         REQUIRED FIELDS
+    =========================================== -->
+
+    <section class="admin-panel">
+
+        <div class="admin-panel-header">
+
+            <div>
+
+                <h2>متطلبات الاعتماد</h2>
+
+                <p>
+                    نتيجة التحقق من البيانات التجارية الإلزامية.
+                </p>
+
+            </div>
+
+            <i class="bi bi-clipboard2-check"></i>
+
+        </div>
+
+        <div class="review-panel-body">
+
+            <div class="review-progress-header">
+
+                <strong>اكتمال المتطلبات الصالحة</strong>
+
+                <strong>
+
+                    {{ required_fields_report.percentage }}%
+
+                </strong>
+
+            </div>
+
+            <progress class="review-progress"
+                      max="100"
+                      value="{{ required_fields_report.percentage }}"
+                      aria-label="اكتمال متطلبات الاعتماد">
+            </progress>
+
+            <div class="review-fields-grid">
+
+                {% for field in required_fields_report.rows %}
+
+                    <div class="review-field-card">
+
+                        <div class="review-field-heading">
+
+                            <strong>{{ field.label }}</strong>
+
+                            <span class="admin-status {% if field.is_valid %}green{% else %}red{% endif %}">
+
+                                {{ field.state_label }}
+
+                            </span>
+
+                        </div>
+
+                        <p class="review-field-value">
+
+                            {{ field.value|default_if_none:"—"|default:"غير محدد" }}
+
+                        </p>
+
+                        {% for error in field.errors %}
+
+                            <small class="review-error-text">
+
+                                {{ error }}
+
+                            </small>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- SUBMISSION VALIDATION -->
+
+            {% if submission_report.is_valid %}
+
+                <div class="review-notice success">
+
+                    <i class="bi bi-check-circle"></i>
+
+                    <div>
+
+                        <strong>بيانات التقديم صالحة</strong>
+
+                        <p>
+                            اجتاز الملف قواعد التحقق الحالية.
+                            هذا لا يعني أنه معتمد تلقائيًا.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <div class="review-notice danger">
+
+                    <i class="bi bi-exclamation-circle"></i>
+
+                    <div>
+
+                        <strong>توجد بيانات تحتاج معالجة</strong>
+
+                        <ul>
+
+                            {% for error in submission_report.errors %}
+
+                                <li>{{ error }}</li>
+
+                            {% endfor %}
+
+                        </ul>
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+
+    <!-- ==========================================
+         ACCOUNT AND LOCATION
+    =========================================== -->
+
+    <div class="review-two-column">
+
+        <!-- ACCOUNT ELIGIBILITY -->
+
+        <section class="admin-panel">
+
+            <div class="admin-panel-header">
+
+                <div>
+
+                    <h2>أهلية الحساب</h2>
+
+                    <p>التحقق من صلاحية حساب المزود.</p>
+
+                </div>
+
+                <i class="bi bi-shield-check"></i>
+
+            </div>
+
+            <div class="review-panel-body">
+
+                {% for condition in account_report.conditions %}
+
+                    <div class="review-condition">
+
+                        <span>{{ condition.label }}</span>
+
+                        {% if condition.passed %}
+
+                            <span class="admin-status green">
+
+                                <i class="bi bi-check-circle"></i>
+
+                                مستوفى
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="admin-status red">
+
+                                <i class="bi bi-x-circle"></i>
+
+                                غير مستوفى
+
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+                <div class="review-field-card">
+
+                    <small>صاحب الحساب</small>
+
+                    <strong>
+
+                        {{ account.get_full_name|default:account.username }}
+
+                    </strong>
+
+                    <small dir="ltr">
+
+                        {{ account.email|default:"—" }}
+
+                    </small>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- LOCATION INFORMATION -->
+
+        <section class="admin-panel">
+
+            <div class="admin-panel-header">
+
+                <div>
+
+                    <h2>الموقع والتغطية</h2>
+
+                    <p>بيانات موقع النشاط التجاري.</p>
+
+                </div>
+
+                <i class="bi bi-geo-alt"></i>
+
+            </div>
+
+            <div class="review-panel-body">
+
+                <div class="review-data-row">
+
+                    <span>المدينة</span>
+
+                    <strong>
+
+                        {{ provider.city|default:"—" }}
+
+                    </strong>
+
+                </div>
+
+                <div class="review-data-row">
+
+                    <span>العنوان</span>
+
+                    <strong>
+
+                        {{ provider.address|default:"—" }}
+
+                    </strong>
+
+                </div>
+
+                <div class="review-data-row">
+
+                    <span>نطاق التغطية</span>
+
+                    <strong>
+
+                        {% if provider.coverage_radius_km != None %}
+
+                            {{ provider.coverage_radius_km }} كم
+
+                        {% else %}
+
+                            غير محدد
+
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+                <div class="review-data-row">
+
+                    <span>خط العرض</span>
+
+                    <strong dir="ltr">
+
+                        {% if provider.latitude != None %}
+
+                            {{ provider.latitude|floatformat:"6u" }}
+
+                        {% else %}
+
+                            —
+
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+                <div class="review-data-row">
+
+                    <span>خط الطول</span>
+
+                    <strong dir="ltr">
+
+                        {% if provider.longitude != None %}
+
+                            {{ provider.longitude|floatformat:"6u" }}
+
+                        {% else %}
+
+                            —
+
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+                <div class="review-condition">
+
+                    <span>حالة الإحداثيات</span>
+
+                    <span class="admin-status {% if location_report.state == 'valid' %}green{% elif location_report.state == 'invalid' %}red{% else %}gold{% endif %}">
+
+                        {{ location_report.label }}
+
+                    </span>
+
+                </div>
+
+                <small class="review-muted">
+
+                    الإحداثيات اختيارية عند تقديم الاعتماد،
+                    لكن يجب تسجيلها معًا وبقيم صالحة.
+
+                </small>
+
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <!-- ==========================================
+         OPTIONAL INFORMATION
+    =========================================== -->
+
+    <section class="admin-panel">
+
+        <div class="admin-panel-header">
+
+            <div>
+
+                <h2>البيانات الاختيارية</h2>
+
+                <p>الصور ووسائل التواصل الإضافية.</p>
+
+            </div>
+
+            <i class="bi bi-card-image"></i>
+
+        </div>
+
+        <div class="review-panel-body review-fields-grid">
+
+            <div class="review-field-card">
+
+                <small>الشعار</small>
+
+                <strong>
+
+                    {% if provider.logo %}
+
+                        مضاف
+
+                    {% else %}
+
+                        غير مضاف
+
+                    {% endif %}
+
+                </strong>
+
+            </div>
+
+            <div class="review-field-card">
+
+                <small>الغلاف</small>
+
+                <strong>
+
+                    {% if provider.cover %}
+
+                        مضاف
+
+                    {% else %}
+
+                        غير مضاف
+
+                    {% endif %}
+
+                </strong>
+
+            </div>
+
+            <div class="review-field-card">
+
+                <small>البريد العام</small>
+
+                <strong dir="ltr">
+
+                    {{ provider.public_email|default:"—" }}
+
+                </strong>
+
+            </div>
+
+            <div class="review-field-card">
+
+                <small>إنستغرام</small>
+
+                <strong dir="ltr">
+
+                    {{ provider.instagram|default:"—" }}
+
+                </strong>
+
+            </div>
+
+            <div class="review-field-card">
+
+                <small>منصة X</small>
+
+                <strong dir="ltr">
+
+                    {{ provider.x_url|default:"—" }}
+
+                </strong>
+
+            </div>
+
+            <div class="review-field-card">
+
+                <small>الموقع الإلكتروني</small>
+
+                <strong dir="ltr">
+
+                    {{ provider.website|default:"—" }}
+
+                </strong>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ==========================================
+         SERVICE IMPACT
+    =========================================== -->
+
+    <section class="admin-panel">
+
+        <div class="admin-panel-header">
+
+            <div>
+
+                <h2>الخدمات المرتبطة بالمزود</h2>
+
+                <p>ملخص حالة نشر الخدمات الحالية.</p>
+
+            </div>
+
+            <i class="bi bi-box-seam"></i>
+
+        </div>
+
+        <div class="review-panel-body">
+
+            <div class="review-fields-grid">
+
+                <div class="review-field-card">
+
+                    <small>منشورة</small>
+
+                    <strong>
+
+                        {{ service_statistics.published_services }}
+
+                    </strong>
+
+                </div>
+
+                <div class="review-field-card">
+
+                    <small>مسودة</small>
+
+                    <strong>
+
+                        {{ service_statistics.draft_services }}
+
+                    </strong>
+
+                </div>
+
+                <div class="review-field-card">
+
+                    <small>مؤرشفة</small>
+
+                    <strong>
+
+                        {{ service_statistics.archived_services }}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="review-notice">
+
+                <i class="bi bi-info-circle"></i>
+
+                <div>
+
+                    <strong>أثر القرارات الإدارية</strong>
+
+                    <p>
+                        قد تؤثر حالة الاعتماد والنشاط على
+                        ظهور الخدمات للعملاء، دون حذف الخدمات
+                        أو تغيير حالة نشرها تلقائيًا.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <a href="{% url 'dashboard:provider_detail' pk=provider.pk %}#provider-services"
+               class="admin-btn secondary">
+
+                <i class="bi bi-box-seam"></i>
+
+                عرض خدمات المزود
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- ==========================================
+         CURRENT DECISION METADATA
+    =========================================== -->
+
+    <div class="review-two-column">
+
+        <!-- VERIFICATION DECISION -->
+
+        <section class="admin-panel">
+
+            <div class="admin-panel-header">
+
+                <div>
+
+                    <h2>بيانات قرار الاعتماد</h2>
+
+                    <p>آخر قرار مسجل على الملف التجاري.</p>
+
+                </div>
+
+                <i class="bi bi-patch-check"></i>
+
+            </div>
+
+            <div class="review-panel-body">
+
+                <div class="review-data-row">
+
+                    <span>الحالة</span>
+
+                    <strong>
+
+                        {{ verification_state_label }}
+
+                    </strong>
+
+                </div>
+
+                <div class="review-data-row">
+
+                    <span>منفذ القرار</span>
+
+                    <strong>
+
+                        {{ provider.verification_updated_by.username|default:"غير مسجل" }}
+
+                    </strong>
+
+                </div>
+
+                <div class="review-data-row">
+
+                    <span>وقت القرار</span>
+
+                    <strong>
+
+                        {{ provider.verification_updated_at|date:"Y/m/d - H:i"|default:"غير مسجل" }}
+
+                    </strong>
+
+                </div>
+
+                <div class="review-field-card">
+
+                    <small>سبب الرفض المسجل</small>
+
+                    <p style="overflow-wrap: anywhere;">
+
+                        {{ provider.rejection_reason|default:"لا يوجد"|linebreaksbr }}
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ACTIVITY DECISION -->
+
+        <section class="admin-panel">
+
+            <div class="admin-panel-header">
+
+                <div>
+
+                    <h2>بيانات حالة النشاط</h2>
+
+                    <p>آخر إجراء تعليق أو إعادة تنشيط.</p>
+
+                </div>
+
+                <i class="bi bi-activity"></i>
+
+            </div>
+
+            <div class="review-panel-body">
+
+                <div class="review-data-row">
+
+                    <span>الحالة</span>
+
+                    <strong>
+
+                        {{ provider.get_status_display }}
+
+                    </strong>
+
+                </div>
+
+                <div class="review-data-row">
+
+                    <span>منفذ الإجراء</span>
+
+                    <strong>
+
+                        {{ provider.status_updated_by.username|default:"غير مسجل" }}
+
+                    </strong>
+
+                </div>
+
+                <div class="review-data-row">
+
+                    <span>وقت الإجراء</span>
+
+                    <strong>
+
+                        {{ provider.status_updated_at|date:"Y/m/d - H:i"|default:"غير مسجل" }}
+
+                    </strong>
+
+                </div>
+
+                <div class="review-field-card">
+
+                    <small>سبب الإيقاف المسجل</small>
+
+                    <p style="overflow-wrap: anywhere;">
+
+                        {{ provider.suspension_reason|default:"لا يوجد"|linebreaksbr }}
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <!-- ==========================================
+         ADMIN DECISIONS
+    =========================================== -->
+
+    <section class="admin-panel" id="admin-decisions">
+
+        <div class="admin-panel-header">
+
+            <div>
+
+                <h2>القرارات الإدارية</h2>
+
+                <p>
+                    تنفيذ الإجراءات المتوافقة مع حالة
+                    المزود الحالية وصلاحيات الإدارة.
+                </p>
+
+            </div>
+
+            <i class="bi bi-shield-lock"></i>
+
+        </div>
+
+        <div class="review-panel-body">
+
+
+            <!-- CURRENT VERIFICATION GUIDANCE -->
+
+            {% if verification_state == "draft" %}
+
+                <div class="review-notice">
+
+                    <i class="bi bi-file-earmark-text"></i>
+
+                    <div>
+
+                        <strong>لم يقدم المزود طلب اعتماد</strong>
+
+                        <p>
+                            لا يمكن قبول أو رفض الملف التجاري
+                            حتى يقدم المزود طلب اعتماد رسميًا،
+                            حتى لو كانت جميع البيانات مكتملة.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            {% elif verification_state == "submitted" %}
+
+                {% if decisions.can_approve %}
+
+                    <div class="review-notice success">
+
+                        <i class="bi bi-check-circle"></i>
+
+                        <div>
+
+                            <strong>الطلب مستوفٍ لشروط القبول</strong>
+
+                            <p>
+                                اجتاز الملف قواعد التحقق وأهلية الحساب.
+                                يمكنك قبول الطلب أو رفضه بعد مراجعة
+                                البيانات التجارية.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="review-notice danger">
+
+                        <i class="bi bi-exclamation-circle"></i>
+
+                        <div>
+
+                            <strong>الطلب غير مؤهل للقبول حاليًا</strong>
+
+                            <p>
+                                توجد متطلبات غير مستوفاة
+                                أو مشكلة في أهلية الحساب.
+                                راجع نتائج التحقق قبل اتخاذ القرار.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+            {% elif verification_state == "approved" %}
+
+                <div class="review-notice success">
+
+                    <i class="bi bi-patch-check"></i>
+
+                    <div>
+
+                        <strong>الملف التجاري معتمد</strong>
+
+                        <p>
+                            لا يحتاج المزود إلى اعتماد جديد حاليًا.
+                            يمكن طلب إعادة الاعتماد عند الحاجة،
+                            أو إدارة حالة نشاطه التجاري بشكل مستقل.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            {% elif verification_state == "rejected" %}
+
+                <div class="review-notice danger">
+
+                    <i class="bi bi-x-circle"></i>
+
+                    <div>
+
+                        <strong>سبق رفض طلب الاعتماد</strong>
+
+                        <p>
+                            يجب على المزود معالجة أسباب الرفض
+                            وإعادة تقديم الطلب قبل اتخاذ
+                            قرار اعتماد جديد.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- SUSPENSION GUIDANCE -->
+
+            {% if provider.status == "suspended" %}
+
+                <div class="review-notice danger">
+
+                    <i class="bi bi-slash-circle"></i>
+
+                    <div>
+
+                        <strong>نشاط المزود معلق</strong>
+
+                        <p>
+                            خدمات المزود غير ظاهرة للعملاء
+                            بسبب تعليق النشاط.
+                            إعادة التنشيط لا تغير حالة الاعتماد،
+                            وتظل بقية شروط الظهور مطلوبة.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- DECISION CARDS -->
+
+            <div class="review-decisions-grid">
+
+
+                <!-- APPROVE -->
+
+                <div class="review-decision-card">
+
+                    <i class="bi bi-patch-check"></i>
+
+                    <strong>قبول الاعتماد</strong>
+
+                    <span class="admin-status {% if decisions.can_approve %}green{% else %}red{% endif %}">
+
+                        {% if decisions.can_approve %}
+
+                            مستوفٍ للشروط
+
+                        {% else %}
+
+                            غير متاح
+
+                        {% endif %}
+
+                    </span>
+
+                    <button type="button"
+                            class="review-decision-button success"
+                            data-provider-decision="approve"
+                            {% if not decisions.can_approve %}disabled{% endif %}>
+
+                        <i class="bi bi-check-circle"></i>
+
+                        اعتماد المزود
+
+                    </button>
+
+                </div>
+
+
+                <!-- REJECT -->
+
+                <div class="review-decision-card">
+
+                    <i class="bi bi-x-circle"></i>
+
+                    <strong>رفض الاعتماد</strong>
+
+                    <span class="admin-status {% if decisions.can_reject %}green{% else %}red{% endif %}">
+
+                        {% if decisions.can_reject %}
+
+                            مستوفٍ للشروط
+
+                        {% else %}
+
+                            غير متاح
+
+                        {% endif %}
+
+                    </span>
+
+                    <button type="button"
+                            class="review-decision-button danger"
+                            data-provider-decision="reject"
+                            {% if not decisions.can_reject %}disabled{% endif %}>
+
+                        <i class="bi bi-x-circle"></i>
+
+                        رفض الطلب
+
+                    </button>
+
+                </div>
+
+
+                <!-- SUSPEND -->
+
+                <div class="review-decision-card">
+
+                    <i class="bi bi-slash-circle"></i>
+
+                    <strong>تعليق المزود</strong>
+
+                    <span class="admin-status {% if decisions.can_suspend %}green{% else %}red{% endif %}">
+
+                        {% if decisions.can_suspend %}
+
+                            مستوفٍ للشروط
+
+                        {% else %}
+
+                            غير متاح
+
+                        {% endif %}
+
+                    </span>
+
+                    <button type="button"
+                            class="review-decision-button danger"
+                            data-provider-decision="suspend"
+                            {% if not decisions.can_suspend %}disabled{% endif %}>
+
+                        <i class="bi bi-slash-circle"></i>
+
+                        تعليق النشاط
+
+                    </button>
+
+                </div>
+
+
+                <!-- REACTIVATE -->
+
+                <div class="review-decision-card">
+
+                    <i class="bi bi-arrow-clockwise"></i>
+
+                    <strong>إعادة التنشيط</strong>
+
+                    <span class="admin-status {% if decisions.can_reactivate %}green{% else %}red{% endif %}">
+
+                        {% if decisions.can_reactivate %}
+
+                            مستوفٍ للشروط
+
+                        {% else %}
+
+                            غير متاح
+
+                        {% endif %}
+
+                    </span>
+
+                    <button type="button"
+                            class="review-decision-button success"
+                            data-provider-decision="reactivate"
+                            {% if not decisions.can_reactivate %}disabled{% endif %}>
+
+                        <i class="bi bi-arrow-clockwise"></i>
+
+                        إعادة التنشيط
+
+                    </button>
+
+                </div>
+
+
+                <!-- REQUEST REVERIFICATION -->
+
+                <div class="review-decision-card">
+
+                    <i class="bi bi-clipboard-check"></i>
+
+                    <strong>طلب إعادة الاعتماد</strong>
+
+                    <span class="admin-status {% if decisions.can_reverify %}green{% else %}red{% endif %}">
+
+                        {% if decisions.can_reverify %}
+
+                            مستوفٍ للشروط
+
+                        {% else %}
+
+                            غير متاح
+
+                        {% endif %}
+
+                    </span>
+
+                    <button type="button"
+                            class="review-decision-button warning"
+                            data-provider-decision="reverify"
+                            {% if not decisions.can_reverify %}disabled{% endif %}>
+
+                        <i class="bi bi-clipboard-check"></i>
+
+                        إعادة الاعتماد
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- SECURITY NOTICE -->
+
+            <div class="review-notice">
+
+                <i class="bi bi-shield-lock"></i>
+
+                <div>
+
+                    <strong>حماية القرارات الإدارية</strong>
+
+                    <p>
+                        يتطلب تنفيذ أي إجراء تأكيد القرار،
+                        ويتم التحقق من الصلاحيات وحالة المزود
+                        وصلاحية رمز المراجعة قبل حفظه.
+                        تُسجل القرارات الناجحة في سجل العمليات
+                        ويتم إشعار المزود بها.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <small class="review-muted">
+
+                رمز المراجعة صالح لمدة 30 دقيقة،
+                ويرتبط بالبيانات التي تمت مراجعتها.
+                إذا تغيرت البيانات أو انتهت صلاحية الرمز،
+                أعد تحميل الصفحة وراجع الملف مرة أخرى.
+
+            </small>
+
+        </div>
+
+    </section>
+
+
+    <!-- ==========================================
+         AUDIT HISTORY
+    =========================================== -->
+
+    <section class="admin-panel" id="provider-audit-history">
+
+        <div class="admin-panel-header">
+
+            <div>
+
+                <h2>سجل العمليات الإدارية</h2>
+
+                <p>
+                    عرض أحدث العمليات المسجلة على الملف التجاري.
+                </p>
+
+            </div>
+
+            <i class="bi bi-clock-history"></i>
+
+        </div>
+
+        <div class="review-panel-body">
+
+            {% for log in audit_logs %}
+
+                <article class="review-audit-entry">
+
+                    <div class="review-audit-icon">
+
+                        <i class="bi bi-person-check"></i>
+
+                    </div>
+
+                    <div class="review-audit-content">
+
+                        <div class="review-audit-heading">
+
+                            <strong>
+
+                                {{ log.user.username }}
+
+                            </strong>
+
+                            <small>
+
+                                {{ log.action_time|date:"Y/m/d - H:i" }}
+
+                            </small>
+
+                        </div>
+
+                        <div class="review-audit-message"
+                             style="overflow-wrap: anywhere;">
+
+                            {{ log.get_change_message|linebreaksbr }}
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            {% empty %}
+
+                <div class="admin-list-empty">
+
+                    <i class="bi bi-clock-history"></i>
+
+                    <h3>لا توجد عمليات مسجلة</h3>
+
+                    <p>
+                        ستظهر القرارات الإدارية هنا
+                        بعد تنفيذها وحفظها.
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+
+            {% if audit_total > 20 %}
+
+                <p class="review-muted">
+
+                    يتم عرض آخر 20 عملية
+                    من أصل {{ audit_total }}.
+
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+
+    <!-- ==========================================
+         SHARED DECISION MODAL
+    =========================================== -->
+
+    {% include "dashboard/approvals/components/decision_modal.html" %}
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+{{ block.super }}
+
+<script src="{% static 'dashboard/js/provider-approval-review.js' %}"
+        defer></script>
+
+{% endblock %}

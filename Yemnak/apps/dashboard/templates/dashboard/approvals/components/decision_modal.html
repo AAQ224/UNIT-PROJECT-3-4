@@ -1,0 +1,194 @@
+
+<dialog id="provider-decision-modal"
+        class="provider-decision-modal"
+        aria-labelledby="decision-modal-title"
+        aria-describedby="decision-modal-description"
+        data-approve-url="{% url 'dashboard:provider_approve' pk=provider.pk %}"
+        data-reject-url="{% url 'dashboard:provider_reject' pk=provider.pk %}"
+        data-suspend-url="{% url 'dashboard:provider_suspend' pk=provider.pk %}"
+        data-reactivate-url="{% url 'dashboard:provider_reactivate' pk=provider.pk %}"
+        data-reverify-url="{% url 'dashboard:provider_reverify' pk=provider.pk %}">
+
+    <!-- MODAL HEADER -->
+
+    <div class="decision-modal-header">
+
+        <div class="decision-modal-icon"
+             id="decision-modal-icon">
+
+            <i class="bi bi-shield-check"></i>
+
+        </div>
+
+        <div class="decision-modal-heading">
+
+            <h2 id="decision-modal-title">
+                تأكيد القرار
+            </h2>
+
+            <p>إدارة اعتماد مزودي الخدمات</p>
+
+        </div>
+
+        <button type="button"
+                class="decision-modal-close"
+                data-decision-close
+                aria-label="إغلاق النافذة">
+
+            <i class="bi bi-x-lg"></i>
+
+        </button>
+
+    </div>
+
+
+    <!-- DECISION FORM -->
+
+    <form method="post"
+          id="provider-decision-form">
+
+        {% csrf_token %}
+
+        <input type="hidden"
+               name="review_token"
+               value="{{ review_token }}">
+
+        <div class="decision-modal-body">
+
+            <!-- PROVIDER IDENTITY -->
+
+            <div class="decision-provider-summary">
+
+                <div class="decision-provider-avatar">
+
+                    {% if provider.logo %}
+
+                        <img src="{{ provider.logo.url }}"
+                             alt="شعار {{ provider.business_name }}">
+
+                    {% else %}
+
+                        {{ provider.business_name|first|upper }}
+
+                    {% endif %}
+
+                </div>
+
+                <div>
+
+                    <strong>
+                        {{ provider.business_name }}
+                    </strong>
+
+                    <small>
+                        رقم المزود #{{ provider.pk }}
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <!-- DECISION DESCRIPTION -->
+
+            <div class="decision-modal-notice"
+                 id="decision-modal-notice">
+
+                <i class="bi bi-info-circle"></i>
+
+                <p id="decision-modal-description">
+                    راجع الإجراء قبل تأكيد تنفيذه.
+                </p>
+
+            </div>
+
+
+            <!-- REASON FIELD -->
+
+            <div class="decision-reason-group"
+                 id="decision-reason-group"
+                 hidden>
+
+                <label for="decision-reason"
+                       id="decision-reason-label">
+
+                    سبب الإجراء
+
+                    <span class="decision-required">*</span>
+
+                </label>
+
+                <textarea id="decision-reason"
+                          name="reason"
+                          rows="5"
+                          maxlength="1000"
+                          placeholder="اكتب سبب اتخاذ القرار..."
+                          disabled></textarea>
+
+                <div class="decision-reason-footer">
+
+                    <small>
+                        يجب توضيح سبب الإجراء.
+                    </small>
+
+                    <small dir="ltr"
+                           id="decision-character-count">
+
+                        0 / 1000
+
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <!-- CONFIRMATION -->
+
+            <label class="decision-confirmation">
+
+                <input type="checkbox"
+                       id="decision-confirmation-checkbox"
+                       required>
+
+                <span>
+                    أؤكد أنني راجعت بيانات المزود
+                    وأرغب في تنفيذ هذا القرار.
+                </span>
+
+            </label>
+
+        </div>
+
+
+        <!-- MODAL FOOTER -->
+
+        <div class="decision-modal-footer">
+
+            <button type="submit"
+                    class="decision-submit-button"
+                    id="decision-submit-button"
+                    disabled>
+
+                <i class="bi bi-check-circle"
+                   id="decision-submit-icon"></i>
+
+                <span id="decision-submit-label">
+                    تأكيد الإجراء
+                </span>
+
+            </button>
+
+            <button type="button"
+                    class="admin-btn secondary"
+                    data-decision-close>
+
+                إلغاء
+
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>

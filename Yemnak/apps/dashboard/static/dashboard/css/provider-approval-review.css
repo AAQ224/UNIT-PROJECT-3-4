@@ -1,0 +1,489 @@
+
+/* ==========================================
+   YEMNAK - PROVIDER APPROVAL REVIEW
+========================================== */
+
+.approval-review-page {
+    --review-surface: #ffffff;
+    --review-soft: #f8faf9;
+    --review-border: #e4e9e6;
+    --review-text: #18342b;
+    --review-muted: #64748b;
+    --review-gold: #a77c31;
+    --review-green: #15805b;
+    --review-red: #c24141;
+    --review-blue: #2563a6;
+
+    --review-green-soft: rgba(21, 128, 91, 0.08);
+    --review-red-soft: rgba(194, 65, 65, 0.08);
+    --review-blue-soft: rgba(37, 99, 166, 0.08);
+    --review-gold-soft: rgba(167, 124, 49, 0.09);
+
+    min-width: 0;
+}
+
+html[data-theme="dark"] .approval-review-page {
+    --review-surface: #1a2922;
+    --review-soft: #21342a;
+    --review-border: rgba(180, 200, 188, 0.15);
+    --review-text: #e7eee9;
+    --review-muted: #a5b5ab;
+    --review-gold: #dfb66a;
+    --review-green: #5dd3a3;
+    --review-red: #f38a8a;
+    --review-blue: #93bafa;
+
+    --review-green-soft: rgba(93, 211, 163, 0.08);
+    --review-red-soft: rgba(243, 138, 138, 0.08);
+    --review-blue-soft: rgba(147, 186, 250, 0.07);
+    --review-gold-soft: rgba(223, 182, 106, 0.10);
+}
+
+
+/* PAGE STRUCTURE */
+
+.approval-review-page .review-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.approval-review-page .review-cover {
+    display: block;
+    width: 100%;
+    height: 210px;
+    object-fit: cover;
+    border-radius: 12px 12px 0 0;
+}
+
+.approval-review-page .review-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+}
+
+.approval-review-page .review-panel-body {
+    padding: 22px;
+    min-width: 0;
+}
+
+.approval-review-page .review-two-column {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+    margin-bottom: 20px;
+}
+
+.approval-review-page .review-two-column > .admin-panel {
+    min-width: 0;
+    margin: 0;
+}
+
+
+/* STATISTICS */
+
+.approval-review-page .review-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-block: 20px;
+}
+
+.approval-review-page .review-stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px;
+    min-width: 0;
+    border: 1px solid var(--review-border);
+    border-radius: 14px;
+    background: var(--review-surface);
+}
+
+.approval-review-page .review-stat-card > i {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    margin-bottom: 4px;
+    color: var(--review-gold);
+    background: var(--review-gold-soft);
+    border-radius: 12px;
+    font-size: 20px;
+}
+
+.approval-review-page .review-stat-card > span {
+    color: var(--review-muted);
+    font-size: 13px;
+}
+
+.approval-review-page .review-stat-card > strong {
+    color: var(--review-text);
+    font-size: 27px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.approval-review-page .review-stat-card > small {
+    color: var(--review-muted);
+    font-size: 11px;
+}
+
+
+/* REQUIRED FIELDS */
+
+.approval-review-page .review-progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    color: var(--review-text);
+    font-size: 14px;
+}
+
+.approval-review-page .review-progress {
+    display: block;
+    width: 100%;
+    height: 10px;
+    margin-bottom: 22px;
+    accent-color: var(--review-green);
+}
+
+.approval-review-page .review-fields-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.approval-review-page .review-field-card {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 15px;
+    min-width: 0;
+    border: 1px solid var(--review-border);
+    border-radius: 11px;
+    background: var(--review-soft);
+}
+
+.approval-review-page .review-field-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.approval-review-page .review-field-card strong {
+    color: var(--review-text);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.approval-review-page .review-field-card small {
+    color: var(--review-muted);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.approval-review-page .review-field-card p {
+    color: var(--review-text);
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+.approval-review-page .review-field-card .review-error-text {
+    color: var(--review-red);
+    line-height: 1.7;
+}
+
+
+/* ACCOUNT CONDITIONS */
+
+.approval-review-page .review-condition {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--review-border);
+    color: var(--review-text);
+    font-size: 13px;
+}
+
+.approval-review-page .review-condition:first-child {
+    padding-top: 0;
+}
+
+.approval-review-page .review-condition:last-of-type {
+    margin-bottom: 15px;
+}
+
+.approval-review-page .review-data-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--review-border);
+    font-size: 13px;
+}
+
+.approval-review-page .review-data-row > span {
+    color: var(--review-muted);
+    flex-shrink: 0;
+}
+
+.approval-review-page .review-data-row > strong {
+    color: var(--review-text);
+    overflow-wrap: anywhere;
+    text-align: end;
+}
+
+.approval-review-page .review-data-row + .review-field-card {
+    margin-top: 16px;
+}
+
+.approval-review-page .review-muted {
+    display: block;
+    color: var(--review-muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+
+/* NOTICES */
+
+.approval-review-page .review-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 15px;
+    margin-top: 18px;
+    margin-bottom: 15px;
+    border: 1px solid var(--review-border);
+    border-inline-start: 3px solid var(--review-blue);
+    border-radius: 11px;
+    background: var(--review-blue-soft);
+}
+
+.approval-review-page .review-notice > i {
+    color: var(--review-blue);
+    font-size: 19px;
+    flex-shrink: 0;
+}
+
+.approval-review-page .review-notice strong {
+    display: block;
+    color: var(--review-text);
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+.approval-review-page .review-notice p,
+.approval-review-page .review-notice ul {
+    color: var(--review-muted);
+    font-size: 13px;
+    line-height: 1.9;
+    margin: 0;
+}
+
+.approval-review-page .review-notice ul {
+    padding-inline-start: 20px;
+}
+
+.approval-review-page .review-notice.success {
+    border-inline-start-color: var(--review-green);
+    background: var(--review-green-soft);
+}
+
+.approval-review-page .review-notice.success > i {
+    color: var(--review-green);
+}
+
+.approval-review-page .review-notice.danger {
+    border-inline-start-color: var(--review-red);
+    background: var(--review-red-soft);
+}
+
+.approval-review-page .review-notice.danger > i {
+    color: var(--review-red);
+}
+
+
+/* ADMIN DECISIONS */
+
+.approval-review-page .review-decisions-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.approval-review-page .review-decision-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 12px;
+    padding: 18px 12px;
+    border: 1px solid var(--review-border);
+    border-radius: 12px;
+    background: var(--review-soft);
+}
+
+.approval-review-page .review-decision-card > i {
+    font-size: 25px;
+    color: var(--review-gold);
+}
+
+.approval-review-page .review-decision-card > strong {
+    color: var(--review-text);
+    font-size: 13px;
+}
+
+.approval-review-page .review-decision-card .admin-status {
+    font-size: 11px;
+}
+
+
+/* AUDIT HISTORY */
+
+.approval-review-page .review-audit-entry {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--review-border);
+}
+
+.approval-review-page .review-audit-entry:first-child {
+    padding-top: 0;
+}
+
+.approval-review-page .review-audit-entry:last-of-type {
+    border-bottom: 0;
+}
+
+.approval-review-page .review-audit-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    border-radius: 11px;
+    background: var(--review-gold-soft);
+    color: var(--review-gold);
+}
+
+.approval-review-page .review-audit-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.approval-review-page .review-audit-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.approval-review-page .review-audit-heading > strong {
+    color: var(--review-text);
+    font-size: 13px;
+}
+
+.approval-review-page .review-audit-heading > small {
+    color: var(--review-muted);
+    font-size: 11px;
+}
+
+.approval-review-page .review-audit-message {
+    padding: 12px;
+    background: var(--review-soft);
+    color: var(--review-text);
+    border: 1px solid var(--review-border);
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1200px) {
+
+    .approval-review-page .review-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .approval-review-page .review-decisions-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 950px) {
+
+    .approval-review-page .review-two-column {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .approval-review-page .review-actions {
+        width: 100%;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .approval-review-page .review-panel-body {
+        padding: 14px;
+    }
+
+    .approval-review-page .review-fields-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .approval-review-page .review-stat-grid {
+        gap: 10px;
+    }
+
+    .approval-review-page .review-stat-card {
+        padding: 13px;
+    }
+
+    .approval-review-page .review-stat-card > strong {
+        font-size: 22px;
+    }
+
+    .approval-review-page .review-cover {
+        height: 145px;
+    }
+
+    .approval-review-page .review-decisions-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .approval-review-page .review-data-row {
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .approval-review-page .review-data-row > strong {
+        text-align: start;
+    }
+
+    .approval-review-page .review-actions > a {
+        flex: 1;
+        justify-content: center;
+    }
+}

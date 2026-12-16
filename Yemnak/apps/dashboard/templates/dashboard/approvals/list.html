@@ -1,0 +1,1077 @@
+
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %}
+طلبات الاعتماد | يمناك
+{% endblock %}
+
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'dashboard/css/provider-approvals.css' %}">
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="provider-approvals-page">
+
+    <!-- PAGE HEADING -->
+
+    <div class="admin-page-heading">
+
+        <div>
+
+            <span class="admin-eyebrow">
+                إدارة مزودي الخدمات
+            </span>
+
+            <h1>طلبات الاعتماد</h1>
+
+            <p>
+                مراجعة الملفات التجارية ومتابعة حالات
+                اعتماد مزودي الخدمات في منصة يمناك.
+            </p>
+
+        </div>
+
+        <div class="approval-heading-actions">
+
+            <a href="{% url 'dashboard:providers_list' %}"
+               class="admin-btn secondary">
+
+                <i class="bi bi-shop"></i>
+
+                جميع المزودين
+
+            </a>
+
+            <div class="admin-date">
+
+                <i class="bi bi-patch-check"></i>
+
+                {{ statistics.total_providers }} مزود
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- APPROVAL STATISTICS -->
+
+    <div class="admin-stats-grid">
+
+        <a href="{% url 'dashboard:provider_approvals' %}?state=submitted"
+           class="admin-stat-card approval-stat-link {% if selected_state == 'submitted' %}is-selected{% endif %}"
+           {% if selected_state == 'submitted' %}aria-current="true"{% endif %}>
+
+            <div class="admin-stat-icon gold">
+
+                <i class="bi bi-hourglass-split"></i>
+
+            </div>
+
+            <div>
+
+                <span>قيد المراجعة</span>
+
+                <h3>{{ statistics.submitted_providers }}</h3>
+
+                <small>طلبات مقدمة تنتظر القرار</small>
+
+            </div>
+
+        </a>
+
+
+        <a href="{% url 'dashboard:provider_approvals' %}?state=approved"
+           class="admin-stat-card approval-stat-link {% if selected_state == 'approved' %}is-selected{% endif %}"
+           {% if selected_state == 'approved' %}aria-current="true"{% endif %}>
+
+            <div class="admin-stat-icon green">
+
+                <i class="bi bi-patch-check"></i>
+
+            </div>
+
+            <div>
+
+                <span>المزودون المعتمدون</span>
+
+                <h3>{{ statistics.approved_providers }}</h3>
+
+                <small>ملفات تجارية معتمدة</small>
+
+            </div>
+
+        </a>
+
+
+        <a href="{% url 'dashboard:provider_approvals' %}?state=rejected"
+           class="admin-stat-card approval-stat-link {% if selected_state == 'rejected' %}is-selected{% endif %}"
+           {% if selected_state == 'rejected' %}aria-current="true"{% endif %}>
+
+            <div class="admin-stat-icon red">
+
+                <i class="bi bi-patch-exclamation"></i>
+
+            </div>
+
+            <div>
+
+                <span>الطلبات المرفوضة</span>
+
+                <h3>{{ statistics.rejected_providers }}</h3>
+
+                <small>تحتاج إلى معالجة وإعادة تقديم</small>
+
+            </div>
+
+        </a>
+
+
+        <a href="{% url 'dashboard:provider_approvals' %}?state=draft"
+           class="admin-stat-card approval-stat-link {% if selected_state == 'draft' %}is-selected{% endif %}"
+           {% if selected_state == 'draft' %}aria-current="true"{% endif %}>
+
+            <div class="admin-stat-icon gold">
+
+                <i class="bi bi-file-earmark-text"></i>
+
+            </div>
+
+            <div>
+
+                <span>لم يقدموا للاعتماد</span>
+
+                <h3>{{ statistics.draft_providers }}</h3>
+
+                <small>ملفات لم تدخل قائمة المراجعة</small>
+
+            </div>
+
+        </a>
+
+    </div>
+
+
+    <!-- ACTIVITY OVERVIEW -->
+
+    <div class="approval-overview-grid">
+
+        <div class="approval-overview-card">
+
+            <div class="approval-overview-icon green">
+
+                <i class="bi bi-check-circle"></i>
+
+            </div>
+
+            <div>
+
+                <span>المزودون النشطون</span>
+
+                <strong>
+                    {{ statistics.active_providers }}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <div class="approval-overview-card">
+
+            <div class="approval-overview-icon red">
+
+                <i class="bi bi-slash-circle"></i>
+
+            </div>
+
+            <div>
+
+                <span>المزودون الموقوفون</span>
+
+                <strong>
+                    {{ statistics.suspended_providers }}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <div class="approval-overview-card">
+
+            <div class="approval-overview-icon gold">
+
+                <i class="bi bi-exclamation-triangle"></i>
+
+            </div>
+
+            <div>
+
+                <span>طلبات لمزودين موقوفين</span>
+
+                <strong>
+                    {{ statistics.submitted_suspended_providers }}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <div class="approval-overview-card">
+
+            <div class="approval-overview-icon red">
+
+                <i class="bi bi-person-exclamation"></i>
+
+            </div>
+
+            <div>
+
+                <span>طلبات بحسابات غير مؤهلة</span>
+
+                <strong>
+                    {{ statistics.submitted_ineligible_accounts }}
+                </strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- INFORMATION NOTICE -->
+
+    <div class="approval-notice">
+
+        <i class="bi bi-info-circle"></i>
+
+        <div>
+
+            <strong>كيف تعمل قائمة الاعتماد؟</strong>
+
+            <p>
+                تظهر الملفات المقدمة رسميًا ضمن قائمة
+                المراجعة. أما الملفات غير المقدمة فلا تعتبر
+                طلبات اعتماد معلقة. حالة النشاط التجاري
+                مستقلة عن حالة الاعتماد.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- APPROVAL REQUESTS PANEL -->
+
+    <section class="admin-panel">
+
+        <div class="admin-panel-header">
+
+            <div>
+
+                <h2>قائمة طلبات الاعتماد</h2>
+
+                <p>
+                    البحث والتصفية ومراجعة بيانات المزودين
+                    قبل اتخاذ القرارات الإدارية.
+                </p>
+
+            </div>
+
+            <i class="bi bi-clipboard-check"></i>
+
+        </div>
+
+
+        <!-- STATE TABS -->
+
+        <nav class="approval-tabs"
+             aria-label="حالات طلبات الاعتماد">
+
+            <a href="{% url 'dashboard:provider_approvals' %}?state=submitted"
+               class="approval-tab {% if selected_state == 'submitted' %}active{% endif %}"
+               {% if selected_state == 'submitted' %}aria-current="page"{% endif %}>
+
+                <i class="bi bi-hourglass-split"></i>
+
+                قيد المراجعة
+
+                <span class="approval-tab-count">
+                    {{ statistics.submitted_providers }}
+                </span>
+
+            </a>
+
+
+            <a href="{% url 'dashboard:provider_approvals' %}?state=all"
+               class="approval-tab {% if selected_state == 'all' %}active{% endif %}"
+               {% if selected_state == 'all' %}aria-current="page"{% endif %}>
+
+                جميع الملفات
+
+                <span class="approval-tab-count">
+                    {{ statistics.total_providers }}
+                </span>
+
+            </a>
+
+
+            <a href="{% url 'dashboard:provider_approvals' %}?state=approved"
+               class="approval-tab {% if selected_state == 'approved' %}active{% endif %}"
+               {% if selected_state == 'approved' %}aria-current="page"{% endif %}>
+
+                المعتمدون
+
+                <span class="approval-tab-count">
+                    {{ statistics.approved_providers }}
+                </span>
+
+            </a>
+
+
+            <a href="{% url 'dashboard:provider_approvals' %}?state=rejected"
+               class="approval-tab {% if selected_state == 'rejected' %}active{% endif %}"
+               {% if selected_state == 'rejected' %}aria-current="page"{% endif %}>
+
+                المرفوضون
+
+                <span class="approval-tab-count">
+                    {{ statistics.rejected_providers }}
+                </span>
+
+            </a>
+
+
+            <a href="{% url 'dashboard:provider_approvals' %}?state=draft"
+               class="approval-tab {% if selected_state == 'draft' %}active{% endif %}"
+               {% if selected_state == 'draft' %}aria-current="page"{% endif %}>
+
+                غير المقدمة
+
+                <span class="approval-tab-count">
+                    {{ statistics.draft_providers }}
+                </span>
+
+            </a>
+
+        </nav>
+
+
+        <!-- SEARCH AND FILTERS -->
+
+        <form method="get"
+              action="{% url 'dashboard:provider_approvals' %}"
+              class="admin-filter-form approval-filter-form">
+
+            <input type="hidden"
+                   name="state"
+                   value="{{ selected_state }}">
+
+
+            <div class="admin-filter-field search-field">
+
+                <label for="approval-search">البحث</label>
+
+                <div class="admin-search-input">
+
+                    <i class="bi bi-search"></i>
+
+                    <input type="search"
+                           id="approval-search"
+                           name="q"
+                           maxlength="150"
+                           value="{{ search }}"
+                           placeholder="اسم النشاط أو رقم التواصل أو رقم الملف...">
+
+                </div>
+
+            </div>
+
+
+            <div class="admin-filter-field">
+
+                <label for="approval-city">المدينة</label>
+
+                <select name="city" id="approval-city">
+
+                    <option value="">جميع المدن</option>
+
+                    {% for city in cities %}
+
+                        <option value="{{ city }}"
+                            {% if selected_city == city %}selected{% endif %}>
+
+                            {{ city }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <div class="admin-filter-field">
+
+                <label for="approval-status">
+                    حالة النشاط
+                </label>
+
+                <select name="status"
+                        id="approval-status">
+
+                    <option value="">
+                        جميع حالات النشاط
+                    </option>
+
+                    {% for value, label in status_choices %}
+
+                        <option value="{{ value }}"
+                            {% if selected_status == value %}selected{% endif %}>
+
+                            {{ label }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <div class="admin-filter-field">
+
+                <label for="approval-account">
+                    أهلية الحساب
+                </label>
+
+                <select name="account"
+                        id="approval-account">
+
+                    <option value="">
+                        جميع الحسابات
+                    </option>
+
+                    <option value="eligible"
+                        {% if selected_account == "eligible" %}selected{% endif %}>
+
+                        مؤهل
+
+                    </option>
+
+                    <option value="ineligible"
+                        {% if selected_account == "ineligible" %}selected{% endif %}>
+
+                        غير مؤهل
+
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="admin-filter-field">
+
+                <label for="approval-sort">
+                    الترتيب
+                </label>
+
+                <select name="sort" id="approval-sort">
+
+                    <option value="oldest_submission"
+                        {% if selected_sort == "oldest_submission" %}selected{% endif %}>
+
+                        الأقدم تقديمًا
+
+                    </option>
+
+                    <option value="newest_submission"
+                        {% if selected_sort == "newest_submission" %}selected{% endif %}>
+
+                        الأحدث تقديمًا
+
+                    </option>
+
+                    <option value="newest"
+                        {% if selected_sort == "newest" %}selected{% endif %}>
+
+                        الأحدث تسجيلًا
+
+                    </option>
+
+                    <option value="oldest"
+                        {% if selected_sort == "oldest" %}selected{% endif %}>
+
+                        الأقدم تسجيلًا
+
+                    </option>
+
+                    <option value="name"
+                        {% if selected_sort == "name" %}selected{% endif %}>
+
+                        اسم النشاط
+
+                    </option>
+
+                    <option value="recent_decision"
+                        {% if selected_sort == "recent_decision" %}selected{% endif %}>
+
+                        آخر قرار إداري
+
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="admin-filter-actions">
+
+                <button type="submit"
+                        class="admin-btn primary">
+
+                    <i class="bi bi-funnel"></i>
+
+                    تصفية
+
+                </button>
+
+                <a href="{% url 'dashboard:provider_approvals' %}?state={{ selected_state }}"
+                   class="admin-btn secondary">
+
+                    <i class="bi bi-arrow-counterclockwise"></i>
+
+                    إعادة ضبط
+
+                </a>
+
+            </div>
+
+        </form>
+
+
+        <!-- RESULTS SUMMARY -->
+
+        <div class="approval-results-bar">
+
+            <div>
+
+                <i class="bi bi-list-check"></i>
+
+                <strong>{{ total_results }}</strong>
+
+                نتيجة
+
+            </div>
+
+            {% if search or selected_city or selected_status or selected_account %}
+
+                <span class="approval-filter-indicator">
+
+                    <i class="bi bi-funnel-fill"></i>
+
+                    تصفية مفعلة
+
+                </span>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- APPROVAL TABLE -->
+
+        <div class="admin-table-wrapper">
+
+            <table class="admin-table approval-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>مزود الخدمة</th>
+
+                        <th>المدينة والتواصل</th>
+
+                        <th>حالة الاعتماد</th>
+
+                        <th>حالة النشاط</th>
+
+                        <th>أهلية الحساب</th>
+
+                        <th>تاريخ التقديم</th>
+
+                        <th>آخر قرار</th>
+
+                        <th>الخدمات</th>
+
+                        <th>الإجراءات</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for provider in page_obj %}
+
+                        <tr>
+
+                            <!-- PROVIDER -->
+
+                            <td>
+
+                                <div class="admin-table-user">
+
+                                    <div class="admin-avatar">
+
+                                        {% if provider.logo %}
+
+                                            <img src="{{ provider.logo.url }}"
+                                                 alt="شعار {{ provider.business_name }}"
+                                                 class="approval-avatar-image"
+                                                 width="40"
+                                                 height="40"
+                                                 loading="lazy">
+
+                                        {% else %}
+
+                                            {{ provider.business_name|first|upper }}
+
+                                        {% endif %}
+
+                                    </div>
+
+                                    <div class="approval-cell-stack">
+
+                                        <strong>
+                                            {{ provider.business_name }}
+                                        </strong>
+
+                                        <small dir="ltr">
+                                            @{{ provider.user.username }}
+                                        </small>
+
+                                        <small>
+                                            #{{ provider.pk }}
+                                        </small>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+
+                            <!-- CONTACT -->
+
+                            <td>
+
+                                <div class="approval-cell-stack">
+
+                                    <strong>
+
+                                        <i class="bi bi-geo-alt"></i>
+
+                                        {{ provider.city|default:"غير محدد" }}
+
+                                    </strong>
+
+                                    <small dir="ltr">
+
+                                        {{ provider.phone|default:"—" }}
+
+                                    </small>
+
+                                </div>
+
+                            </td>
+
+
+                            <!-- VERIFICATION STATE -->
+
+                            <td>
+
+                                {% if provider.approval_state == "approved" %}
+
+                                    <span class="admin-status green">
+
+                                        <i class="bi bi-patch-check"></i>
+
+                                        معتمد
+
+                                    </span>
+
+                                {% elif provider.approval_state == "rejected" %}
+
+                                    <span class="admin-status red">
+
+                                        <i class="bi bi-x-circle"></i>
+
+                                        مرفوض
+
+                                    </span>
+
+                                {% elif provider.approval_state == "submitted" %}
+
+                                    <span class="admin-status gold">
+
+                                        <i class="bi bi-hourglass-split"></i>
+
+                                        قيد المراجعة
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="admin-status approval-neutral-status">
+
+                                        <i class="bi bi-file-earmark"></i>
+
+                                        {{ provider.approval_state_label }}
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- ACTIVITY -->
+
+                            <td>
+
+                                {% if provider.status == "active" %}
+
+                                    <span class="admin-status green">
+
+                                        <i class="bi bi-check-circle"></i>
+
+                                        نشط
+
+                                    </span>
+
+                                {% elif provider.status == "suspended" %}
+
+                                    <span class="admin-status red">
+
+                                        <i class="bi bi-slash-circle"></i>
+
+                                        موقوف
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="admin-status approval-neutral-status">
+
+                                        {{ provider.get_status_display }}
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- ACCOUNT ELIGIBILITY -->
+
+                            <td>
+
+                                {% if provider.account_is_eligible %}
+
+                                    <span class="admin-status green">
+
+                                        <i class="bi bi-person-check"></i>
+
+                                        مؤهل
+
+                                    </span>
+
+                                {% else %}
+
+                                    <div class="approval-cell-stack">
+
+                                        <span class="admin-status red">
+
+                                            <i class="bi bi-person-x"></i>
+
+                                            غير مؤهل
+
+                                        </span>
+
+                                        {% if not provider.user.is_active %}
+
+                                            <small>حساب معطل</small>
+
+                                        {% elif provider.user.is_superuser or provider.user.is_staff %}
+
+                                            <small>حساب إداري</small>
+
+                                        {% elif provider.user.role != "provider" %}
+
+                                            <small>نوع حساب غير صالح</small>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- SUBMISSION DATE -->
+
+                            <td>
+
+                                {% if provider.verification_submitted_at %}
+
+                                    <div class="approval-cell-stack">
+
+                                        <strong>
+
+                                            {{ provider.verification_submitted_at|date:"Y/m/d" }}
+
+                                        </strong>
+
+                                        <small>
+
+                                            {{ provider.verification_submitted_at|date:"H:i" }}
+
+                                        </small>
+
+                                    </div>
+
+                                {% elif provider.approval_state == "draft" %}
+
+                                    <small>لم يقدم بعد</small>
+
+                                {% else %}
+
+                                    <small>غير مسجل</small>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- LAST DECISION -->
+
+                            <td>
+
+                                {% if provider.verification_updated_at %}
+
+                                    <div class="approval-cell-stack">
+
+                                        <strong>
+
+                                            {{ provider.verification_updated_at|date:"Y/m/d" }}
+
+                                        </strong>
+
+                                        <small>
+
+                                            {% if provider.verification_updated_by %}
+
+                                                {{ provider.verification_updated_by.username }}
+
+                                            {% else %}
+
+                                                غير محدد
+
+                                            {% endif %}
+
+                                        </small>
+
+                                    </div>
+
+                                {% else %}
+
+                                    <small>—</small>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- SERVICES COUNT -->
+
+                            <td>
+
+                                <strong>
+                                    {{ provider.services_count }}
+                                </strong>
+
+                                <small>خدمة</small>
+
+                            </td>
+
+
+                            <!-- ACTIONS -->
+
+                            <td>
+
+                                <a href="{% url 'dashboard:provider_approval_detail' pk=provider.pk %}"
+                                   class="admin-btn secondary approval-row-action">
+
+                                    <i class="bi bi-eye"></i>
+
+                                    تفاصيل المزود
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="9">
+
+                                <div class="admin-list-empty approval-empty-state">
+
+                                    <div class="approval-empty-icon">
+
+                                        {% if search or selected_city or selected_status or selected_account %}
+
+                                            <i class="bi bi-search"></i>
+
+                                        {% elif selected_state == "submitted" %}
+
+                                            <i class="bi bi-clipboard-check"></i>
+
+                                        {% else %}
+
+                                            <i class="bi bi-folder2-open"></i>
+
+                                        {% endif %}
+
+                                    </div>
+
+
+                                    {% if search or selected_city or selected_status or selected_account %}
+
+                                        <h3>لا توجد نتائج مطابقة</h3>
+
+                                        <p>
+                                            حاول تغيير البحث أو خيارات
+                                            التصفية لعرض المزيد من النتائج.
+                                        </p>
+
+                                    {% elif selected_state == "submitted" %}
+
+                                        <h3>لا توجد طلبات قيد المراجعة</h3>
+
+                                        <p>
+                                            ستظهر هنا طلبات المزودين
+                                            بمجرد تقديم ملفاتهم للاعتماد.
+                                        </p>
+
+                                    {% elif selected_state == "approved" %}
+
+                                        <h3>لا يوجد مزودون معتمدون</h3>
+
+                                        <p>
+                                            ستظهر الملفات المعتمدة هنا
+                                            بعد اتخاذ قرار الاعتماد.
+                                        </p>
+
+                                    {% elif selected_state == "rejected" %}
+
+                                        <h3>لا توجد طلبات مرفوضة</h3>
+
+                                        <p>
+                                            ستظهر الملفات التي تم رفض
+                                            اعتمادها في هذه القائمة.
+                                        </p>
+
+                                    {% elif selected_state == "draft" %}
+
+                                        <h3>لا توجد ملفات غير مقدمة</h3>
+
+                                        <p>
+                                            لا توجد ملفات تنتظر تقديم
+                                            طلب الاعتماد حاليًا.
+                                        </p>
+
+                                    {% else %}
+
+                                        <h3>لا توجد ملفات مزودين</h3>
+
+                                        <p>
+                                            ستظهر الملفات التجارية
+                                            المسجلة في منصة يمناك هنا.
+                                        </p>
+
+                                    {% endif %}
+
+
+                                    <div class="approval-empty-actions">
+
+                                        <a href="{% url 'dashboard:provider_approvals' %}?state=all"
+                                           class="admin-btn secondary">
+
+                                            <i class="bi bi-grid"></i>
+
+                                            عرض جميع الملفات
+
+                                        </a>
+
+                                        {% if search or selected_city or selected_status or selected_account %}
+
+                                            <a href="{% url 'dashboard:provider_approvals' %}?state={{ selected_state }}"
+                                               class="admin-btn secondary">
+
+                                                <i class="bi bi-arrow-counterclockwise"></i>
+
+                                                إعادة ضبط التصفية
+
+                                            </a>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- PAGINATION -->
+
+        {% include "dashboard/components/pagination.html" %}
+
+    </section>
+
+</div>
+
+{% endblock %}
