@@ -172,3 +172,114 @@ class ConfirmBookingTests(BookingTestMixin, TestCase):
         event2 = self.make_competing_event()
         with self.assertRaises(BookingConflictError):
             self.submit(actor=self.other_customer, event=event2)
+
+
+
+
+
+from django.core.exceptions import ValidationError
+
+from .services import cancel_booking, complete_booking, reject_booking
+
+
+class TransitionTests(BookingTestMixin, TestCase):
+    def make_confirmed(self):
+        booking = self.submit()[0]
+        return confirm_booking(actor=self.provider_user, booking_id=booking.pk)
+
+    def move_to_today(self, booking):
+        Booking.objects.filter(pk=booking.pk).update(
+            event_date=timezone.localdate()
+        )
+
+    def test_provider_rejects_with_reason(self):
+        booking = self.submit()[0]
+        rejected = reject_booking(
+            actor=self.provider_user, booking_id=booking.pk, reason="غير متفرغ"
+        )
+        self.assertEqual(rejected.status, Booking.Status.REJECTED)
+        self.assertEqual(rejected.rejection_reason, "غير متفرغ")
+        self.assertIsNotNone(rejected.rejected_at)
+
+    def test_reject_requires_reason(self):
+        booking = self.submit()[0]
+        with self.assertRaises(ValidationError):
+            reject_booking(actor=self.provider_user, booking_id=booking.pk, reason="  ")
+
+    def test_cannot_reject_confirmed_booking(self):
+        booking = self.make_confirmed()
+        with self.assertRaises(InvalidBookingTransition):
+            reject_booking(
+                actor=self.provider_user, booking_id=booking.pk, reason="سبب"
+            )
+
+    def test_customer_cancels_pending(self):
+        booking = self.submit()[0]
+        cancelled = cancel_booking(
+            actor=self.customer, booking_id=booking.pk, reason="تغيرت الخطة"
+        )
+        self.assertEqual(cancelled.status, Booking.Status.CANCELLED)
+        self.assertEqual(cancelled.cancelled_by, self.customer)
+        self.assertIsNotNone(cancelled.cancelled_at)
+
+    def test_cancel_requires_reason(self):
+        booking = self.submit()[0]
+        with self.assertRaises(ValidationError):
+            cancel_booking(actor=self.customer, booking_id=booking.pk, reason="")
+
+    def test_other_customer_cannot_cancel(self):
+        booking = self.submit()[0]
+        with self.assertRaises(Http404):
+            cancel_booking(
+                actor=self.other_customer, booking_id=booking.pk, reason="سبب"
+            )
+
+    def test_provider_cannot_cancel(self):
+        booking = self.submit()[0]
+        with self.assertRaises(PermissionDenied):
+            cancel_booking(
+                actor=self.provider_user, booking_id=booking.pk, reason="سبب"
+            )
+
+    def test_customer_cancels_confirmed_before_event_day(self):
+        booking = self.make_confirmed()
+        cancelled = cancel_booking(
+            actor=self.customer, booking_id=booking.pk, reason="سبب"
+        )
+        self.assertEqual(cancelled.status, Booking.Status.CANCELLED)
+
+    def test_customer_cannot_cancel_confirmed_on_event_day(self):
+        booking = self.make_confirmed()
+        self.move_to_today(booking)
+        with self.assertRaises(ValidationError):
+            cancel_booking(actor=self.customer, booking_id=booking.pk, reason="سبب")
+
+    def test_admin_can_cancel_confirmed_on_event_day(self):
+        admin = User.objects.create_user(
+            username="admin_a",
+            password="Pass12345!",
+            is_staff=True,
+            is_superuser=True,
+        )
+        booking = self.make_confirmed()
+        self.move_to_today(booking)
+        cancelled = cancel_booking(actor=admin, booking_id=booking.pk, reason="سبب")
+        self.assertEqual(cancelled.status, Booking.Status.CANCELLED)
+
+    def test_cancelled_booking_is_final(self):
+        booking = self.submit()[0]
+        cancel_booking(actor=self.customer, booking_id=booking.pk, reason="سبب")
+        with self.assertRaises(InvalidBookingTransition):
+            cancel_booking(actor=self.customer, booking_id=booking.pk, reason="سبب")
+
+    def test_cannot_complete_before_event_day(self):
+        booking = self.make_confirmed()
+        with self.assertRaises(ValidationError):
+            complete_booking(actor=self.provider_user, booking_id=booking.pk)
+
+    def test_provider_completes_on_event_day(self):
+        booking = self.make_confirmed()
+        self.move_to_today(booking)
+        completed = complete_booking(actor=self.provider_user, booking_id=booking.pk)
+        self.assertEqual(completed.status, Booking.Status.COMPLETED)
+        self.assertIsNotNone(completed.completed_at)
