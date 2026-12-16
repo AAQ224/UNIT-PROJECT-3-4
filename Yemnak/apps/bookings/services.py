@@ -146,3 +146,81 @@ def submit_event_bookings(*, actor, event, submission_id, review_token):
             bookings.append(booking)
 
         return bookings
+
+
+
+
+
+
+
+from django.utils import timezone
+
+from .exceptions import InvalidBookingTransition
+from .selectors import get_booking_for_actor, get_competing_pending_bookings
+
+
+def _provider_booking(actor, booking_id):
+    booking = get_booking_for_actor(actor=actor, booking_id=booking_id)
+    if booking.service.provider.user_id != actor.pk:
+        raise PermissionDenied
+    return booking
+
+
+def reject_conflicting_pending_bookings(
+    *, actor, service, date, exclude_booking_id, reason
+):
+    if service.provider.user_id != actor.pk:
+        raise PermissionDenied
+    if not (reason or "").strip():
+        raise ValidationError("سبب الرفض مطلوب.")
+    now = timezone.now()
+    competing = list(
+        get_competing_pending_bookings(
+            service=service, date=date, exclude_booking_id=exclude_booking_id
+        )
+    )
+    for booking in competing:
+        booking.status = Booking.Status.REJECTED
+        booking.rejection_reason = reason.strip()
+        booking.rejected_at = now
+        booking.save(
+            update_fields=["status", "rejection_reason", "rejected_at", "updated_at"]
+        )
+    return competing
+
+
+def confirm_booking(*, actor, booking_id):
+    booking = _provider_booking(actor, booking_id)
+    with transaction.atomic():
+        booking = Booking.objects.select_related(
+            "service", "service__provider"
+        ).get(pk=booking.pk)
+        if booking.status != Booking.Status.PENDING:
+            raise InvalidBookingTransition()
+        if booking.event_date < timezone.localdate():
+            raise ValidationError("لا يمكن تأكيد حجز تاريخه مضى.")
+        if not Service.objects.public().filter(pk=booking.service_id).exists():
+            raise ValidationError("هذه الخدمة غير متاحة حالياً.")
+        if has_booking_conflict(
+            service=booking.service,
+            date=booking.event_date,
+            exclude_booking_id=booking.pk,
+        ):
+            raise BookingConflictError()
+
+        booking.status = Booking.Status.CONFIRMED
+        booking.confirmed_at = timezone.now()
+        try:
+            with transaction.atomic():
+                booking.save(update_fields=["status", "confirmed_at", "updated_at"])
+        except IntegrityError:
+            raise BookingConflictError()
+
+        reject_conflicting_pending_bookings(
+            actor=actor,
+            service=booking.service,
+            date=booking.event_date,
+            exclude_booking_id=booking.pk,
+            reason="تم حجز هذه الخدمة لطلب آخر في نفس اليوم.",
+        )
+    return booking
