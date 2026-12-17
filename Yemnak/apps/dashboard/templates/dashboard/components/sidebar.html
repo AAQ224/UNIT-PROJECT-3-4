@@ -1,4 +1,6 @@
 
+{% with current_url=request.resolver_match.url_name|default:"" %}
+
 <aside class="admin-sidebar" id="admin-sidebar">
 
     <a href="{% url 'dashboard:index' %}"
@@ -10,6 +12,7 @@
 
     </a>
 
+
     <nav class="admin-navigation"
          aria-label="القائمة الإدارية">
 
@@ -17,47 +20,61 @@
             الإدارة
         </span>
 
-        <!-- Dashboard -->
+
+        <!-- ==================================
+             DASHBOARD
+        =================================== -->
 
         <a href="{% url 'dashboard:index' %}"
-           class="admin-nav-link {% if request.resolver_match.url_name == 'index' %}active{% endif %}">
+           class="admin-nav-link {% if current_url == 'index' %}active{% endif %}">
 
             <i class="bi bi-grid-1x2"></i>
+
             <span>نظرة عامة</span>
 
         </a>
 
 
-        <!-- Users -->
+        <!-- ==================================
+             USERS
+        =================================== -->
 
         <a href="{% url 'dashboard:users_list' %}"
-           class="admin-nav-link {% if request.resolver_match.url_name == 'users_list' or request.resolver_match.url_name == 'user_detail' or request.resolver_match.url_name == 'user_edit' %}active{% endif %}">
+           class="admin-nav-link {% if current_url|slice:':5' == 'user_' or current_url|slice:':6' == 'users_' %}active{% endif %}">
 
             <i class="bi bi-people"></i>
+
             <span>المستخدمون</span>
 
         </a>
 
 
-        <!-- Providers -->
+        <!-- ==================================
+             PROVIDERS
+        =================================== -->
 
         <a href="{% url 'dashboard:providers_list' %}"
-           class="admin-nav-link {% if request.resolver_match.url_name == 'providers_list' or request.resolver_match.url_name == 'provider_detail' %}active{% endif %}">
+           class="admin-nav-link {% if current_url|slice:':18' != 'provider_approvals' %}{% if current_url|slice:':9' == 'provider_' or current_url|slice:':10' == 'providers_' %}active{% endif %}{% endif %}">
 
             <i class="bi bi-shop"></i>
+
             <span>مزودو الخدمات</span>
 
         </a>
 
 
-        <!-- Provider Approvals -->
+        <!-- ==================================
+             PROVIDER APPROVALS
+        =================================== -->
 
-        <span class="admin-nav-link disabled">
+        <a href="{% url 'dashboard:provider_approvals' %}"
+           class="admin-nav-link {% if current_url|slice:':18' == 'provider_approvals' %}active{% endif %}">
 
             <i class="bi bi-patch-check"></i>
+
             <span>طلبات الاعتماد</span>
 
-        </span>
+        </a>
 
 
         <span class="admin-nav-label">
@@ -65,56 +82,74 @@
         </span>
 
 
-        <!-- Categories -->
+        <!-- ==================================
+             CATEGORIES
+        =================================== -->
 
         <a href="{% url 'dashboard:categories_list' %}"
-           class="admin-nav-link {% if request.resolver_match.url_name == 'categories_list' or request.resolver_match.url_name == 'category_detail' or request.resolver_match.url_name == 'category_create' or request.resolver_match.url_name == 'category_edit' or request.resolver_match.url_name == 'category_schema_edit' %}active{% endif %}">
+           class="admin-nav-link {% if current_url|slice:':9' == 'category_' or current_url|slice:':11' == 'categories_' %}active{% endif %}">
 
             <i class="bi bi-tags"></i>
+
             <span>التصنيفات</span>
 
         </a>
 
 
-        <!-- Services -->
+        <!-- ==================================
+             SERVICES
+        =================================== -->
 
-        <span class="admin-nav-link disabled">
+        <a href="{% url 'dashboard:services_list' %}"
+           class="admin-nav-link {% if current_url|slice:':8' == 'service_' or current_url|slice:':9' == 'services_' %}active{% endif %}">
 
             <i class="bi bi-box-seam"></i>
+
             <span>الخدمات</span>
 
-        </span>
+        </a>
 
 
-        <!-- Events -->
+        <!-- ==================================
+             EVENTS
+        =================================== -->
 
         <a href="{% url 'dashboard:events_list' %}"
-           class="admin-nav-link {% if request.resolver_match.url_name == 'events_list' or request.resolver_match.url_name == 'event_detail' %}active{% endif %}">
+           class="admin-nav-link {% if current_url|slice:':6' == 'event_' or current_url|slice:':7' == 'events_' %}active{% endif %}">
 
             <i class="bi bi-calendar-event"></i>
+
             <span>المناسبات</span>
 
         </a>
 
 
-        <!-- Bookings -->
+        <!-- ==================================
+             BOOKINGS
+        =================================== -->
 
-        <span class="admin-nav-link disabled">
+        <a href="{% url 'dashboard:bookings_list' %}"
+           class="admin-nav-link {% if current_url|slice:':8' == 'booking_' or current_url|slice:':9' == 'bookings_' %}active{% endif %}">
 
             <i class="bi bi-calendar-check"></i>
+
             <span>الحجوزات</span>
 
-        </span>
+        </a>
 
 
-        <!-- Reviews -->
+        <!-- ==================================
+             REVIEWS
+        =================================== -->
 
-        <span class="admin-nav-link disabled">
+        <a href="{% url 'dashboard:reviews_list' %}"
+           class="admin-nav-link {% if current_url|slice:':7' == 'review_' or current_url|slice:':8' == 'reviews_' %}active{% endif %}">
 
             <i class="bi bi-star"></i>
+
             <span>التقييمات</span>
 
-        </span>
+        </a>
 
 
         <span class="admin-nav-label">
@@ -122,12 +157,15 @@
         </span>
 
 
-        <!-- Notifications -->
+        <!-- ==================================
+             NOTIFICATIONS
+        =================================== -->
 
         <a href="{% url 'dashboard:notifications_list' %}"
-           class="admin-nav-link {% if request.resolver_match.url_name == 'notifications_list' or request.resolver_match.url_name == 'notification_send' or request.resolver_match.url_name == 'broadcasts_list' or request.resolver_match.url_name == 'broadcast_detail' %}active{% endif %}">
+           class="admin-nav-link {% if current_url|slice:':13' == 'notification_' or current_url|slice:':14' == 'notifications_' or current_url|slice:':10' == 'broadcast_' or current_url|slice:':11' == 'broadcasts_' %}active{% endif %}">
 
             <i class="bi bi-bell"></i>
+
             <span>الإشعارات</span>
 
             {% if unread_notifications_count %}
@@ -135,9 +173,13 @@
                 <small class="admin-nav-count">
 
                     {% if unread_notifications_count > 99 %}
+
                         99+
+
                     {% else %}
+
                         {{ unread_notifications_count }}
+
                     {% endif %}
 
                 </small>
@@ -147,29 +189,39 @@
         </a>
 
 
-        <!-- Reports -->
+        <!-- ==================================
+             REPORTS
+        =================================== -->
 
-        <span class="admin-nav-link disabled">
+        <a href="{% url 'dashboard:reports' %}"
+           class="admin-nav-link {% if current_url == 'reports' or current_url|slice:':7' == 'report_' or current_url|slice:':8' == 'reports_' %}active{% endif %}">
 
             <i class="bi bi-bar-chart"></i>
+
             <span>التقارير</span>
 
-        </span>
+        </a>
 
 
-        <!-- Settings -->
+        <!-- ==================================
+             SETTINGS
+        =================================== -->
 
-        <span class="admin-nav-link disabled">
+        <a href="{% url 'dashboard:settings' %}"
+           class="admin-nav-link {% if current_url == 'settings' or current_url|slice:':9' == 'settings_' %}active{% endif %}">
 
             <i class="bi bi-gear"></i>
+
             <span>الإعدادات</span>
 
-        </span>
+        </a>
 
     </nav>
 
 
-    <!-- Sidebar Footer -->
+    <!-- ======================================
+         SIDEBAR FOOTER
+    ======================================= -->
 
     <div class="admin-sidebar-bottom">
 
@@ -177,17 +229,21 @@
            class="admin-nav-link">
 
             <i class="bi bi-globe"></i>
+
             <span>زيارة الموقع</span>
 
         </a>
+
 
         <a href="{% url 'admin:index' %}"
            class="admin-nav-link">
 
             <i class="bi bi-terminal"></i>
+
             <span>Django Admin</span>
 
         </a>
+
 
         <form method="post"
               action="{% url 'accounts:logout' %}">
@@ -198,6 +254,7 @@
                     class="admin-nav-link admin-logout">
 
                 <i class="bi bi-box-arrow-right"></i>
+
                 <span>تسجيل الخروج</span>
 
             </button>
@@ -207,3 +264,5 @@
     </div>
 
 </aside>
+
+{% endwith %}

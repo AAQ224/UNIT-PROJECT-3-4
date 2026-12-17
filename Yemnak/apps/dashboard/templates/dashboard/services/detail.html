@@ -1,0 +1,2233 @@
+
+{% extends "dashboard/base.html" %}
+{% load static humanize %}
+
+{% block title %}
+تفاصيل الخدمة | يمناك
+{% endblock %}
+
+
+{% block content %}
+
+<link
+    rel="stylesheet"
+    href="{% static 'dashboard/css/service-detail.css' %}"
+>
+
+<script
+    src="{% static 'dashboard/js/service-detail.js' %}"
+    defer
+></script>
+
+
+<div class="service-detail-page">
+
+    <!-- ======================================
+         PAGE HEADING
+    ======================================= -->
+
+    <div class="admin-page-heading">
+
+        <div>
+
+            <span class="admin-eyebrow">
+                إدارة المنصة
+            </span>
+
+            <h1>تفاصيل الخدمة</h1>
+
+            <p>
+                مراجعة معلومات الخدمة وسلامة بياناتها
+                وحالة النشر والظهور للعملاء.
+            </p>
+
+        </div>
+
+        <div class="service-detail-actions">
+
+            <a href="{% url 'dashboard:services_list' %}"
+               class="admin-btn secondary">
+
+                <i class="bi bi-arrow-right"></i>
+                العودة للخدمات
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- ======================================
+         SERVICE PROFILE
+    ======================================= -->
+
+    <section class="admin-panel">
+
+        <div class="admin-user-profile">
+
+            {% with cover=service.cover_image %}
+
+                {% if cover and cover.image %}
+
+                    <img
+                        class="service-profile-cover"
+                        src="{{ cover.image.url }}"
+                        alt="{{ cover.alt_text|default:service.name }}"
+                    >
+
+                {% else %}
+
+                    <div class="service-profile-placeholder">
+
+                        <i class="bi {{ category.icon|default:'bi-box-seam' }}"></i>
+
+                    </div>
+
+                {% endif %}
+
+            {% endwith %}
+
+
+            <div class="admin-user-identity">
+
+                <h2>{{ service.name }}</h2>
+
+                <p>
+
+                    {{ provider.business_name }}
+
+                    —
+
+                    {{ category.name }}
+
+                    —
+
+                    <bdi dir="ltr">
+                        #{{ service.pk }}
+                    </bdi>
+
+                </p>
+
+                <div class="admin-user-badges">
+
+                    {% if service.status == "published" %}
+
+                        <span class="admin-status green">
+                            <i class="bi bi-check-circle"></i>
+                            منشورة
+                        </span>
+
+                    {% elif service.status == "draft" %}
+
+                        <span class="admin-status gold">
+                            <i class="bi bi-file-earmark-text"></i>
+                            مسودة
+                        </span>
+
+                    {% elif service.status == "archived" %}
+
+                        <span class="admin-status red">
+                            <i class="bi bi-archive"></i>
+                            مؤرشفة
+                        </span>
+
+                    {% else %}
+
+                        <span class="admin-status red">
+                            حالة غير معروفة
+                        </span>
+
+                    {% endif %}
+
+
+                    {% if service.is_publicly_visible %}
+
+                        <span class="admin-status green">
+                            <i class="bi bi-eye"></i>
+                            ظاهرة للعملاء
+                        </span>
+
+                    {% else %}
+
+                        <span class="admin-status red">
+                            <i class="bi bi-eye-slash"></i>
+                            غير ظاهرة للعملاء
+                        </span>
+
+                    {% endif %}
+
+
+                    <span class="admin-status gold">
+                        <i class="bi bi-shield-lock"></i>
+                        عرض إداري
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="service-detail-actions">
+
+                <a href="{% url 'dashboard:provider_detail' pk=provider.pk %}"
+                   class="admin-btn secondary">
+
+                    <i class="bi bi-shop"></i>
+                    عرض المزود
+
+                </a>
+
+                <a href="{% url 'dashboard:category_detail' pk=category.pk %}"
+                   class="admin-btn secondary">
+
+                    <i class="bi bi-tags"></i>
+                    عرض التصنيف
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="admin-detail-grid service-profile-grid">
+
+            <div class="admin-detail-item">
+
+                <span>رقم الخدمة</span>
+
+                <strong>
+                    <bdi dir="ltr">#{{ service.pk }}</bdi>
+                </strong>
+
+            </div>
+
+
+            <div class="admin-detail-item">
+
+                <span>اسم الخدمة</span>
+
+                <strong>{{ service.name }}</strong>
+
+            </div>
+
+
+            <div class="admin-detail-item">
+
+                <span>تاريخ الإنشاء</span>
+
+                <strong>
+                    <bdi dir="ltr">
+                        {{ service.created_at|date:"Y/m/d - H:i" }}
+                    </bdi>
+                </strong>
+
+            </div>
+
+
+            <div class="admin-detail-item">
+
+                <span>آخر تحديث</span>
+
+                <strong>
+                    <bdi dir="ltr">
+                        {{ service.updated_at|date:"Y/m/d - H:i" }}
+                    </bdi>
+                </strong>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================
+         SERVICE SUMMARY
+    ======================================= -->
+
+    <div class="admin-stats-grid">
+
+        <div class="admin-stat-card">
+
+            <div class="admin-stat-icon gold">
+                <i class="bi bi-cash-stack"></i>
+            </div>
+
+            <div>
+
+                <span>السعر الأساسي</span>
+
+                <h3>
+                    <bdi class="service-numeric-value">
+                        {{ formatted_price }}
+                    </bdi>
+                    ر.س
+                </h3>
+
+                <small>
+                    {{ service.get_pricing_unit_display }}
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <div class="admin-stat-card">
+
+            <div class="admin-stat-icon gold">
+                <i class="bi bi-people"></i>
+            </div>
+
+            <div>
+
+                <span>السعة المسجلة</span>
+
+                <h3>
+
+                    {% if service.capacity is not None %}
+
+                        {{ service.capacity|intcomma }}
+
+                    {% else %}
+
+                        —
+
+                    {% endif %}
+
+                </h3>
+
+                <small>
+
+                    {% if service.capacity is not None %}
+
+                        شخص
+
+                    {% else %}
+
+                        غير محددة
+
+                    {% endif %}
+
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <div class="admin-stat-card">
+
+            <div class="admin-stat-icon gold">
+                <i class="bi bi-images"></i>
+            </div>
+
+            <div>
+
+                <span>صور الخدمة</span>
+
+                <h3>{{ image_report.total_images }}</h3>
+
+                <small>
+                    من أصل {{ image_report.max_images }} صور
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <div class="admin-stat-card">
+
+            <div class="admin-stat-icon gold">
+                <i class="bi bi-stars"></i>
+            </div>
+
+            <div>
+
+                <span>مميزات الخدمة</span>
+
+                <h3>{{ features_report.count }}</h3>
+
+                <small>المميزات المسجلة</small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ======================================
+         DETAILS GRID
+    ======================================= -->
+
+    <div class="service-detail-grid">
+
+        <!-- ==================================
+             BASIC INFORMATION
+        =================================== -->
+
+        <section class="admin-panel">
+
+            <div class="admin-panel-header">
+
+                <div>
+
+                    <h2>
+                        <i class="bi bi-info-circle"></i>
+                        معلومات الخدمة
+                    </h2>
+
+                    <p>
+                        المعلومات الأساسية المسجلة بواسطة المزود.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="service-panel-body">
+
+                <div class="admin-detail-grid">
+
+                    <div class="admin-detail-item">
+
+                        <span>اسم الخدمة</span>
+
+                        <strong>{{ service.name }}</strong>
+
+                    </div>
+
+
+                    <div class="admin-detail-item">
+
+                        <span>التصنيف</span>
+
+                        <strong>{{ category.name }}</strong>
+
+                    </div>
+
+
+                    <div class="admin-detail-item">
+
+                        <span>حالة النشر</span>
+
+                        <strong>
+                            {{ service.get_status_display }}
+                        </strong>
+
+                    </div>
+
+
+                    <div class="admin-detail-item">
+
+                        <span>وحدة التسعير</span>
+
+                        <strong>
+                            {{ service.get_pricing_unit_display }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="service-content-section">
+
+                    <strong>وصف الخدمة</strong>
+
+                    {% if service.description %}
+
+                        <p class="service-description">{{ service.description }}</p>
+
+                    {% else %}
+
+                        <p class="service-muted">
+                            لا يوجد وصف مسجل للخدمة.
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================================
+             PUBLIC VISIBILITY
+        =================================== -->
+
+        <section class="admin-panel"
+                 id="service-visibility">
+
+            <div class="admin-panel-header">
+
+                <div>
+
+                    <h2>
+                        <i class="bi bi-eye"></i>
+                        الظهور للعملاء
+                    </h2>
+
+                    <p>
+                        شروط الظهور المعتمدة حاليًا.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="service-panel-body">
+
+                {% if service.is_publicly_visible %}
+
+                    <div class="service-notice success">
+
+                        <i class="bi bi-check-circle-fill"></i>
+
+                        <div>
+
+                            <strong>
+                                الخدمة ظاهرة للعملاء
+                            </strong>
+
+                            <p>
+                                تستوفي الخدمة شروط الظهور
+                                الحالية في المنصة.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="service-notice danger">
+
+                        <i class="bi bi-eye-slash"></i>
+
+                        <div>
+
+                            <strong>
+                                الخدمة غير ظاهرة للعملاء
+                            </strong>
+
+                            <p>
+                                لا تستوفي جميع شروط الظهور.
+                            </p>
+
+                            {% if visibility_reasons %}
+
+                                <ul>
+
+                                    {% for reason in visibility_reasons %}
+
+                                        <li>{{ reason }}</li>
+
+                                    {% endfor %}
+
+                                </ul>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+
+                <div class="service-condition-list">
+
+                    {% for condition in visibility_conditions %}
+
+                        <div class="service-condition-row">
+
+                            <div class="service-condition-label">
+
+                                <i class="bi {{ condition.icon }}"></i>
+
+                                {{ condition.label }}
+
+                            </div>
+
+                            {% if condition.passed %}
+
+                                <span class="admin-status green">
+                                    <i class="bi bi-check-circle"></i>
+                                    مستوفى
+                                </span>
+
+                            {% else %}
+
+                                <span class="admin-status red">
+                                    <i class="bi bi-x-circle"></i>
+                                    غير مستوفى
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================================
+             DYNAMIC FIELDS
+        =================================== -->
+
+        <section class="admin-panel service-panel-wide"
+                 id="service-dynamic-fields">
+
+            <div class="admin-panel-header">
+
+                <div>
+
+                    <h2>
+                        <i class="bi bi-list-check"></i>
+                        الحقول الديناميكية
+                    </h2>
+
+                    <p>
+                        تفاصيل الخدمة حسب مخطط تصنيف
+                        {{ category.name }}.
+                    </p>
+
+                </div>
+
+                {% if details_report.is_valid %}
+
+                    <span class="admin-status green">
+                        <i class="bi bi-shield-check"></i>
+                        البيانات صالحة لحالتها الحالية
+                    </span>
+
+                {% else %}
+
+                    <span class="admin-status red">
+                        <i class="bi bi-exclamation-circle"></i>
+                        توجد ملاحظات
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+
+            <div class="service-panel-body">
+
+                <!-- Schema Errors -->
+
+                {% if details_report.schema_errors %}
+
+                    <div class="service-notice danger">
+
+                        <i class="bi bi-exclamation-triangle"></i>
+
+                        <div>
+
+                            <strong>
+                                مخطط التصنيف غير صالح
+                            </strong>
+
+                            <ul>
+
+                                {% for error in details_report.schema_errors %}
+
+                                    <li>{{ error }}</li>
+
+                                {% endfor %}
+
+                            </ul>
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- Current Status Validation -->
+
+                {% if details_report.validation_errors %}
+
+                    <div class="service-notice danger">
+
+                        <i class="bi bi-x-circle"></i>
+
+                        <div>
+
+                            <strong>
+                                أخطاء في بيانات الخدمة
+                            </strong>
+
+                            <ul>
+
+                                {% for error in details_report.validation_errors %}
+
+                                    <li>{{ error }}</li>
+
+                                {% endfor %}
+
+                            </ul>
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- Publication Requirements -->
+
+                {% if details_report.meets_publication_requirements %}
+
+                    <div class="service-notice success">
+
+                        <i class="bi bi-check-circle-fill"></i>
+
+                        <div>
+
+                            <strong>
+                                متطلبات الحقول الإلزامية مكتملة
+                            </strong>
+
+                            <p>
+                                تفاصيل الخدمة مستوفية
+                                لقواعد التحقق المطلوبة عند النشر.
+                                لا يعني ذلك اعتماد المزود أو
+                                توفر الخدمة للحجز.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                {% elif details_report.publication_errors %}
+
+                    <div class="service-notice warning">
+
+                        <i class="bi bi-exclamation-triangle"></i>
+
+                        <div>
+
+                            <strong>
+                                تفاصيل الخدمة غير جاهزة للنشر
+                            </strong>
+
+                            <p>
+                                يجب معالجة الملاحظات التالية
+                                لاستيفاء متطلبات الحقول.
+                            </p>
+
+                            <ul>
+
+                                {% for error in details_report.publication_errors %}
+
+                                    <li>{{ error }}</li>
+
+                                {% endfor %}
+
+                            </ul>
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+
+                {% if details_report.schema_is_valid %}
+
+                    {% with stats=details_report.statistics %}
+
+                        <div class="service-metrics-grid">
+
+                            <div class="service-metric">
+
+                                <i class="bi bi-ui-checks"></i>
+
+                                <strong>
+                                    {{ stats.total_fields }}
+                                </strong>
+
+                                <span>إجمالي حقول التصنيف</span>
+
+                            </div>
+
+
+                            <div class="service-metric success">
+
+                                <i class="bi bi-check-circle"></i>
+
+                                <strong>
+                                    {{ stats.valid_fields }}
+                                </strong>
+
+                                <span>حقول مكتملة وصالحة</span>
+
+                            </div>
+
+
+                            <div class="service-metric">
+
+                                <i class="bi bi-exclamation-circle"></i>
+
+                                <strong>
+                                    {{ stats.missing_required_fields }}
+                                </strong>
+
+                                <span>حقول إلزامية ناقصة</span>
+
+                            </div>
+
+
+                            <div class="service-metric danger">
+
+                                <i class="bi bi-x-circle"></i>
+
+                                <strong>
+                                    {{ stats.invalid_fields|add:stats.unknown_fields }}
+                                </strong>
+
+                                <span>حقول غير صالحة أو غير معرفة</span>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="service-completion">
+
+                            <div class="service-completion-heading">
+
+                                <strong>
+                                    اكتمال جميع الحقول
+                                </strong>
+
+                                <bdi dir="ltr">
+                                    {{ stats.completion_percentage }}%
+                                </bdi>
+
+                            </div>
+
+                            <progress
+                                class="service-progress"
+                                value="{{ stats.completion_percentage }}"
+                                max="100"
+                                aria-label="نسبة اكتمال الحقول"
+                            >
+
+                                {{ stats.completion_percentage }}%
+
+                            </progress>
+
+                            <p class="service-muted">
+
+                                {{ stats.valid_fields }}
+                                من أصل
+                                {{ stats.total_fields }}
+                                حقول مكتملة وصالحة،
+
+                                منها
+                                {{ stats.required_fields }}
+                                حقول إلزامية
+                                و
+                                {{ stats.optional_fields }}
+                                حقول اختيارية.
+
+                            </p>
+
+                        </div>
+
+                    {% endwith %}
+
+
+                    <!-- Dynamic Field Cards -->
+
+                    {% if details_report.rows %}
+
+                        <div class="service-dynamic-field-grid">
+
+                            {% for field in details_report.rows %}
+
+                                <article class="service-dynamic-field {{ field.status }}">
+
+                                    <div class="service-dynamic-field-header">
+
+                                        <div class="service-dynamic-field-identity">
+
+                                            <strong>
+                                                {{ field.label }}
+                                            </strong>
+
+                                            <bdi class="service-field-code"
+                                                 dir="ltr">
+
+                                                {{ field.name }}
+
+                                            </bdi>
+
+                                        </div>
+
+
+                                        {% if field.status == "valid" %}
+
+                                            <span class="admin-status green">
+                                                <i class="bi bi-check-circle"></i>
+                                                مكتمل
+                                            </span>
+
+                                        {% elif field.status == "invalid" %}
+
+                                            <span class="admin-status red">
+                                                <i class="bi bi-x-circle"></i>
+                                                غير صالح
+                                            </span>
+
+                                        {% elif field.status == "missing_required" %}
+
+                                            <span class="admin-status gold">
+                                                إلزامي غير مكتمل
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="admin-status gold">
+                                                غير محدد
+                                            </span>
+
+                                        {% endif %}
+
+                                    </div>
+
+
+                                    {% if field.is_filled %}
+
+                                        <div class="service-field-value">{{ field.display_value }}</div>
+
+                                    {% else %}
+
+                                        <div class="service-field-value empty">
+
+                                            غير محدد
+
+                                        </div>
+
+                                    {% endif %}
+
+
+                                    {% if field.help %}
+
+                                        <p class="service-field-help">
+
+                                            {{ field.help }}
+
+                                        </p>
+
+                                    {% endif %}
+
+
+                                    <div class="service-field-meta">
+
+                                        {% if field.required %}
+
+                                            <span class="admin-status gold">
+                                                إلزامي
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="service-small-label">
+                                                اختياري
+                                            </span>
+
+                                        {% endif %}
+
+                                        <span class="service-small-label">
+
+                                            <i class="bi bi-code-slash"></i>
+
+                                            {{ field.kind_label }}
+
+                                        </span>
+
+                                    </div>
+
+
+                                    {% if field.errors %}
+
+                                        <ul class="service-field-errors">
+
+                                            {% for error in field.errors %}
+
+                                                <li>{{ error }}</li>
+
+                                            {% endfor %}
+
+                                        </ul>
+
+                                    {% endif %}
+
+                                </article>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="service-empty-state">
+
+                            <i class="bi bi-ui-checks"></i>
+
+                            <strong>
+                                لا توجد حقول ديناميكية
+                            </strong>
+
+                            <p>
+                                لم يتم تعريف حقول إضافية
+                                لهذا التصنيف.
+                            </p>
+
+                        </div>
+
+                    {% endif %}
+
+                {% endif %}
+
+
+                <!-- Unknown Fields -->
+
+                {% if details_report.unknown_fields %}
+
+                    <div class="service-unknown-fields">
+
+                        <div class="service-notice warning">
+
+                            <i class="bi bi-exclamation-triangle"></i>
+
+                            <div>
+
+                                <strong>
+                                    حقول غير معرفة في التصنيف
+                                </strong>
+
+                                <p>
+                                    توجد بيانات محفوظة لا تقابل
+                                    حقولاً في مخطط التصنيف الحالي.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        {% for field in details_report.unknown_fields %}
+
+                            <div class="service-unknown-field">
+
+                                <strong dir="ltr">
+
+                                    {{ field.name }}
+
+                                </strong>
+
+                                <p>{{ field.display_value }}</p>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+
+                <div class="service-info-note">
+
+                    <i class="bi bi-info-circle"></i>
+
+                    <div>
+
+                        يتم فحص البيانات باستخدام قواعد
+                        التحقق المعتمدة في تطبيق الخدمات.
+                        هذه الصفحة للعرض والتشخيص فقط،
+                        ولا تقوم بتعديل مخطط التصنيف
+                        أو بيانات الخدمة.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================================
+             SERVICE IMAGES
+        =================================== -->
+
+        <section class="admin-panel service-panel-wide"
+                 id="service-images">
+
+            <div class="admin-panel-header">
+
+                <div>
+
+                    <h2>
+                        <i class="bi bi-images"></i>
+                        معرض صور الخدمة
+                    </h2>
+
+                    <p>
+                        معاينة الصور وصورة الغلاف بالحجم الكامل.
+                    </p>
+
+                </div>
+
+                <span class="admin-status gold">
+
+                    {{ image_report.total_images }}
+
+                    /
+
+                    {{ image_report.max_images }}
+
+                    صور
+
+                </span>
+
+            </div>
+
+
+            <div class="service-panel-body"
+                 data-service-gallery>
+
+                <div class="service-gallery-summary">
+
+                    {% if image_report.has_explicit_cover %}
+
+                        <span class="admin-status green">
+                            <i class="bi bi-star-fill"></i>
+                            تم تحديد صورة الغلاف
+                        </span>
+
+                    {% elif image_report.has_effective_cover %}
+
+                        <span class="admin-status gold">
+                            <i class="bi bi-image"></i>
+                            استخدام أول صورة كغلاف تلقائي
+                        </span>
+
+                    {% else %}
+
+                        <span class="admin-status gold">
+                            لا يوجد غلاف
+                        </span>
+
+                    {% endif %}
+
+
+                    <span class="service-muted">
+
+                        المساحات المتبقية:
+
+                        {{ image_report.remaining_slots }}
+
+                    </span>
+
+                </div>
+
+
+                {% if image_report.exceeds_limit %}
+
+                    <div class="service-notice danger">
+
+                        <i class="bi bi-exclamation-triangle"></i>
+
+                        <div>
+
+                            <strong>
+                                تم تجاوز الحد الأقصى للصور
+                            </strong>
+
+                            <p>
+                                عدد الصور المسجلة أكبر من
+                                الحد المعتمد لكل خدمة.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+
+                {% if image_report.images %}
+
+                    <!-- Main Cover Image -->
+
+                    {% for image in image_report.images %}
+
+                        {% if image.is_effective_cover and image.url %}
+
+                            <div class="service-gallery-main">
+
+                                <a
+                                    href="{{ image.url }}"
+                                    data-gallery-open
+                                    data-image-id="{{ image.id }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label="تكبير صورة الغلاف"
+                                >
+
+                                    <img
+                                        src="{{ image.url }}"
+                                        alt="{{ image.alt_text }}"
+                                        loading="lazy"
+                                    >
+
+                                </a>
+
+                                <span class="service-gallery-main-label">
+
+                                    <i class="bi bi-star-fill"></i>
+
+                                    {% if image.is_cover %}
+
+                                        صورة الغلاف الرئيسية
+
+                                    {% else %}
+
+                                        الغلاف التلقائي
+
+                                    {% endif %}
+
+                                </span>
+
+                                <div class="service-gallery-main-footer">
+
+                                    {{ image.alt_text }}
+
+                                </div>
+
+                            </div>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+
+                    <!-- Gallery Images -->
+
+                    <div class="service-gallery-grid">
+
+                        {% for image in image_report.images %}
+
+                            <article class="service-gallery-item {% if image.is_effective_cover %}effective-cover{% endif %}">
+
+                                {% if image.url %}
+
+                                    <a
+                                        class="service-gallery-link"
+                                        href="{{ image.url }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-gallery-open
+                                        data-gallery-item
+                                        data-image-id="{{ image.id }}"
+                                        data-image-alt="{{ image.alt_text }}"
+                                        aria-label="تكبير {{ image.alt_text }}"
+                                    >
+
+                                        <img
+                                            src="{{ image.url }}"
+                                            alt="{{ image.alt_text }}"
+                                            loading="lazy"
+                                        >
+
+                                        <span class="service-gallery-zoom">
+
+                                            <i class="bi bi-arrows-fullscreen"></i>
+
+                                        </span>
+
+                                    </a>
+
+                                {% else %}
+
+                                    <div class="service-empty-state">
+
+                                        <i class="bi bi-image"></i>
+
+                                        <strong>
+                                            ملف الصورة غير محدد
+                                        </strong>
+
+                                    </div>
+
+                                {% endif %}
+
+
+                                {% if image.is_effective_cover %}
+
+                                    <span class="service-gallery-item-label">
+
+                                        <i class="bi bi-star-fill"></i>
+
+                                        {% if image.is_cover %}
+
+                                            الغلاف
+
+                                        {% else %}
+
+                                            غلاف تلقائي
+
+                                        {% endif %}
+
+                                    </span>
+
+                                {% endif %}
+
+
+                                <div class="service-gallery-item-info">
+
+                                    <strong>{{ image.alt_text }}</strong>
+
+                                    <span class="service-small-label">
+
+                                        الترتيب: {{ image.order }}
+
+                                        —
+
+                                        #{{ image.id }}
+
+                                    </span>
+
+                                    <span class="service-small-label">
+
+                                        {{ image.created_at|date:"Y/m/d" }}
+
+                                    </span>
+
+                                </div>
+
+                            </article>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% else %}
+
+                    <div class="service-empty-state">
+
+                        <i class="bi bi-images"></i>
+
+                        <strong>
+                            لا توجد صور للخدمة
+                        </strong>
+
+                        <p>
+                            لم يضف المزود أي صور لهذه الخدمة.
+                            ستظهر الصور هنا بعد إضافتها.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+
+                <div class="service-info-note">
+
+                    <i class="bi bi-shield-lock"></i>
+
+                    <div>
+
+                        يمكن للأدمن معاينة الصور فقط.
+                        إدارة الصور وتغيير الغلاف
+                        من مسؤوليات مزود الخدمة.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================================
+             RELATED PROVIDER
+        =================================== -->
+
+        <section class="admin-panel">
+
+            <div class="admin-panel-header">
+
+                <div>
+
+                    <h2>
+                        <i class="bi bi-shop"></i>
+                        مزود الخدمة
+                    </h2>
+
+                    <p>
+                        المزود المسؤول عن تقديم الخدمة.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="service-panel-body">
+
+                <div class="service-related-card">
+
+                    <div class="service-related-icon">
+                        <i class="bi bi-shop"></i>
+                    </div>
+
+                    <div class="service-related-info">
+
+                        <strong>
+                            {{ provider.business_name }}
+                        </strong>
+
+                        <small class="service-muted">
+
+                            {{ provider.city|default:"مدينة غير محددة" }}
+
+                            —
+
+                            <bdi dir="ltr">
+                                #{{ provider.pk }}
+                            </bdi>
+
+                        </small>
+
+                        <div class="service-related-badges">
+
+                            {% if provider.verification_status == "approved" %}
+
+                                <span class="admin-status green">
+
+                                    <i class="bi bi-patch-check"></i>
+                                    معتمد
+
+                                </span>
+
+                            {% elif provider.verification_status == "pending" %}
+
+                                <span class="admin-status gold">
+                                    قيد المراجعة
+                                </span>
+
+                            {% else %}
+
+                                <span class="admin-status red">
+                                    غير معتمد
+                                </span>
+
+                            {% endif %}
+
+
+                            {% if provider.status == "active" %}
+
+                                <span class="admin-status green">
+                                    نشط
+                                </span>
+
+                            {% else %}
+
+                                <span class="admin-status red">
+                                    غير نشط
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                    <a href="{% url 'dashboard:provider_detail' pk=provider.pk %}"
+                       class="admin-btn secondary">
+
+                        التفاصيل
+                        <i class="bi bi-chevron-left"></i>
+
+                    </a>
+
+                </div>
+
+
+                <div class="admin-detail-grid">
+
+                    <div class="admin-detail-item">
+
+                        <span>اسم المستخدم</span>
+
+                        <strong>
+                            {{ provider.user.username }}
+                        </strong>
+
+                    </div>
+
+                    <div class="admin-detail-item">
+
+                        <span>حالة الحساب</span>
+
+                        <strong>
+
+                            {% if provider.user.is_active %}
+
+                                حساب نشط
+
+                            {% else %}
+
+                                حساب معطل
+
+                            {% endif %}
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================================
+             RELATED CATEGORY
+        =================================== -->
+
+        <section class="admin-panel">
+
+            <div class="admin-panel-header">
+
+                <div>
+
+                    <h2>
+                        <i class="bi bi-tags"></i>
+                        تصنيف الخدمة
+                    </h2>
+
+                    <p>
+                        التصنيف المرتبط بالخدمة ومخطط حقوله.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="service-panel-body">
+
+                <div class="service-related-card">
+
+                    <div class="service-related-icon">
+
+                        <i class="bi {{ category.icon|default:'bi-grid' }}"></i>
+
+                    </div>
+
+                    <div class="service-related-info">
+
+                        <strong>{{ category.name }}</strong>
+
+                        <small class="service-muted">
+
+                            <bdi dir="ltr">
+                                {{ category.slug }}
+                            </bdi>
+
+                        </small>
+
+                        {% if category.is_active %}
+
+                            <span class="admin-status green">
+
+                                <i class="bi bi-check-circle"></i>
+                                تصنيف مفعل
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="admin-status red">
+
+                                <i class="bi bi-slash-circle"></i>
+                                تصنيف معطل
+
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                    <a href="{% url 'dashboard:category_detail' pk=category.pk %}"
+                       class="admin-btn secondary">
+
+                        التفاصيل
+                        <i class="bi bi-chevron-left"></i>
+
+                    </a>
+
+                </div>
+
+
+                <div class="admin-detail-grid">
+
+                    <div class="admin-detail-item">
+
+                        <span>حقول مخطط التصنيف</span>
+
+                        <strong>
+
+                            {{ category.fields_schema|length }}
+
+                            حقل
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="admin-detail-item">
+
+                        <span>الحقول المسجلة في الخدمة</span>
+
+                        <strong>
+
+                            {{ service.details|length }}
+
+                            حقل
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================================
+             SERVICE FEATURES
+        =================================== -->
+
+        <section class="admin-panel">
+
+            <div class="admin-panel-header">
+
+                <div>
+
+                    <h2>
+                        <i class="bi bi-stars"></i>
+                        مميزات الخدمة
+                    </h2>
+
+                    <p>
+                        المميزات والإضافات التي يقدمها المزود.
+                    </p>
+
+                </div>
+
+                <span class="admin-status gold">
+
+                    {{ features_report.count }}
+
+                    ميزة
+
+                </span>
+
+            </div>
+
+
+            <div class="service-panel-body">
+
+                {% if features_report.errors %}
+
+                    <div class="service-notice danger">
+
+                        <i class="bi bi-exclamation-circle"></i>
+
+                        <div>
+
+                            <strong>
+                                توجد ملاحظات على المميزات
+                            </strong>
+
+                            <ul>
+
+                                {% for error in features_report.errors %}
+
+                                    <li>{{ error }}</li>
+
+                                {% endfor %}
+
+                            </ul>
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+
+                {% if features_report.features %}
+
+                    <ul class="service-feature-list">
+
+                        {% for feature in features_report.features %}
+
+                            <li>
+
+                                <i class="bi bi-stars"></i>
+
+                                {{ feature }}
+
+                            </li>
+
+                        {% endfor %}
+
+                    </ul>
+
+                {% else %}
+
+                    <div class="service-empty-state">
+
+                        <i class="bi bi-stars"></i>
+
+                        <strong>
+                            لا توجد مميزات مضافة
+                        </strong>
+
+                        <p>
+                            لم يسجل المزود مميزات إضافية.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================================
+             TERMS
+        =================================== -->
+
+        <section class="admin-panel">
+
+            <div class="admin-panel-header">
+
+                <div>
+
+                    <h2>
+                        <i class="bi bi-file-earmark-text"></i>
+                        الشروط والأحكام
+                    </h2>
+
+                    <p>
+                        الشروط الخاصة بالحجز والإلغاء.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="service-panel-body">
+
+                <div class="service-terms-item">
+
+                    <h3>
+
+                        <i class="bi bi-calendar-check"></i>
+                        شروط الحجز
+
+                    </h3>
+
+                    {% if service.booking_terms %}
+
+                        <p class="service-description">{{ service.booking_terms }}</p>
+
+                    {% else %}
+
+                        <p class="service-muted">
+                            لم يتم تحديد شروط حجز خاصة بالخدمة.
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+
+                <div class="service-terms-item">
+
+                    <h3>
+
+                        <i class="bi bi-calendar-x"></i>
+                        شروط الإلغاء
+
+                    </h3>
+
+                    {% if service.cancellation_terms %}
+
+                        <p class="service-description">{{ service.cancellation_terms }}</p>
+
+                    {% else %}
+
+                        <p class="service-muted">
+                            لم يتم تحديد شروط إلغاء خاصة بالخدمة.
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================================
+             LOCATION AND COVERAGE
+        =================================== -->
+
+        <section class="admin-panel"
+                 id="service-location">
+
+            <div class="admin-panel-header">
+
+                <div>
+
+                    <h2>
+                        <i class="bi bi-geo-alt"></i>
+                        الموقع والتغطية
+                    </h2>
+
+                    <p>
+                        موقع تقديم الخدمة ونطاق التغطية.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="service-panel-body">
+
+                <div class="admin-detail-grid">
+
+                    <div class="admin-detail-item">
+
+                        <span>المدينة</span>
+
+                        <strong>
+                            {{ service.city|default:"غير محددة" }}
+                        </strong>
+
+                    </div>
+
+
+                    <div class="admin-detail-item">
+
+                        <span>نطاق التغطية</span>
+
+                        <strong>
+
+                            {% if service.coverage_radius_km is not None %}
+
+                                {{ service.coverage_radius_km }}
+
+                                كم
+
+                            {% else %}
+
+                                غير محدد
+
+                            {% endif %}
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="admin-detail-item">
+
+                        <span>خط العرض</span>
+
+                        <strong>
+
+                            <bdi class="service-numeric-value">
+
+                                {{ formatted_latitude }}
+
+                            </bdi>
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="admin-detail-item">
+
+                        <span>خط الطول</span>
+
+                        <strong>
+
+                            <bdi class="service-numeric-value">
+
+                                {{ formatted_longitude }}
+
+                            </bdi>
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="service-content-section">
+
+                    <strong>العنوان</strong>
+
+                    <p class="service-description">{{ service.address|default:"لم يتم تسجيل عنوان للخدمة." }}</p>
+
+                </div>
+
+
+                <div class="service-content-section">
+
+                    {% if service.latitude is not None and service.longitude is not None %}
+
+                        <span class="admin-status green">
+
+                            <i class="bi bi-geo-alt-fill"></i>
+                            الإحداثيات مسجلة
+
+                        </span>
+
+                    {% else %}
+
+                        <span class="admin-status gold">
+
+                            <i class="bi bi-geo-alt"></i>
+                            الإحداثيات غير مكتملة
+
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+
+                <div class="service-info-note">
+
+                    <i class="bi bi-map"></i>
+
+                    <div>
+
+                        عرض الخريطة وحساب المسافات والمسارات
+                        ضمن مرحلة تكامل الخرائط A11.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================================
+             SERVICE AVAILABILITY
+        =================================== -->
+
+        <section class="admin-panel"
+                 id="service-availability">
+
+            <div class="admin-panel-header">
+
+                <div>
+
+                    <h2>
+                        <i class="bi bi-calendar-week"></i>
+                        توفر الخدمة
+                    </h2>
+
+                    <p>
+                        ملخص سجلات التوفر المسجلة بواسطة المزود.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="service-panel-body">
+
+                <div class="service-availability-grid">
+
+                    <div class="service-availability-card">
+
+                        <i class="bi bi-calendar3"></i>
+
+                        <strong>
+                            {{ availability_statistics.total_dates }}
+                        </strong>
+
+                        <span>إجمالي التواريخ</span>
+
+                    </div>
+
+
+                    <div class="service-availability-card available">
+
+                        <i class="bi bi-calendar-check"></i>
+
+                        <strong>
+                            {{ availability_statistics.available_dates }}
+                        </strong>
+
+                        <span>تواريخ متاحة</span>
+
+                    </div>
+
+
+                    <div class="service-availability-card blocked">
+
+                        <i class="bi bi-calendar-x"></i>
+
+                        <strong>
+                            {{ availability_statistics.blocked_dates }}
+                        </strong>
+
+                        <span>تواريخ محظورة</span>
+
+                    </div>
+
+                </div>
+
+
+                {% if not availability_statistics.total_dates %}
+
+                    <div class="service-empty-state">
+
+                        <i class="bi bi-calendar-minus"></i>
+
+                        <strong>
+                            لا توجد سجلات توفر
+                        </strong>
+
+                        <p>
+                            لم يسجل المزود تواريخ متاحة
+                            أو محظورة لهذه الخدمة.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+
+                <div class="service-info-note">
+
+                    <i class="bi bi-info-circle"></i>
+
+                    <div>
+
+                        تشمل الإحصائيات جميع التواريخ
+                        المسجلة، بما فيها التواريخ السابقة.
+                        لا تعني بالضرورة إمكانية الحجز،
+                        ولا تتضمن تعارضات الحجوزات المؤكدة.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <!-- ======================================
+         ADMIN READ ONLY
+    ======================================= -->
+
+    <section class="admin-panel service-admin-readonly">
+
+        <div class="admin-panel-header">
+
+            <div>
+
+                <h2>
+                    <i class="bi bi-shield-lock"></i>
+                    الرقابة الإدارية
+                </h2>
+
+                <p>
+                    الصلاحيات الحالية لمدير المنصة.
+                </p>
+
+            </div>
+
+            <span class="admin-status gold">
+                <i class="bi bi-lock"></i>
+                للعرض فقط
+            </span>
+
+        </div>
+
+
+        <div class="service-panel-body">
+
+            <div class="service-info-note">
+
+                <i class="bi bi-shield-check"></i>
+
+                <div>
+
+                    تتيح هذه الصفحة للأدمن مراجعة
+                    بيانات الخدمة والتحقق من سلامتها
+                    ومتابعة حالة النشر والظهور،
+                    دون تعديل الأسعار أو الوصف
+                    أو الصور أو حالة النشر.
+
+                    تتم إضافة إجراءات الرقابة الإدارية
+                    بعد اعتماد آلية الإيقاف الإداري
+                    والتنسيق مع تطبيق المزودين.
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================
+         IMAGE VIEWER DIALOG
+    ======================================= -->
+
+    <dialog
+        class="service-gallery-dialog"
+        id="service-gallery-dialog"
+        aria-labelledby="service-gallery-dialog-title"
+    >
+
+        <div class="service-gallery-dialog-inner">
+
+            <div class="service-gallery-dialog-header">
+
+                <h2 id="service-gallery-dialog-title">
+
+                    <i class="bi bi-images"></i>
+
+                    معاينة صور الخدمة
+
+                </h2>
+
+                <button
+                    type="button"
+                    class="service-gallery-dialog-close"
+                    data-gallery-close
+                    aria-label="إغلاق معرض الصور"
+                    autofocus
+                >
+
+                    <i class="bi bi-x-lg"></i>
+
+                </button>
+
+            </div>
+
+
+            <img
+                class="service-gallery-dialog-image"
+                data-gallery-viewer-image
+                alt="صورة الخدمة"
+            >
+
+
+            <div
+                class="service-gallery-dialog-caption"
+                data-gallery-caption
+            >
+            </div>
+
+
+            <div class="service-gallery-dialog-controls">
+
+                <button
+                    type="button"
+                    class="service-gallery-nav-button"
+                    data-gallery-previous
+                    aria-label="الصورة السابقة"
+                >
+
+                    <i class="bi bi-chevron-right"></i>
+
+                </button>
+
+
+                <span
+                    class="service-gallery-dialog-counter"
+                    data-gallery-counter
+                    dir="ltr"
+                    aria-live="polite"
+                >
+
+                    0 / 0
+
+                </span>
+
+
+                <button
+                    type="button"
+                    class="service-gallery-nav-button"
+                    data-gallery-next
+                    aria-label="الصورة التالية"
+                >
+
+                    <i class="bi bi-chevron-left"></i>
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </dialog>
+
+</div>
+
+{% endblock %}

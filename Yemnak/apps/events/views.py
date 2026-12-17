@@ -9,6 +9,7 @@ from apps.accounts.decorators import customer_required
 from .forms import EventForm 
 from .journey_forms import JourneyDetailsForm, JourneyLocationForm
 from .models import Event, EventNeed, NEEDS_BY_EVENT_TYPE
+from .needs import ensure_event_needs
 
 
 @customer_required
@@ -26,6 +27,7 @@ def start_journey(request, occasion_slug):
             event = form.save(commit=False)
             event.owner = request.user
             event.save()
+            ensure_event_needs(event)
 
             messages.success(request, "تم حفظ تفاصيل مناسبتك.")
             return redirect("events:journey_location", pk=event.pk)
@@ -51,6 +53,7 @@ def journey_location(request, pk):
 
         if form.is_valid():
             form.save()
+            ensure_event_needs(event)
             messages.success(request, "تم حفظ موقع المناسبة.")
             return redirect("events:journey_needs", pk=event.pk)
     else:
@@ -74,14 +77,12 @@ def journey_needs(request, pk):
     event = get_object_or_404(Event, pk=pk, owner=request.user)
 
     categories = NEEDS_BY_EVENT_TYPE.get(event.event_type, [])
-
-    for category in categories:
-        EventNeed.objects.get_or_create(event=event, category=category)
-
-    needs = event.needs.filter(category__in=categories)
     valid_statuses = [value for value, label in EventNeed.STATUS_CHOICES]
 
     if request.method == "POST":
+        ensure_event_needs(event)
+        needs = event.needs.filter(category__in=categories)
+
         for need in needs:
             status = request.POST.get(f"need_{need.pk}")
 
@@ -91,6 +92,8 @@ def journey_needs(request, pk):
 
         messages.success(request, "تم حفظ احتياجات المناسبة.")
         return redirect("events:event_detail", pk=event.pk)
+
+    needs = event.needs.filter(category__in=categories)
 
     context = {
         "event": event,
@@ -158,6 +161,7 @@ def event_create(request):
             event = form.save(commit=False)
             event.owner = request.user
             event.save()
+            ensure_event_needs(event)
             messages.success(request, "تمت إضافة المناسبة بنجاح.")
             return redirect("events:event_list")
     else:
@@ -172,6 +176,7 @@ def event_update(request, pk):
         form = EventForm(request.POST, instance=event)
         if form.is_valid():
             form.save()
+            ensure_event_needs(event)
             messages.success(request, "تم تعديل المناسبة بنجاح.")
             return redirect("events:event_list")
     else:

@@ -115,17 +115,38 @@ NEEDS_BY_EVENT_TYPE = {
 }
 
 
+class EventService(models.Model):
+    event = models.ForeignKey(
+        "events.Event",
+        on_delete=models.CASCADE,
+        related_name="selected_services",
+    )
+    service = models.ForeignKey(
+        "services.Service",
+        on_delete=models.CASCADE,
+        related_name="event_selections",
+    )
+    quantity = models.PositiveIntegerField(default=1)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["event", "service"],
+                name="unique_event_selected_service",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(quantity__gte=1),
+                name="event_service_quantity_gte_1",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.event_id} - {self.service_id}"
 
 
 
 
-NEED_CATEGORY_SLUGS = {
-    "venue": ["wedding-halls", "chalets"],
-    "hospitality": ["hospitality"],
-    "photography": ["photography"],
-    "catering": ["catering"],
-    "folk_band": ["folk-entertainment"],
-    "decoration": ["decor"],
-    "flowers": ["flowers-gifts"],
-    "sound_lighting": ["sound-lighting"],
-}
+
+
