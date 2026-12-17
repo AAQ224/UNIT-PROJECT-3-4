@@ -89,17 +89,62 @@ class ProfileSavingTests(TestCase):
             ProviderProfile.objects.get(user=self.user).business_name, "اسم جديد"
         )
 
-    def test_edit_does_not_change_admin_decision(self):
+    def approve(self, submitted=True):
+        from django.utils import timezone
         self.client.post(self.url, form_data())
         ProviderProfile.objects.filter(user=self.user).update(
-            verification_status=ProviderProfile.Verification.APPROVED
+            verification_status=ProviderProfile.Verification.APPROVED,
+            verification_submitted_at=timezone.now() if submitted else None,
         )
-        self.client.post(self.url, form_data(business_name="اسم جديد"))
+
+    def test_non_material_edit_keeps_approval(self):
+        self.approve()
+        self.client.post(
+            self.url, form_data(description="New description", coverage_radius_km=40)
+        )
         profile = ProviderProfile.objects.get(user=self.user)
-        self.assertEqual(profile.business_name, "اسم جديد")
+        self.assertEqual(profile.description, "New description")
         self.assertEqual(
             profile.verification_status, ProviderProfile.Verification.APPROVED
         )
+        self.assertIsNotNone(profile.verification_submitted_at)
+
+    def test_material_edit_resets_approved_profile(self):
+        for field, value in (
+            ("business_name", "New Name"),
+            ("phone", "0598765432"),
+            ("address", "New address 5"),
+            ("website", "https://example.com"),
+        ):
+            with self.subTest(field=field):
+                self.approve()
+                self.client.post(self.url, form_data(**{field: value}))
+                profile = ProviderProfile.objects.get(user=self.user)
+                self.assertEqual(
+                    profile.verification_status, ProviderProfile.Verification.PENDING
+                )
+                self.assertIsNone(profile.verification_submitted_at)
+
+    def test_material_edit_clears_submitted_pending(self):
+        self.approve()
+        ProviderProfile.objects.filter(user=self.user).update(
+            verification_status=ProviderProfile.Verification.PENDING
+        )
+        self.client.post(self.url, form_data(phone="0598765432"))
+        profile = ProviderProfile.objects.get(user=self.user)
+        self.assertIsNone(profile.verification_submitted_at)
+
+    def test_draft_edit_stays_draft(self):
+        self.approve(submitted=False)
+        ProviderProfile.objects.filter(user=self.user).update(
+            verification_status=ProviderProfile.Verification.PENDING
+        )
+        self.client.post(self.url, form_data(phone="0598765432"))
+        profile = ProviderProfile.objects.get(user=self.user)
+        self.assertEqual(
+            profile.verification_status, ProviderProfile.Verification.PENDING
+        )
+        self.assertIsNone(profile.verification_submitted_at)
 
     def test_invalid_post_saves_nothing(self):
         response = self.client.post(self.url, form_data(phone="123"))

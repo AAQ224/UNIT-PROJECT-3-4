@@ -23,6 +23,27 @@ DATA_FIELDS = (
 )
 
 
+# Changing these fields sends verification back to pending (contract 12.2).
+MATERIAL_FIELDS = frozenset({
+    "business_name", "phone", "public_email", "instagram", "x_url",
+    "website", "city", "address", "latitude", "longitude",
+})
+
+
+def reset_verification_if_material(provider, changed_fields):
+    """Reset to pending and clear submitted_at if a material field changed.
+
+    Modifies the object only (no save). Returns True when a reset happened.
+    """
+    if not MATERIAL_FIELDS.intersection(changed_fields):
+        return False
+    if get_verification_state(provider) == DRAFT:
+        return False
+    provider.verification_status = Verification.PENDING
+    provider.verification_submitted_at = None
+    return True
+
+
 def get_verification_state(provider):
     """draft: مسودة، submitted: مقدّم وينتظر القرار، approved، rejected."""
     if provider.verification_status == Verification.APPROVED:
