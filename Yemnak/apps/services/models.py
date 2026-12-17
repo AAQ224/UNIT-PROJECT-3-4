@@ -146,15 +146,9 @@ class Service(models.Model):
                 raise ValidationError({"details": error.messages})
 
     def has_bookings(self):
-        """هل ترتبط بهذه الخدمة سجلات أخرى (مثل الحجوزات)؟ تُكتشف العلاقات تلقائياً."""
-        own = (ServiceImage, ServiceAvailability)
-        for rel in self._meta.related_objects:
-            if not rel.one_to_many or rel.related_model in own:
-                continue
-            accessor = rel.get_accessor_name()
-            if accessor and getattr(self, accessor).exists():
-                return True
-        return False
+        """هل للخدمة حجوزات فعلية؟ يُحسب accessor الحجوزات فقط (العقد §5.3)."""
+        manager = getattr(self, "bookings", None)
+        return manager is not None and manager.exists()
 
     @property
     def cover_image(self):
