@@ -16,7 +16,7 @@
 
         <div class="journey-section">
             <h3>تفاصيل المناسبة</h3>
-            <p>التاريخ: {{ event.date|date:"Y/m/d" }}</p>
+            <p>التاريخ: {{ review_date|date:"Y/m/d" }}</p>
             <p>المدينة: {{ payload.city|default:"غير محددة" }}</p>
             <p>عدد الضيوف: {{ payload.guests_count }}</p>
             {% if payload.venue.venue_name %}
@@ -35,7 +35,7 @@
                     <span>الكمية: {{ item.quantity }}</span>
                     <span>
                         السعر: {{ item.unit_price|floatformat:2 }} ر.س
-                        {{ item.service.get_pricing_unit_display }}
+                        {{ item.pricing_unit_label }}
                     </span>
                     <span>الإجمالي: {{ item.total_price|floatformat:2 }} ر.س</span>
                     {% if item.cancellation_terms %}
