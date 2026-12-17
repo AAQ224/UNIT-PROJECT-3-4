@@ -27,4 +27,9 @@ urlpatterns = [
         views.journey_services,
         name="journey_services",
     ),
+        path(
+        "<int:pk>/journey/review/",
+        views.journey_review,
+        name="journey_review",
+    ),
 ]

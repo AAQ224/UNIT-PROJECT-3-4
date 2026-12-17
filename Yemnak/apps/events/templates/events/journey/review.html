@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}موقع المناسبة | يمناك{% endblock %}
+{% block title %}مراجعة الطلب | يمناك{% endblock %}
 
 {% block content %}
 
@@ -9,68 +9,76 @@
     <div class="container journey">
 
         <div class="section-heading">
-
-            <span class="section-eyebrow">الخطوة 2 من 5</span>
-
-            <h2>موقع {{ event.title }}</h2>
-
-            <p>وين تبي تسوي مناسبتك؟ تقدر تغيّره لاحقاً.</p>
-
+            <span class="section-eyebrow">الخطوة 5 من 5</span>
+            <h2>مراجعة طلبات {{ event.title }}</h2>
+            <p>راجع كل شي قبل الإرسال. الطلبات تنرسل للمزودين وتنتظر موافقتهم.</p>
         </div>
 
-        <form method="post" novalidate>
+        <div class="journey-section">
+            <h3>تفاصيل المناسبة</h3>
+            <p>التاريخ: {{ event.date|date:"Y/m/d" }}</p>
+            <p>المدينة: {{ payload.city|default:"غير محددة" }}</p>
+            <p>عدد الضيوف: {{ payload.guests_count }}</p>
+            {% if payload.venue.venue_name %}
+            <p>القاعة: {{ payload.venue.venue_name }}</p>
+            {% endif %}
+            <p>الموقع: {{ payload.venue.venue_location }}</p>
+        </div>
 
+        <div class="journey-section">
+            <h3>الخدمات المطلوبة</h3>
+            <ul class="journey-selected">
+                {% for item in items %}
+                <li>
+                    <strong>{{ item.service.name }}</strong>
+                    <span>{{ item.service.provider.business_name }}</span>
+                    <span>الكمية: {{ item.quantity }}</span>
+                    <span>
+                        السعر: {{ item.unit_price|floatformat:2 }} ر.س
+                        {{ item.service.get_pricing_unit_display }}
+                    </span>
+                    <span>الإجمالي: {{ item.total_price|floatformat:2 }} ر.س</span>
+                    {% if item.cancellation_terms %}
+                    <p>شروط الإلغاء: {{ item.cancellation_terms }}</p>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="journey-summary">
+            <h3>المجموع</h3>
+            <p>الإجمالي: {{ payload.total|floatformat:2 }} ر.س</p>
+            {% if payload.budget %}
+            <p>ميزانيتك: {{ payload.budget|floatformat:2 }} ر.س</p>
+            {% endif %}
+        </div>
+
+        <form method="post" action="{% url 'bookings:submit' event.pk %}">
             {% csrf_token %}
+            <input type="hidden" name="submission_id" value="{{ submission_id }}">
+            <input type="hidden" name="review_token" value="{{ review_token }}">
+            <input type="hidden" name="acknowledged_token" value="{{ acknowledged_token }}">
 
-            <fieldset class="form-group">
-
-                <legend>{{ form.venue_choice.label }}</legend>
-
-                {% for radio in form.venue_choice %}
-
-                    <label for="{{ radio.id_for_label }}">
-                        {{ radio.tag }}
-                        {{ radio.choice_label }}
-                    </label>
-
-                {% endfor %}
-
-                {% for error in form.venue_choice.errors %}
-                    <p class="field-error">{{ error }}</p>
-                {% endfor %}
-
-            </fieldset>
-
-            <div class="form-group">
-
-                <label for="{{ form.location.id_for_label }}">
-                    {{ form.location.label }}
+            {% if payload.is_over_budget %}
+            <div class="journey-warning">
+                <p>المجموع يتجاوز ميزانيتك.</p>
+                <label>
+                    <input type="checkbox" name="acknowledge_over_budget">
+                    أقرّ بأن المجموع يتجاوز ميزانيتي وأرغب بإرسال الطلبات
                 </label>
-
-                {{ form.location }}
-
-                <p class="field-help">{{ form.location.help_text }}</p>
-
-                {% for error in form.location.errors %}
-                    <p class="field-error">{{ error }}</p>
-                {% endfor %}
-
             </div>
+            {% endif %}
 
             <div class="journey-actions">
-
-                <button type="submit" class="btn btn-primary">
-                    حفظ والمتابعة
-                    <i class="bi bi-arrow-left"></i>
-                </button>
-
-                <a href="{% url 'events:event_detail' event.pk %}"
-                   class="btn btn-outline">
-                    تخطي الآن
+                <a href="{% url 'events:journey_services' event.pk %}" class="btn btn-outline">
+                    رجوع للخدمات
                 </a>
-
+                <button type="submit" class="btn btn-primary">
+                    إرسال الطلبات
+                    <i class="bi bi-send"></i>
+                </button>
             </div>
-
         </form>
 
     </div>

@@ -1,3 +1,4 @@
+import uuid
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db.models import Q, Sum
@@ -6,6 +7,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from apps.accounts.decorators import customer_required
+from apps.bookings.review_token import build_review_payload, make_review_token
 from apps.services.availability import get_available_services
 from apps.services.models import Service
 
@@ -113,6 +115,71 @@ def _to_int(value):
         return int(value)
     except (TypeError, ValueError):
         return None
+
+
+
+    
+
+@customer_required
+def journey_review(request, pk):
+    event = get_object_or_404(Event, pk=pk, owner=request.user)
+    submission_id = uuid.uuid4()
+
+    try:
+        payload = build_review_payload(
+            actor=request.user,
+            event=event,
+            submission_id=submission_id,
+        )
+        if not payload["items"]:
+            raise ValidationError("اختر خدمة وحدة على الأقل قبل المراجعة.")
+
+        review_token = make_review_token(
+            actor=request.user,
+            event=event,
+            submission_id=submission_id,
+        )
+        acknowledged_token = ""
+        if payload["is_over_budget"]:
+            acknowledged_token = make_review_token(
+                actor=request.user,
+                event=event,
+                submission_id=submission_id,
+                over_budget_acknowledged=True,
+            )
+    except ValidationError as error:
+        for message in error.messages:
+            messages.error(request, message)
+        return redirect("events:journey_services", pk=event.pk)
+
+    services = Service.objects.filter(
+        pk__in=[item["service_id"] for item in payload["items"]]
+    ).select_related("provider")
+    services_by_id = {service.pk: service for service in services}
+    items = [
+        {**item, "service": services_by_id[item["service_id"]]}
+        for item in payload["items"]
+    ]
+
+    context = {
+        "event": event,
+        "items": items,
+        "payload": payload,
+        "submission_id": submission_id,
+        "review_token": review_token,
+        "acknowledged_token": acknowledged_token,
+    }
+
+    return render(request, "events/journey/review.html", context)
+
+
+
+
+
+
+
+
+
 
 
 @customer_required

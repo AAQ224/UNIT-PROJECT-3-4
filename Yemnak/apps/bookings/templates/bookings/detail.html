@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}تفاصيل الحجز | يمناك{% endblock %}
+
+{% block content %}
+
+<section class="section">
+
+    <div class="container">
+
+        <div class="section-heading">
+            <h2>{{ booking.service_name }}</h2>
+            <p>الحالة: {{ booking.get_status_display }}</p>
+        </div>
+
+        <div class="journey-section">
+            <h3>معلومات الحجز</h3>
+            <p>المزود: {{ booking.provider_name }}</p>
+            <p>المناسبة: <a href="{% url 'events:event_detail' booking.event.pk %}">{{ booking.event.title }}</a></p>
+            <p>التاريخ: {{ booking.event_date|date:"Y/m/d" }}</p>
+            <p>المدينة: {{ booking.event_city }}</p>
+            <p>عدد الضيوف: {{ booking.guests_count }}</p>
+            {% if booking.venue_name %}
+            <p>القاعة: {{ booking.venue_name }}</p>
+            {% endif %}
+            <p>الموقع: {{ booking.venue_location }}</p>
+        </div>
+
+        <div class="journey-section">
+            <h3>السعر</h3>
+            <p>الكمية: {{ booking.quantity }}</p>
+            <p>سعر الوحدة: {{ booking.unit_price|floatformat:2 }} ر.س {{ booking.get_pricing_unit_display }}</p>
+            <p>الإجمالي: {{ booking.total_price|floatformat:2 }} ر.س</p>
+        </div>
+
+        {% if booking.cancellation_terms %}
+        <div class="journey-section">
+            <h3>شروط الإلغاء</h3>
+            <p>{{ booking.cancellation_terms }}</p>
+        </div>
+        {% endif %}
+
+        {% if booking.rejection_reason %}
+        <div class="journey-section">
+            <h3>سبب الرفض</h3>
+            <p>{{ booking.rejection_reason }}</p>
+        </div>
+        {% endif %}
+
+        {% if booking.cancellation_reason %}
+        <div class="journey-section">
+            <h3>سبب الإلغاء</h3>
+            <p>{{ booking.cancellation_reason }}</p>
+        </div>
+        {% endif %}
+
+        <div class="journey-actions">
+            <a href="{% url 'bookings:list' %}" class="btn btn-outline">رجوع لحجوزاتي</a>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
