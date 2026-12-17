@@ -113,3 +113,19 @@ NEEDS_BY_EVENT_TYPE = {
         "folk_band", "decoration", "flowers", "sound_lighting",
     ],
 }
+
+
+
+
+
+
+NEED_CATEGORY_SLUGS = {
+    "venue": ["wedding-halls", "chalets"],
+    "hospitality": ["hospitality"],
+    "photography": ["photography"],
+    "catering": ["catering"],
+    "folk_band": ["folk-entertainment"],
+    "decoration": ["decor"],
+    "flowers": ["flowers-gifts"],
+    "sound_lighting": ["sound-lighting"],
+}

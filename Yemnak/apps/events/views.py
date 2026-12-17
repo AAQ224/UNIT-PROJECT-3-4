@@ -145,6 +145,7 @@ def event_detail(request, pk):
     context = {
         "event": event,
         "days_left": days_left,
+        "needs": event.needs.all(),
     }
     return render(request, "events/event_detail.html", context)
 

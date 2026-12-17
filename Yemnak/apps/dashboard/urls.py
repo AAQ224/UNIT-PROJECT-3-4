@@ -1,6 +1,5 @@
 from django.urls import path
-
-from . import views
+from . import views, provider_views, category_views
 
 
 app_name = "dashboard"
@@ -8,7 +7,9 @@ app_name = "dashboard"
 
 urlpatterns = [
 
-    # Dashboard
+    # ==========================================
+    # DASHBOARD
+    # ==========================================
 
     path(
         "",
@@ -16,7 +17,9 @@ urlpatterns = [
         name="index",
     ),
 
-    # Users
+    # ==========================================
+    # USERS
+    # ==========================================
 
     path(
         "users/",
@@ -42,7 +45,25 @@ urlpatterns = [
         name="user_toggle_active",
     ),
 
-    # Events
+    # ==========================================
+    # PROVIDERS
+    # ==========================================
+
+    path(
+        "providers/",
+        provider_views.providers_list,
+        name="providers_list",
+    ),
+
+    path(
+        "providers/<int:pk>/",
+        provider_views.provider_detail,
+        name="provider_detail",
+    ),
+
+    # ==========================================
+    # EVENTS
+    # ==========================================
 
     path(
         "events/",
@@ -56,7 +77,9 @@ urlpatterns = [
         name="event_detail",
     ),
 
-    # Notifications
+    # ==========================================
+    # NOTIFICATIONS
+    # ==========================================
 
     path(
         "notifications/",
@@ -76,11 +99,15 @@ urlpatterns = [
         name="notifications_read_all",
     ),
 
-        path(
+    path(
         "notifications/send/",
         views.notification_send,
         name="notification_send",
     ),
+
+    # ==========================================
+    # NOTIFICATION BROADCASTS
+    # ==========================================
 
     path(
         "notifications/broadcasts/",
@@ -94,10 +121,54 @@ urlpatterns = [
         name="broadcast_detail",
     ),
 
+    # ==========================================
+    # AJAX USER SEARCH
+    # ==========================================
+
     path(
-    "notifications/users/search/",
-    views.search_notification_users,
-    name="search_notification_users",
+        "notifications/users/search/",
+        views.search_notification_users,
+        name="search_notification_users",
+    ),
+
+    # ==========================================
+    # CATEGORY MANAGEMENT
+    # ==========================================
+
+    path(
+        "categories/",
+        category_views.categories_list,
+        name="categories_list",
+    ),
+
+    path(
+        "categories/create/",
+        category_views.category_create,
+        name="category_create",
+    ),
+
+    path(
+        "categories/<int:pk>/",
+        category_views.category_detail,
+        name="category_detail",
+    ),
+
+    path(
+        "categories/<int:pk>/edit/",
+        category_views.category_edit,
+        name="category_edit",
+    ),
+
+    path(
+    "categories/<int:pk>/schema/",
+    category_views.category_schema_edit,
+    name="category_schema_edit",
+    ),
+
+    path(
+    "categories/<int:pk>/status/",
+    category_views.category_status_update,
+    name="category_status_update",
     ),
 
 ]
