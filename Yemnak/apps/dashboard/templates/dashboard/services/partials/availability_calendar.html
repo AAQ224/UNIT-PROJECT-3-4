@@ -1,0 +1,357 @@
+<section class="sc-availability-group"
+         id="service-availability">
+
+    <div class="sc-availability-content"
+         id="availability-calendar"
+         data-availability-calendar>
+
+        {% with report=availability_report stats=availability_report.statistics %}
+
+        <div class="sc-availability-top">
+
+            {% include "dashboard/services/partials/location_report.html" %}
+
+            <div class="admin-panel sr-panel sc-calendar-panel">
+
+<div class="admin-panel-header">
+        <div>
+            <h2>
+                <i class="bi bi-calendar-week"></i>
+                تقويم التوفر والحجوزات
+            </h2>
+
+            <p>مراجعة توفر الخدمة والحجوزات الشهرية.</p>
+        </div>
+
+        <span class="admin-status gold">
+            <i class="bi bi-eye"></i>
+            عرض رقابي
+        </span>
+    </div>
+
+                <div class="service-panel-body">
+
+{% if not report.is_publicly_visible %}
+                <div class="service-notice danger">
+                    <i class="bi bi-eye-slash"></i>
+                    <div>
+                        <strong>
+                            الخدمة غير مؤهلة للحجز حاليًا
+                        </strong>
+                        <p>
+                            تبقى الحجوزات والحظر اليدوي ظاهرة للمراجعة.
+                        </p>
+                    </div>
+                </div>
+            {% endif %}
+
+            {% if report.has_conflicts %}
+                <div class="service-notice danger">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <div>
+                        <strong>تعارض في بيانات التوفر</strong>
+                        <p>
+                            {{ stats.conflicting_days }}
+                            يوم يحتوي على حجز وحظر يدوي معًا.
+                        </p>
+                    </div>
+                </div>
+            {% endif %}
+
+<div class="sr-calendar">
+
+                    <div class="sr-calendar-toolbar">
+
+                        <div class="sr-calendar-navigation">
+
+                            {% if report.has_previous_month %}
+                                <a class="sr-calendar-arrow"
+                                   href="?year={{ report.previous_year }}&amp;month={{ report.previous_month }}#availability-calendar"
+                                   data-calendar-nav
+                                   aria-label="الشهر السابق">
+
+                                    <i class="bi bi-chevron-right"></i>
+
+                                </a>
+                            {% else %}
+                                <span class="sr-calendar-arrow disabled"
+                                      aria-disabled="true">
+
+                                    <i class="bi bi-chevron-right"></i>
+
+                                </span>
+                            {% endif %}
+
+                            <h3>{{ report.month_label }}</h3>
+
+                            {% if report.has_next_month %}
+                                <a class="sr-calendar-arrow"
+                                   href="?year={{ report.next_year }}&amp;month={{ report.next_month }}#availability-calendar"
+                                   data-calendar-nav
+                                   aria-label="الشهر التالي">
+
+                                    <i class="bi bi-chevron-left"></i>
+
+                                </a>
+                            {% else %}
+                                <span class="sr-calendar-arrow disabled"
+                                      aria-disabled="true">
+
+                                    <i class="bi bi-chevron-left"></i>
+
+                                </span>
+                            {% endif %}
+
+                        </div>
+
+                        <a class="sr-current-month"
+                           href="?year={{ report.current_year }}&amp;month={{ report.current_month }}#availability-calendar"
+                           data-calendar-nav>
+
+                            <i class="bi bi-calendar-date"></i>
+                            اليوم
+
+                        </a>
+
+                    </div>
+
+                    <table class="sr-calendar-table"
+                           aria-label="تقويم توفر الخدمة - {{ report.month_label }}">
+
+                        <thead>
+                            <tr>
+                                {% for weekday in report.weekday_names %}
+                                    <th scope="col"
+                                        title="{{ weekday }}">
+
+                                        {{ weekday|slice:":3" }}
+
+                                    </th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for week in report.weeks %}
+                                <tr>
+
+                                    {% for cell in week %}
+
+                                        {% if cell.is_empty %}
+
+                                            <td aria-hidden="true"></td>
+
+                                        {% else %}
+
+                                            <td>
+
+                                                <button
+                                                    type="button"
+                                                    class="sr-calendar-day {{ cell.status }}{% if cell.is_today %} today{% endif %}{% if cell.has_conflict %} conflict{% endif %}"
+                                                    data-calendar-date="{{ cell.date|date:'Y-m-d' }}"
+                                                    data-calendar-status="{{ cell.status }}"
+                                                    data-calendar-label="{{ cell.status_label }}"
+                                                    data-calendar-pending="{{ cell.pending_count }}"
+                                                    data-calendar-conflict="{{ cell.has_conflict|yesno:'true,false' }}"
+                                                    data-calendar-day
+                                                    aria-pressed="false"
+                                                    aria-label="{{ cell.date|date:'Y-m-d' }} - {{ cell.status_label }} - طلبات معلقة {{ cell.pending_count }}{% if cell.has_conflict %} - يوجد تعارض{% endif %}"
+                                                    title="{{ cell.date|date:'Y-m-d' }} - {{ cell.status_label }}{% if cell.has_pending %} - {{ cell.pending_count }} معلق{% endif %}{% if cell.has_conflict %} - تعارض{% endif %}"
+                                                    {% if cell.is_today %}
+                                                        aria-current="date"
+                                                    {% endif %}
+                                                >
+
+                                                    <span class="sr-day-number">
+                                                        {{ cell.day }}
+                                                    </span>
+
+                                                    {% if cell.has_pending %}
+                                                        <span class="sr-pending-dot"
+                                                              aria-hidden="true">
+                                                        </span>
+                                                    {% endif %}
+
+                                                    {% if cell.has_conflict %}
+                                                        <i class="bi bi-exclamation-triangle-fill sr-conflict-icon"
+                                                           aria-hidden="true">
+                                                        </i>
+                                                    {% endif %}
+
+                                                </button>
+
+                                            </td>
+
+                                        {% endif %}
+
+                                    {% endfor %}
+
+                                </tr>
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                    <!-- LEGEND -->
+
+                    <div class="sr-calendar-legend">
+
+                        <span class="available">
+                            <i></i> متاح
+                        </span>
+
+                        <span class="booked">
+                            <i></i> محجوز
+                        </span>
+
+                        <span class="blocked">
+                            <i></i> محظور
+                        </span>
+
+                        <span class="past">
+                            <i></i> سابق
+                        </span>
+
+                        <span class="unavailable">
+                            <i></i> غير مؤهل
+                        </span>
+
+                        <span class="pending">
+                            <i></i> معلق
+                        </span>
+
+                    </div>
+
+                    <!-- SELECTED DAY -->
+
+                    <div class="sr-selected-day"
+                         data-calendar-selection
+                         aria-live="polite">
+
+                        <i class="bi bi-calendar2-check"></i>
+
+                        <div>
+
+                            <strong data-selected-date>
+                                تفاصيل اليوم
+                            </strong>
+
+                            <span data-selected-status>
+                                اختر يومًا لعرض حالته.
+                            </span>
+
+                            <small data-selected-pending></small>
+
+                            <small data-selected-conflict
+                                   class="sr-selection-conflict">
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+<aside class="admin-panel sr-month-summary">
+
+                    <div class="sr-summary-heading">
+                        <div>
+                            <h3>ملخص الشهر</h3>
+                            <span>{{ report.month_label }}</span>
+                        </div>
+
+                        <i class="bi bi-bar-chart"></i>
+                    </div>
+
+                    <div class="sr-summary-row available">
+                        <span>
+                            <i class="bi bi-calendar-check"></i>
+                            أيام متاحة
+                        </span>
+                        <strong>{{ stats.available_days }}</strong>
+                    </div>
+
+                    <div class="sr-summary-row booked">
+                        <span>
+                            <i class="bi bi-calendar-event"></i>
+                            أيام محجوزة
+                        </span>
+                        <strong>{{ stats.booked_days }}</strong>
+                    </div>
+
+                    <div class="sr-summary-row blocked">
+                        <span>
+                            <i class="bi bi-calendar-x"></i>
+                            حظر يدوي
+                        </span>
+                        <strong>{{ stats.blocked_days }}</strong>
+                    </div>
+
+                    <div class="sr-summary-row past">
+                        <span>
+                            <i class="bi bi-clock-history"></i>
+                            أيام سابقة
+                        </span>
+                        <strong>{{ stats.past_days }}</strong>
+                    </div>
+
+                    <div class="sr-summary-row unavailable">
+                        <span>
+                            <i class="bi bi-eye-slash"></i>
+                            أيام غير مؤهلة
+                        </span>
+                        <strong>{{ stats.unavailable_days }}</strong>
+                    </div>
+
+                    <div class="sr-summary-total">
+                        <span>إجمالي أيام الشهر</span>
+                        <strong>{{ stats.total_days }}</strong>
+                    </div>
+
+                    <div class="sr-summary-extra">
+
+                        <div>
+                            <i class="bi bi-hourglass-split"></i>
+                            <span>طلبات معلقة</span>
+                            <strong>{{ stats.pending_requests }}</strong>
+                        </div>
+
+                        <div>
+                            <i class="bi bi-calendar-range"></i>
+                            <span>أيام بها طلبات معلقة</span>
+                            <strong>{{ stats.pending_days }}</strong>
+                        </div>
+
+                        <div>
+                            <i class="bi bi-exclamation-triangle"></i>
+                            <span>أيام متعارضة</span>
+                            <strong>{{ stats.conflicting_days }}</strong>
+                        </div>
+
+                    </div>
+
+                    <p class="sr-footnote">
+                        الطلبات المعلقة لا تشغل اليوم.
+                        الحجوزات المؤكدة والمكتملة تشغله.
+                    </p>
+
+                </aside>
+
+<p class="sr-footnote">
+                البيانات وفق توقيت الرياض.
+                التقويم للعرض الرقابي فقط.
+            </p>
+
+        {% endwith %}
+
+    </div>
+
+</section>

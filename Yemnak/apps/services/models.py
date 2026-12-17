@@ -1,5 +1,7 @@
+
 from decimal import Decimal
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
@@ -15,6 +17,7 @@ class Category(models.Model):
     slug = models.SlugField("المعرّف", max_length=60, unique=True)
     icon = models.CharField("أيقونة", max_length=50, blank=True, default="bi-grid")
     description = models.TextField("الوصف", blank=True)
+
     fields_schema = models.JSONField(
         "مخطط حقول الفئة",
         default=list,
@@ -22,6 +25,7 @@ class Category(models.Model):
         validators=[validate_fields_schema],
         help_text='قائمة حقول: [{"name": "max_guests", "label": "الحد الأقصى للضيوف", "kind": "int", "required": true}]',
     )
+
     is_active = models.BooleanField("مفعّلة", default=True)
     order = models.PositiveSmallIntegerField("الترتيب", default=0)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -36,14 +40,24 @@ class Category(models.Model):
         return self.name
 
 
+# ==========================================
+# SERVICE QUERYSET
+# ==========================================
+
 class ServiceQuerySet(models.QuerySet):
+
     def for_provider(self, profile):
         return self.filter(provider=profile)
 
     def public(self):
-        """ما يظهر للعملاء: منشورة، لمزوّد نشط ومعتمد، في فئة مفعّلة."""
+        """
+        الخدمات المؤهلة للظهور والحجز لدى العملاء.
+
+        حالة النشر مستقلة عن الحالة الرقابية.
+        """
         return self.filter(
             status="published",
+            moderation_status="active",
             provider__status="active",
             provider__verification_status="approved",
             category__is_active=True,
@@ -53,12 +67,31 @@ class ServiceQuerySet(models.QuerySet):
             provider__user__is_superuser=False,
         )
 
+    def administratively_active(self):
+        return self.filter(
+            moderation_status="active",
+        )
+
+    def administratively_suspended(self):
+        return self.filter(
+            moderation_status="suspended",
+        )
+
+
+# ==========================================
+# SERVICE MODEL
+# ==========================================
 
 class Service(models.Model):
+
     class Status(models.TextChoices):
         DRAFT = "draft", "مسودة"
         PUBLISHED = "published", "منشورة"
         ARCHIVED = "archived", "مؤرشفة"
+
+    class ModerationStatus(models.TextChoices):
+        ACTIVE = "active", "نشطة رقابياً"
+        SUSPENDED = "suspended", "موقوفة إدارياً"
 
     class PricingUnit(models.TextChoices):
         PER_EVENT = "per_event", "للمناسبة"
@@ -67,57 +100,197 @@ class Service(models.Model):
         PER_DAY = "per_day", "لليوم"
         PER_ITEM = "per_item", "للقطعة"
 
+    # ======================================
+    # SERVICE IDENTITY
+    # ======================================
+
     provider = models.ForeignKey(
         "providers.ProviderProfile",
         on_delete=models.CASCADE,
         related_name="services",
         verbose_name="المزوّد",
     )
+
     category = models.ForeignKey(
         Category,
         on_delete=models.PROTECT,
         related_name="services",
         verbose_name="الفئة",
     )
-    name = models.CharField("اسم الخدمة", max_length=120)
-    description = models.TextField("الوصف", max_length=1500)
+
+    name = models.CharField(
+        "اسم الخدمة",
+        max_length=120,
+    )
+
+    description = models.TextField(
+        "الوصف",
+        max_length=1500,
+    )
+
+    # ======================================
+    # PRICING AND CAPACITY
+    # ======================================
+
     base_price = models.DecimalField(
-        "السعر الأساسي", max_digits=10, decimal_places=2,
-        validators=[MinValueValidator(Decimal("0"))],
+        "السعر الأساسي",
+        max_digits=10,
+        decimal_places=2,
+        validators=[
+            MinValueValidator(Decimal("0")),
+        ],
     )
+
     pricing_unit = models.CharField(
-        "وحدة التسعير", max_length=20, choices=PricingUnit.choices,
+        "وحدة التسعير",
+        max_length=20,
+        choices=PricingUnit.choices,
     )
-    capacity = models.PositiveIntegerField("السعة", null=True, blank=True)
 
-    city = models.CharField("المدينة", max_length=60, blank=True)
-    address = models.CharField("العنوان", max_length=255, blank=True)
+    capacity = models.PositiveIntegerField(
+        "السعة",
+        null=True,
+        blank=True,
+    )
+
+    # ======================================
+    # LOCATION
+    # ======================================
+
+    city = models.CharField(
+        "المدينة",
+        max_length=60,
+        blank=True,
+    )
+
+    address = models.CharField(
+        "العنوان",
+        max_length=255,
+        blank=True,
+    )
+
     latitude = models.DecimalField(
-        "خط العرض", max_digits=9, decimal_places=6, null=True, blank=True,
-        validators=[MinValueValidator(-90), MaxValueValidator(90)],
-    )
-    longitude = models.DecimalField(
-        "خط الطول", max_digits=9, decimal_places=6, null=True, blank=True,
-        validators=[MinValueValidator(-180), MaxValueValidator(180)],
-    )
-    coverage_radius_km = models.PositiveIntegerField(
-        "نطاق التغطية (كم)", null=True, blank=True,
-        validators=[MinValueValidator(1), MaxValueValidator(500)],
+        "خط العرض",
+        max_digits=9,
+        decimal_places=6,
+        null=True,
+        blank=True,
+        validators=[
+            MinValueValidator(-90),
+            MaxValueValidator(90),
+        ],
     )
 
-    details = models.JSONField("تفاصيل الفئة", default=dict, blank=True)
-    features = models.JSONField(
-        "المميزات", default=list, blank=True, validators=[validate_features],
+    longitude = models.DecimalField(
+        "خط الطول",
+        max_digits=9,
+        decimal_places=6,
+        null=True,
+        blank=True,
+        validators=[
+            MinValueValidator(-180),
+            MaxValueValidator(180),
+        ],
     )
-    booking_terms = models.TextField("شروط الحجز", blank=True)
-    cancellation_terms = models.TextField("شروط الإلغاء", blank=True)
+
+    coverage_radius_km = models.PositiveIntegerField(
+        "نطاق التغطية (كم)",
+        null=True,
+        blank=True,
+        validators=[
+            MinValueValidator(1),
+            MaxValueValidator(500),
+        ],
+    )
+
+    # ======================================
+    # DETAILS AND TERMS
+    # ======================================
+
+    details = models.JSONField(
+        "تفاصيل الفئة",
+        default=dict,
+        blank=True,
+    )
+
+    features = models.JSONField(
+        "المميزات",
+        default=list,
+        blank=True,
+        validators=[validate_features],
+    )
+
+    booking_terms = models.TextField(
+        "شروط الحجز",
+        blank=True,
+    )
+
+    cancellation_terms = models.TextField(
+        "شروط الإلغاء",
+        blank=True,
+    )
+
+    # ======================================
+    # PROVIDER PUBLICATION STATUS
+    # ======================================
 
     status = models.CharField(
-        "حالة النشر", max_length=20,
-        choices=Status.choices, default=Status.DRAFT, db_index=True,
+        "حالة النشر",
+        max_length=20,
+        choices=Status.choices,
+        default=Status.DRAFT,
+        db_index=True,
     )
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+
+    # ======================================
+    # ADMINISTRATIVE MODERATION
+    # ======================================
+
+    moderation_status = models.CharField(
+        "الحالة الرقابية",
+        max_length=20,
+        choices=ModerationStatus.choices,
+        default=ModerationStatus.ACTIVE,
+        db_index=True,
+        editable=False,
+    )
+
+    moderation_reason = models.TextField(
+        "سبب القرار الرقابي",
+        max_length=1000,
+        blank=True,
+        default="",
+        editable=False,
+    )
+
+    moderated_at = models.DateTimeField(
+        "تاريخ آخر قرار رقابي",
+        null=True,
+        blank=True,
+        editable=False,
+    )
+
+    moderated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        related_name="moderated_services",
+        verbose_name="المسؤول عن آخر قرار رقابي",
+        null=True,
+        blank=True,
+        editable=False,
+    )
+
+    # ======================================
+    # TIMESTAMPS
+    # ======================================
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True,
+    )
 
     objects = ServiceQuerySet.as_manager()
 
@@ -125,117 +298,325 @@ class Service(models.Model):
         verbose_name = "خدمة"
         verbose_name_plural = "الخدمات"
         ordering = ["-created_at"]
+
         constraints = [
+
             models.UniqueConstraint(
-                fields=["provider", "name"], name="unique_service_name_per_provider",
+                fields=["provider", "name"],
+                name="unique_service_name_per_provider",
             ),
+
             models.CheckConstraint(
-                condition=Q(base_price__gte=0), name="service_price_non_negative",
+                condition=Q(base_price__gte=0),
+                name="service_price_non_negative",
             ),
+
+            # Reject unsupported moderation states.
+            models.CheckConstraint(
+                condition=Q(
+                    moderation_status__in=[
+                        "active",
+                        "suspended",
+                    ],
+                ),
+                name="service_valid_moderation_status",
+            ),
+
+            # Suspended services must have a reason
+            # and a recorded decision timestamp.
+            models.CheckConstraint(
+                condition=(
+                    Q(moderation_status="active")
+                    |
+                    (
+                        Q(moderation_status="suspended")
+                        & ~Q(moderation_reason="")
+                        & Q(moderated_at__isnull=False)
+                    )
+                ),
+                name="service_suspension_requires_decision",
+            ),
+
         ]
 
     def __str__(self):
         return self.name
 
+    # ======================================
+    # SERVICE VALIDATION
+    # ======================================
+
     def clean(self):
+
         super().clean()
+
         if self.category_id:
+
             try:
+
                 validate_details(
                     self.category.fields_schema,
                     self.details,
-                    require_complete=self.status == self.Status.PUBLISHED,
+                    require_complete=(
+                        self.status
+                        == self.Status.PUBLISHED
+                    ),
                 )
+
             except ValidationError as error:
-                raise ValidationError({"details": error.messages})
 
-        from .pricing import CAPACITY_REQUIRED_SLUGS, resolve_capacity
+                raise ValidationError({
+                    "details": error.messages,
+                })
 
-        slug = self.category.slug if self.category_id else ""
+        from .pricing import (
+            CAPACITY_REQUIRED_SLUGS,
+            resolve_capacity,
+        )
+
+        slug = (
+            self.category.slug
+            if self.category_id
+            else ""
+        )
+
         try:
+
             resolve_capacity(
                 capacity=self.capacity,
-                max_guests=(self.details or {}).get("max_guests"),
+                max_guests=(
+                    self.details or {}
+                ).get("max_guests"),
                 required=(
                     self.status == self.Status.PUBLISHED
                     and slug in CAPACITY_REQUIRED_SLUGS
                 ),
             )
+
         except ValidationError as error:
+
             raise ValidationError({
-                ("capacity" if field == "capacity" else "details"): messages
-                for field, messages in error.message_dict.items()
+
+                (
+                    "capacity"
+                    if field == "capacity"
+                    else "details"
+                ): messages
+
+                for field, messages
+                in error.message_dict.items()
+
             })
 
+        if self.is_administratively_suspended:
+
+            errors = {}
+
+            if not (self.moderation_reason or "").strip():
+
+                errors["moderation_reason"] = (
+                    "سبب الإيقاف الإداري إلزامي."
+                )
+
+            if self.moderated_at is None:
+
+                errors["moderated_at"] = (
+                    "يجب تسجيل تاريخ قرار الإيقاف."
+                )
+
+            if errors:
+                raise ValidationError(errors)
+
+    # ======================================
+    # MODERATION PROPERTIES
+    # ======================================
+
+    @property
+    def is_administratively_suspended(self):
+
+        return (
+            self.moderation_status
+            == self.ModerationStatus.SUSPENDED
+        )
+
+    @property
+    def is_administratively_active(self):
+
+        return (
+            self.moderation_status
+            == self.ModerationStatus.ACTIVE
+        )
+
+    # ======================================
+    # BOOKING RELATION
+    # ======================================
+
     def has_bookings(self):
-        """هل للخدمة حجوزات فعلية؟ يُحسب accessor الحجوزات فقط (العقد §5.3)."""
-        manager = getattr(self, "bookings", None)
-        return manager is not None and manager.exists()
+        """
+        هل للخدمة حجوزات فعلية؟
+
+        يُحسب accessor الحجوزات فقط
+        وفق عقد التكامل.
+        """
+
+        manager = getattr(
+            self,
+            "bookings",
+            None,
+        )
+
+        return (
+            manager is not None
+            and manager.exists()
+        )
+
+    # ======================================
+    # COVER IMAGE
+    # ======================================
 
     @property
     def cover_image(self):
-        images = list(self.images.all())
-        return next((i for i in images if i.is_cover), images[0] if images else None)
 
+        images = list(
+            self.images.all()
+        )
+
+        return next(
+            (
+                image
+                for image in images
+                if image.is_cover
+            ),
+            images[0] if images else None,
+        )
+
+
+# ==========================================
+# SERVICE IMAGE MODEL
+# ==========================================
 
 class ServiceImage(models.Model):
+
     service = models.ForeignKey(
-        Service, on_delete=models.CASCADE, related_name="images",
+        Service,
+        on_delete=models.CASCADE,
+        related_name="images",
         verbose_name="الخدمة",
     )
-    image = models.ImageField("الصورة", upload_to="services/images/")
-    alt_text = models.CharField("النص البديل", max_length=150, blank=True)
-    order = models.PositiveSmallIntegerField("الترتيب", default=0)
-    is_cover = models.BooleanField("صورة الغلاف", default=False)
-    created_at = models.DateTimeField(auto_now_add=True)
+
+    image = models.ImageField(
+        "الصورة",
+        upload_to="services/images/",
+    )
+
+    alt_text = models.CharField(
+        "النص البديل",
+        max_length=150,
+        blank=True,
+    )
+
+    order = models.PositiveSmallIntegerField(
+        "الترتيب",
+        default=0,
+    )
+
+    is_cover = models.BooleanField(
+        "صورة الغلاف",
+        default=False,
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+    )
 
     class Meta:
         verbose_name = "صورة خدمة"
         verbose_name_plural = "صور الخدمات"
         ordering = ["order", "id"]
+
         constraints = [
+
             models.UniqueConstraint(
                 fields=["service"],
                 condition=Q(is_cover=True),
                 name="one_cover_image_per_service",
             ),
+
         ]
 
     def __str__(self):
+
         return f"{self.service} #{self.pk}"
 
     def clean(self):
+
         super().clean()
+
         if self._state.adding and self.service_id:
-            if self.service.images.count() >= MAX_IMAGES_PER_SERVICE:
+
+            if (
+                self.service.images.count()
+                >= MAX_IMAGES_PER_SERVICE
+            ):
+
                 raise ValidationError(
-                    f"الحد الأقصى {MAX_IMAGES_PER_SERVICE} صور لكل خدمة."
+                    f"الحد الأقصى "
+                    f"{MAX_IMAGES_PER_SERVICE} "
+                    f"صور لكل خدمة."
                 )
 
 
+# ==========================================
+# SERVICE AVAILABILITY MODEL
+# ==========================================
+
 class ServiceAvailability(models.Model):
+
     class State(models.TextChoices):
         AVAILABLE = "available", "متاح"
         BLOCKED = "blocked", "محظور"
 
     service = models.ForeignKey(
-        Service, on_delete=models.CASCADE, related_name="availability",
+        Service,
+        on_delete=models.CASCADE,
+        related_name="availability",
         verbose_name="الخدمة",
     )
+
     date = models.DateField("التاريخ")
-    state = models.CharField("الحالة", max_length=20, choices=State.choices)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+
+    state = models.CharField(
+        "الحالة",
+        max_length=20,
+        choices=State.choices,
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True,
+    )
 
     class Meta:
         verbose_name = "توفر خدمة"
         verbose_name_plural = "توفر الخدمات"
         ordering = ["date"]
+
         constraints = [
+
             models.UniqueConstraint(
-                fields=["service", "date"], name="unique_availability_per_day",
+                fields=["service", "date"],
+                name="unique_availability_per_day",
             ),
+
         ]
 
     def __str__(self):
-        return f"{self.service} - {self.date} ({self.state})"
+
+        return (
+            f"{self.service} - "
+            f"{self.date} "
+            f"({self.state})"
+        )

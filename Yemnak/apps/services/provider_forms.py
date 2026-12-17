@@ -356,7 +356,37 @@ class ServiceForm(forms.Form):
         service.cancellation_terms = data.get("cancellation_terms", "")
         service.status = data["status"]
         service.details = self.details
-        service.save()
+
+        # Provider-owned fields only.
+        # Never overwrite administrative moderation fields.
+
+        if service._state.adding:
+
+            service.save()
+
+        else:
+
+            service.save(
+                update_fields=[
+                    "category",
+                    "name",
+                    "description",
+                    "base_price",
+                    "pricing_unit",
+                    "city",
+                    "address",
+                    "coverage_radius_km",
+                    "latitude",
+                    "longitude",
+                    "capacity",
+                    "features",
+                    "booking_terms",
+                    "cancellation_terms",
+                    "status",
+                    "details",
+                    "updated_at",
+                ],
+            )
 
         has_cover = service.images.filter(is_cover=True).exists()
         for image in data.get("images") or []:

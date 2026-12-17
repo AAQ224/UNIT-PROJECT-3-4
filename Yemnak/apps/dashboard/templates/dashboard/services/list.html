@@ -24,7 +24,7 @@
 
         <p>
             متابعة الخدمات المقدمة في المنصة،
-            وحالات النشر والظهور للعملاء،
+            وحالات النشر والرقابة والظهور للعملاء،
             والأسعار والتصنيفات والمزودين.
         </p>
 
@@ -230,6 +230,53 @@
 
     </div>
 
+
+
+    <!-- Administratively Active Services -->
+
+    <div class="admin-stat-card">
+
+        <div class="admin-stat-icon green">
+            <i class="bi bi-shield-check"></i>
+        </div>
+
+        <div>
+
+            <span>النشطة رقابياً</span>
+
+            <h3>
+                {{ statistics.administratively_active_services|intcomma }}
+            </h3>
+
+            <small>خدمات غير موقوفة إدارياً</small>
+
+        </div>
+
+    </div>
+
+
+    <!-- Administratively Suspended Services -->
+
+    <div class="admin-stat-card">
+
+        <div class="admin-stat-icon red">
+            <i class="bi bi-shield-exclamation"></i>
+        </div>
+
+        <div>
+
+            <span>الموقوفة إدارياً</span>
+
+            <h3>
+                {{ statistics.administratively_suspended_services|intcomma }}
+            </h3>
+
+            <small>خدمات خاضعة للإيقاف الرقابي</small>
+
+        </div>
+
+    </div>
+
 </div>
 
 
@@ -282,6 +329,20 @@
         <span class="admin-status green">
             <i class="bi bi-tags"></i>
             تصنيف مفعل
+        </span>
+
+        <i class="bi bi-plus"></i>
+
+        <span class="admin-status green">
+            <i class="bi bi-shield-check"></i>
+            غير موقوفة إدارياً
+        </span>
+
+        <i class="bi bi-plus"></i>
+
+        <span class="admin-status green">
+            <i class="bi bi-person-check"></i>
+            حساب مزود مؤهل
         </span>
 
         <i class="bi bi-arrow-left"></i>
@@ -497,6 +558,45 @@
                     <option
                         value="{{ value }}"
                         {% if selected_status == value %}
+                            selected
+                        {% endif %}
+                    >
+
+                        {{ label }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+
+
+
+        <!-- Administrative Moderation Filter -->
+
+        <div class="admin-filter-field">
+
+            <label for="service-moderation-status">
+                الحالة الرقابية
+            </label>
+
+            <select
+                id="service-moderation-status"
+                name="moderation_status"
+            >
+
+                <option value="">
+                    جميع الحالات الرقابية
+                </option>
+
+                {% for value, label in moderation_status_choices %}
+
+                    <option
+                        value="{{ value }}"
+                        {% if selected_moderation_status == value %}
                             selected
                         {% endif %}
                     >
@@ -812,7 +912,7 @@
                     </th>
 
                     <th scope="col">
-                        حالة النشر
+                        حالة الخدمة
                     </th>
 
                     <th scope="col">
@@ -1112,6 +1212,14 @@
 
                         <td>
 
+                            <div style="
+                                display: flex;
+                                flex-direction: column;
+                                align-items: flex-start;
+                                gap: 7px;
+                                min-width: 120px;
+                            ">
+
                             {% if service.status == "published" %}
 
                                 <span class="admin-status green">
@@ -1146,6 +1254,12 @@
                                 </span>
 
                             {% endif %}
+
+
+
+                                {% include "dashboard/services/partials/moderation_badge.html" %}
+
+                            </div>
 
                         </td>
 

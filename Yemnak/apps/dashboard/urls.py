@@ -9,6 +9,7 @@ from . import (
     provider_decision_views,
     category_views,
     service_views,
+    service_moderation_views,
     placeholder_views,
 )
 
@@ -176,6 +177,22 @@ urlpatterns = [
         "services/<int:pk>/",
         service_views.service_detail,
         name="service_detail",
+    ),
+
+    # ==========================================
+    # SERVICE ADMIN MODERATION - A06.7
+    # ==========================================
+
+    path(
+        "services/<int:pk>/suspend/",
+        service_moderation_views.service_suspend,
+        name="service_suspend",
+    ),
+
+    path(
+        "services/<int:pk>/reactivate/",
+        service_moderation_views.service_reactivate,
+        name="service_reactivate",
     ),
 
     # ==========================================

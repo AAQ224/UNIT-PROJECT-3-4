@@ -1,0 +1,489 @@
+
+{% with report=moderation_report stats=moderation_report.booking_statistics %}
+
+<section class="admin-panel sm-panel"
+         id="service-moderation">
+
+    <div class="admin-panel-header">
+
+        <div>
+            <h2>
+                <i class="bi bi-shield-check"></i>
+                الرقابة والإجراءات الإدارية
+            </h2>
+
+            <p>
+                إدارة الحالة الرقابية للخدمة ومراجعة تأثير القرارات.
+            </p>
+        </div>
+
+        {% if report.is_suspended %}
+
+            <span class="admin-status red">
+                <i class="bi bi-shield-exclamation"></i>
+                موقوفة إدارياً
+            </span>
+
+        {% else %}
+
+            <span class="admin-status green">
+                <i class="bi bi-shield-check"></i>
+                نشطة رقابياً
+            </span>
+
+        {% endif %}
+
+    </div>
+
+    <div class="service-panel-body sm-body">
+
+        <!-- SERVICE STATES -->
+
+        <div class="sm-state-grid">
+
+            <div class="sm-state-card">
+
+                <i class="bi bi-box-seam"></i>
+
+                <div>
+
+                    <span>حالة النشر</span>
+
+                    <strong>
+                        {{ service.get_status_display }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="sm-state-card">
+
+                <i class="bi bi-shield-check"></i>
+
+                <div>
+
+                    <span>الحالة الرقابية</span>
+
+                    <strong class="{% if report.is_suspended %}sm-danger{% else %}sm-success{% endif %}">
+                        {{ report.status_label }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="sm-state-card">
+
+                <i class="bi bi-eye"></i>
+
+                <div>
+
+                    <span>الظهور للعملاء</span>
+
+                    {% if service.is_publicly_visible %}
+
+                        <strong class="sm-success">
+                            ظاهرة
+                        </strong>
+
+                    {% else %}
+
+                        <strong class="sm-danger">
+                            غير ظاهرة
+                        </strong>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- BOOKING IMPACT -->
+
+        <div class="sm-subheading">
+
+            <h3>
+                <i class="bi bi-calendar-check"></i>
+                الحجوزات المرتبطة بالخدمة
+            </h3>
+
+            <span>جميع الفترات</span>
+
+        </div>
+
+        <div class="sm-booking-grid">
+
+            <div class="sm-booking-stat total">
+                <i class="bi bi-journal-text"></i>
+                <strong>{{ stats.total_bookings }}</strong>
+                <span>الإجمالي</span>
+            </div>
+
+            <div class="sm-booking-stat pending">
+                <i class="bi bi-hourglass-split"></i>
+                <strong>{{ stats.pending_bookings }}</strong>
+                <span>معلقة</span>
+            </div>
+
+            <div class="sm-booking-stat confirmed">
+                <i class="bi bi-calendar-check"></i>
+                <strong>{{ stats.confirmed_bookings }}</strong>
+                <span>مؤكدة</span>
+            </div>
+
+            <div class="sm-booking-stat completed">
+                <i class="bi bi-check-circle"></i>
+                <strong>{{ stats.completed_bookings }}</strong>
+                <span>مكتملة</span>
+            </div>
+
+            <div class="sm-booking-stat rejected">
+                <i class="bi bi-x-circle"></i>
+                <strong>{{ stats.rejected_bookings }}</strong>
+                <span>مرفوضة</span>
+            </div>
+
+            <div class="sm-booking-stat cancelled">
+                <i class="bi bi-calendar-x"></i>
+                <strong>{{ stats.cancelled_bookings }}</strong>
+                <span>ملغاة</span>
+            </div>
+
+        </div>
+
+        <!-- CURRENT DECISION -->
+
+        {% if report.has_previous_decision %}
+
+            <div class="sm-decision">
+
+                <div class="sm-subheading">
+
+                    <h3>
+                        <i class="bi bi-clock-history"></i>
+                        آخر قرار رقابي
+                    </h3>
+
+                    {% if report.is_suspended %}
+
+                        <span class="admin-status red">
+                            إيقاف إداري
+                        </span>
+
+                    {% else %}
+
+                        <span class="admin-status green">
+                            رفع الإيقاف
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="sm-decision-grid">
+
+                    <div>
+
+                        <span>المسؤول</span>
+
+                        <strong>
+
+                            {% if report.moderated_by %}
+
+                                {{ report.moderated_by.get_full_name|default:report.moderated_by.username }}
+
+                            {% else %}
+
+                                حساب غير متاح
+
+                            {% endif %}
+
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <span>تاريخ القرار</span>
+
+                        <strong>
+                            {{ report.moderated_at|date:"Y/m/d - H:i" }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <div class="sm-decision-reason">
+
+                    <span>سبب القرار</span>
+
+                    <p>{{ report.reason }}</p>
+
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <div class="sm-no-decision">
+
+                <i class="bi bi-shield-check"></i>
+
+                <span>
+                    لم تسجل قرارات رقابية سابقة على هذه الخدمة.
+                </span>
+
+            </div>
+
+        {% endif %}
+
+        <!-- DECISION IMPACT -->
+
+        <div class="sm-action-area">
+
+            <div class="sm-action-information">
+
+                {% if report.is_suspended %}
+
+                    <i class="bi bi-info-circle"></i>
+
+                    <div>
+
+                        <strong>رفع الإيقاف الإداري</strong>
+
+                        <p>
+                            يزيل القيد الرقابي دون تغيير حالة النشر.
+                            تعود الخدمة للظهور عند استيفاء
+                            جميع شروط الأهلية.
+                        </p>
+
+                    </div>
+
+                {% else %}
+
+                    <i class="bi bi-shield-exclamation"></i>
+
+                    <div>
+
+                        <strong>الإيقاف الإداري</strong>
+
+                        <p>
+                            يمنع ظهور الخدمة والحجوزات الجديدة
+                            وتأكيد الطلبات المعلقة، دون إلغاء
+                            الحجوزات القائمة أو تغيير حالة النشر.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+            <button type="button"
+                    class="admin-btn sm-action-button {% if report.is_suspended %}sm-reactivate{% else %}sm-suspend{% endif %}"
+                    data-sm-open
+                    aria-haspopup="dialog"
+                    aria-controls="service-moderation-dialog">
+
+                <i class="bi {% if report.is_suspended %}bi-shield-check{% else %}bi-shield-exclamation{% endif %}"></i>
+
+                {{ report.action_label }}
+
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- CONFIRMATION DIALOG -->
+
+    <dialog class="admin-panel sm-dialog"
+            id="service-moderation-dialog"
+            aria-labelledby="sm-dialog-title"
+            data-sm-dialog>
+
+        <form method="post"
+              action="{% url report.action_url_name pk=service.pk %}"
+              data-sm-form>
+
+            {% csrf_token %}
+
+            {{ report.form.decision_token }}
+
+            <div class="sm-dialog-header">
+
+                <div class="sm-dialog-icon {% if report.is_suspended %}success{% else %}danger{% endif %}">
+
+                    <i class="bi {% if report.is_suspended %}bi-shield-check{% else %}bi-shield-exclamation{% endif %}"></i>
+
+                </div>
+
+                <div class="sm-dialog-heading">
+
+                    <h2 id="sm-dialog-title">
+
+                        {% if report.is_suspended %}
+
+                            تأكيد رفع الإيقاف
+
+                        {% else %}
+
+                            تأكيد إيقاف الخدمة
+
+                        {% endif %}
+
+                    </h2>
+
+                    <p>{{ service.name }}</p>
+
+                </div>
+
+                <button type="button"
+                        class="sm-dialog-close"
+                        data-sm-close
+                        aria-label="إغلاق النافذة">
+
+                    <i class="bi bi-x-lg"></i>
+
+                </button>
+
+            </div>
+
+            <div class="sm-dialog-body">
+
+                <div class="sm-dialog-notice {% if report.is_suspended %}success{% else %}danger{% endif %}">
+
+                    <i class="bi bi-info-circle"></i>
+
+                    <div>
+
+                        {% if report.is_suspended %}
+
+                            سيتم رفع القيد الإداري فقط،
+                            دون نشر الخدمة تلقائياً.
+
+                        {% else %}
+
+                            سيتم إخفاء الخدمة ومنع الحجوزات
+                            الجديدة وتأكيد الطلبات المعلقة.
+                            لن تلغى الحجوزات الموجودة.
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+                {% if report.has_open_bookings %}
+
+                    <div class="sm-dialog-notice warning">
+
+                        <i class="bi bi-exclamation-triangle"></i>
+
+                        <div>
+
+                            يوجد
+                            {{ stats.pending_bookings }}
+                            طلب معلق و
+                            {{ stats.confirmed_bookings }}
+                            حجز مؤكد مرتبط بالخدمة.
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+                <div class="sm-form-group">
+
+                    <label for="{{ report.form.reason.id_for_label }}">
+
+                        سبب القرار الرقابي
+
+                        <span class="sm-danger">*</span>
+
+                    </label>
+
+                    {{ report.form.reason }}
+
+                    <div class="sm-form-help">
+
+                        <span>
+                            سيظهر السبب لمزود الخدمة.
+                        </span>
+
+                        <span data-sm-counter
+                              dir="ltr">
+
+                            0 / 1000
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <label class="sm-confirmation">
+
+                    {{ report.form.confirmation }}
+
+                    <span>
+                        أؤكد أنني راجعت بيانات الخدمة
+                        وأرغب في تنفيذ هذا القرار الرقابي.
+                    </span>
+
+                </label>
+
+                <p class="sm-audit-note">
+
+                    <i class="bi bi-journal-check"></i>
+
+                    سيتم تسجيل القرار باسم حسابك
+                    وإشعار مزود الخدمة.
+
+                </p>
+
+            </div>
+
+            <div class="sm-dialog-footer">
+
+                <button type="button"
+                        class="admin-btn secondary"
+                        data-sm-close>
+
+                    تراجع
+
+                </button>
+
+                <button type="submit"
+                        class="admin-btn sm-action-button {% if report.is_suspended %}sm-reactivate{% else %}sm-suspend{% endif %}"
+                        data-sm-submit
+                        disabled>
+
+                    <i class="bi bi-check-lg"></i>
+
+                    تأكيد القرار
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+    <noscript>
+
+        <div class="sm-no-decision">
+            يرجى تفعيل JavaScript لاستخدام نافذة القرارات الرقابية.
+        </div>
+
+    </noscript>
+
+</section>
+
+{% endwith %}
