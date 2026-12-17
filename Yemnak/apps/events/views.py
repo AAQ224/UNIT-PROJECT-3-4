@@ -188,7 +188,13 @@ def event_update(request, pk):
 def event_delete(request, pk):
     event = get_object_or_404(Event, pk=pk, owner=request.user)
     if request.method == "POST":
-        event.delete()
+        from django.db.models import ProtectedError
+
+        try:
+            event.delete()
+        except ProtectedError:
+            messages.error(request, "لا يمكن حذف هذه المناسبة لأن لها طلبات حجز.")
+            return redirect("events:event_detail", pk=event.pk)
         messages.success(request, "تم حذف المناسبة.")
         return redirect("events:event_list")
     return render(request, "events/event_confirm_delete.html", {"event": event})

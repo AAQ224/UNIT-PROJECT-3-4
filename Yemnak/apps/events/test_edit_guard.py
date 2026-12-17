@@ -122,3 +122,30 @@ class EventEditGuardTests(BookingTestMixin, TestCase):
             self.event_data(date=self.later_date()), instance=self.event
         )
         self.assertTrue(form.is_valid(), form.errors)
+
+
+
+
+
+from django.urls import reverse
+
+from .models import Event
+
+
+class EventDeleteGuardTests(BookingTestMixin, TestCase):
+    def test_delete_blocked_when_event_has_booking(self):
+        self.submit()
+        self.client.force_login(self.customer)
+        response = self.client.post(
+            reverse("events:event_delete", args=[self.event.pk])
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(Event.objects.filter(pk=self.event.pk).exists())
+
+    def test_delete_allowed_without_bookings(self):
+        self.client.force_login(self.customer)
+        response = self.client.post(
+            reverse("events:event_delete", args=[self.event.pk])
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(Event.objects.filter(pk=self.event.pk).exists())
