@@ -29,7 +29,7 @@ def service_detail(request, pk):
             if day < date.today():
                 availability = {"error": "اختر تاريخاً قادماً."}
             else:
-                availability = {"available": is_service_available(service, day)}
+                availability = {"available": is_service_available(service=service, date=day)}
 
     context = {
         "service": service,
