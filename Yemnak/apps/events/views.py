@@ -1,15 +1,25 @@
 from django.contrib import messages
-from django.db.models import Sum
+from django.core.exceptions import ValidationError
+from django.db.models import Q, Sum
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from apps.accounts.decorators import customer_required
+from apps.services.availability import get_available_services
+from apps.services.models import Service
 
-from .forms import EventForm 
+from .category_mapping import get_category_slugs_for_need
+from .forms import EventForm
 from .journey_forms import JourneyDetailsForm, JourneyLocationForm
-from .models import Event, EventNeed, NEEDS_BY_EVENT_TYPE
+from .models import Event, EventNeed, EventService, NEEDS_BY_EVENT_TYPE
 from .needs import ensure_event_needs
+from .selection_services import (
+    add_event_service,
+    get_event_cost_summary,
+    remove_event_service,
+    update_event_service_quantity,
+)
 
 
 @customer_required
@@ -43,7 +53,6 @@ def start_journey(request, occasion_slug):
     return render(request, "events/journey/details.html", context)
 
 
-
 @customer_required
 def journey_location(request, pk):
     event = get_object_or_404(Event, pk=pk, owner=request.user)
@@ -67,11 +76,6 @@ def journey_location(request, pk):
     return render(request, "events/journey/location.html", context)
 
 
-
-
-
-
-
 @customer_required
 def journey_needs(request, pk):
     event = get_object_or_404(Event, pk=pk, owner=request.user)
@@ -91,7 +95,7 @@ def journey_needs(request, pk):
                 need.save()
 
         messages.success(request, "تم حفظ احتياجات المناسبة.")
-        return redirect("events:event_detail", pk=event.pk)
+        return redirect("events:journey_services", pk=event.pk)
 
     needs = event.needs.filter(category__in=categories)
 
@@ -104,14 +108,108 @@ def journey_needs(request, pk):
     return render(request, "events/journey/needs.html", context)
 
 
+def _to_int(value):
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
 
 
+@customer_required
+def journey_services(request, pk):
+    event = get_object_or_404(Event, pk=pk, owner=request.user)
 
+    if request.method == "POST":
+        action = request.POST.get("action")
 
+        try:
+            if action == "add":
+                service = get_object_or_404(
+                    Service.objects.public(),
+                    pk=_to_int(request.POST.get("service_id")),
+                )
+                add_event_service(actor=request.user, event=event, service=service)
+                messages.success(request, "تمت إضافة الخدمة.")
 
+            elif action == "update":
+                selection = get_object_or_404(
+                    EventService,
+                    pk=_to_int(request.POST.get("selection_id")),
+                    event=event,
+                )
+                quantity = _to_int(request.POST.get("quantity"))
+                if quantity is None:
+                    raise ValidationError("الكمية غير صحيحة.")
+                update_event_service_quantity(
+                    actor=request.user,
+                    selection=selection,
+                    quantity=quantity,
+                )
+                messages.success(request, "تم تحديث الكمية.")
 
+            elif action == "remove":
+                selection = get_object_or_404(
+                    EventService,
+                    pk=_to_int(request.POST.get("selection_id")),
+                    event=event,
+                )
+                remove_event_service(actor=request.user, selection=selection)
+                messages.success(request, "تمت إزالة الخدمة.")
 
+            else:
+                messages.error(request, "إجراء غير معروف.")
 
+        except ValidationError as error:
+            for message in error.messages:
+                messages.error(request, message)
+
+        return redirect("events:journey_services", pk=event.pk)
+
+    categories = NEEDS_BY_EVENT_TYPE.get(event.event_type, [])
+    needs = event.needs.filter(category__in=categories)
+    selections = event.selected_services.select_related(
+        "service", "service__provider", "service__category"
+    )
+    selected_ids = [selection.service_id for selection in selections]
+
+    sections = []
+    for need in needs:
+        if need.category == "venue":
+            if event.venue_choice != "platform":
+                continue
+        elif need.status != "needed":
+            continue
+
+        slugs = get_category_slugs_for_need(need.category)
+        available = (
+            Service.objects.public()
+            .filter(category__slug__in=slugs)
+            .exclude(pk__in=selected_ids)
+            .select_related("category", "provider")
+        )
+        if event.city:
+            available = available.filter(Q(city__iexact=event.city) | Q(city=""))
+        available = get_available_services(queryset=available, date=event.date)
+
+        sections.append(
+            {
+                "need": need,
+                "selected": [
+                    selection
+                    for selection in selections
+                    if selection.service.category.slug in slugs
+                ],
+                "available": available,
+            }
+        )
+
+    context = {
+        "event": event,
+        "sections": sections,
+        "summary": get_event_cost_summary(actor=request.user, event=event),
+    }
+
+    return render(request, "events/journey/services.html", context)
 
 
 @customer_required
