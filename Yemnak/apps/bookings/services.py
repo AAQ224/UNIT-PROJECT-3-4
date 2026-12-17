@@ -1,5 +1,8 @@
+
+import sqlite3
 import time
 
+from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError, OperationalError, connection, transaction
 from django.db.models import F, Q
@@ -31,67 +34,260 @@ from .exceptions import (
 )
 from .models import Booking
 from .selectors import (
+    BLOCKING_STATUSES,
     get_booking_for_actor,
     get_competing_pending_bookings,
     has_active_event_booking,
     has_booking_conflict,
 )
 
+
+User = get_user_model()
+
 WRITE_RETRY_ATTEMPTS = 4
 WRITE_RETRY_DELAY = 0.05
 
 
+# ==========================================
+# DATABASE TRANSACTIONS
+# ==========================================
+
 def _is_busy_error(error):
+    if connection.vendor != "sqlite":
+        return False
+
+    original_error = getattr(
+        error, "__cause__", None
+    )
+
+    error_code = getattr(
+        original_error,
+        "sqlite_errorcode",
+        None,
+    )
+
+    if error_code is not None:
+        primary_code = error_code & 0xFF
+
+        return primary_code in (
+            sqlite3.SQLITE_BUSY,
+            sqlite3.SQLITE_LOCKED,
+        )
+
     message = str(error).lower()
-    return "locked" in message or "busy" in message
+
+    return any(
+        phrase in message
+        for phrase in (
+            "database is locked",
+            "database table is locked",
+            "database schema is locked",
+            "database is busy",
+        )
+    )
 
 
 def _acquire_write_lock():
     if connection.vendor == "sqlite":
-        Booking.objects.filter(pk=0).update(status=F("status"))
+        Booking.objects.filter(pk=0).update(
+            status=F("status")
+        )
 
 
 def run_write_transaction(operation):
-    attempts = 1 if connection.in_atomic_block else WRITE_RETRY_ATTEMPTS
+    """
+    Retry the entire transaction on SQLite lock errors.
+
+    Do not retry a potentially stale outer transaction.
+    """
+
+    attempts = (
+        1
+        if connection.in_atomic_block
+        else WRITE_RETRY_ATTEMPTS
+    )
+
     delay = WRITE_RETRY_DELAY
+
     for attempt in range(1, attempts + 1):
         try:
             with transaction.atomic():
                 _acquire_write_lock()
                 return operation()
+
         except OperationalError as error:
             if not _is_busy_error(error):
                 raise
+
             if attempt == attempts:
                 raise BookingBusyError() from error
+
             time.sleep(delay)
             delay *= 2
 
 
 def _booking_error_from_integrity(error):
-    text = str(error)
-    if "event_date" in text:
+    message = str(error).lower()
+
+    original_error = getattr(
+        error, "__cause__", None
+    )
+
+    diagnostic = getattr(
+        original_error, "diag", None
+    )
+
+    constraint_name = getattr(
+        diagnostic,
+        "constraint_name",
+        "",
+    ) or ""
+
+    if constraint_name == "booking_unique_service_day":
         return BookingConflictError()
-    if "UNIQUE" in text:
+
+    if constraint_name in (
+        "booking_unique_event_service_active",
+        "booking_unique_submission_service",
+    ):
         return DuplicateBookingError()
+
+    if "unique constraint failed" in message:
+
+        if (
+            "bookings_booking.service_id" in message
+            and "bookings_booking.event_date" in message
+        ):
+            return BookingConflictError()
+
+        if (
+            "bookings_booking.event_id" in message
+            and "bookings_booking.service_id" in message
+        ):
+            return DuplicateBookingError()
+
+        if (
+            "bookings_booking.submission_id" in message
+            and "bookings_booking.service_id" in message
+        ):
+            return DuplicateBookingError()
+
     return error
 
 
+# ==========================================
+# ACTOR PERMISSIONS
+# ==========================================
+
+def _get_current_actor(actor):
+    if actor is None:
+        raise PermissionDenied
+
+    if not getattr(actor, "is_authenticated", False):
+        raise PermissionDenied
+
+    actor_id = getattr(actor, "pk", None)
+
+    if actor_id is None:
+        raise PermissionDenied
+
+    try:
+        current_actor = User.objects.get(pk=actor_id)
+    except User.DoesNotExist:
+        raise PermissionDenied
+
+    if not current_actor.is_active:
+        raise PermissionDenied
+
+    return current_actor
+
+
+def _check_customer(actor, event):
+    if not getattr(actor, "is_customer", False):
+        raise PermissionDenied
+
+    if event.owner_id != actor.pk:
+        raise Http404("المناسبة غير موجودة.")
+
+
+def _provider_booking(actor, booking_id):
+    if not getattr(actor, "is_provider", False):
+        raise PermissionDenied
+
+    booking = get_booking_for_actor(
+        actor=actor,
+        booking_id=booking_id,
+    )
+
+    if booking.service.provider.user_id != actor.pk:
+        raise PermissionDenied
+
+    return booking
+
+
+def _normalize_reason(reason, message):
+    if not isinstance(reason, str):
+        raise ValidationError(message)
+
+    reason = reason.strip()
+
+    if not reason:
+        raise ValidationError(message)
+
+    return reason
+
+
+# ==========================================
+# SERVICE VALIDATION
+# ==========================================
+
 def check_service_bookable(*, event, service):
-    if not Service.objects.public().filter(pk=service.pk).exists():
-        raise ValidationError("هذه الخدمة غير متاحة للحجز.")
-    validate_service_availability(service=service, date=event.date)
+    if event.date < timezone.localdate():
+        raise ValidationError(
+            "لا يمكن إرسال طلب حجز لمناسبة بتاريخ سابق."
+        )
+
+    if not Service.objects.public().filter(
+        pk=service.pk
+    ).exists():
+        raise ValidationError(
+            "هذه الخدمة غير متاحة للحجز."
+        )
+
+    validate_service_availability(
+        service=service,
+        date=event.date,
+    )
 
 
-def build_price_snapshot(*, event, service, requested_quantity=None):
-    validate_service_capacity(service=service, guests_count=event.guests_count)
+# ==========================================
+# PRICE SNAPSHOT
+# ==========================================
+
+def build_price_snapshot(
+    *,
+    event,
+    service,
+    requested_quantity=None,
+):
+    validate_service_capacity(
+        service=service,
+        guests_count=event.guests_count,
+    )
+
     quantity = resolve_quantity(
         service=service,
         guests_count=event.guests_count,
         requested_quantity=requested_quantity,
     )
+
     unit_price = service.base_price
-    total_price = calculate_service_total(unit_price=unit_price, quantity=quantity)
+
+    total_price = calculate_service_total(
+        unit_price=unit_price,
+        quantity=quantity,
+    )
+
     return {
         "unit_price": unit_price,
         "pricing_unit": service.pricing_unit,
@@ -100,11 +296,19 @@ def build_price_snapshot(*, event, service, requested_quantity=None):
     }
 
 
+# ==========================================
+# VENUE SNAPSHOT
+# ==========================================
+
 def build_venue_snapshot(*, event):
     if event.venue_choice == "private":
         location = (event.location or "").strip()
+
         if not location:
-            raise ValidationError("حدد موقع المناسبة قبل إرسال الطلبات.")
+            raise ValidationError(
+                "حدد موقع المناسبة قبل إرسال الطلبات."
+            )
+
         return {
             "venue_choice": "private",
             "venue_name": "",
@@ -113,44 +317,53 @@ def build_venue_snapshot(*, event):
 
     if event.venue_choice == "platform":
         selection = (
-            event.selected_services.select_related("service")
-            .filter(service__category__slug__in=VENUE_SLUGS)
+            event.selected_services
+            .select_related("service")
+            .filter(
+                service__category__slug__in=VENUE_SLUGS
+            )
             .first()
         )
+
         if selection is None:
-            raise ValidationError("اختر قاعة قبل إرسال الطلبات.")
+            raise ValidationError(
+                "اختر قاعة قبل إرسال الطلبات."
+            )
+
         hall = selection.service
+
         location = (hall.address or "").strip()
+
         if not location:
-            raise ValidationError("عنوان القاعة غير متوفر.")
+            raise ValidationError(
+                "عنوان القاعة غير متوفر."
+            )
+
         return {
             "venue_choice": "platform",
             "venue_name": hall.name[:120],
             "venue_location": location[:255],
         }
 
-    raise ValidationError("اختر مكان المناسبة قبل إرسال الطلبات.")
+    raise ValidationError(
+        "اختر مكان المناسبة قبل إرسال الطلبات."
+    )
 
 
-def _check_customer(actor, event):
+# ==========================================
+# SUBMIT EVENT BOOKINGS
+# ==========================================
+
+def submit_event_bookings(
+    *,
+    actor,
+    event,
+    submission_id,
+    review_token,
+):
     if not getattr(actor, "is_customer", False):
         raise PermissionDenied
-    if event.owner_id != actor.pk:
-        raise Http404("المناسبة غير موجودة.")
 
-
-def _provider_booking(actor, booking_id):
-    if not getattr(actor, "is_provider", False):
-        raise PermissionDenied
-    booking = get_booking_for_actor(actor=actor, booking_id=booking_id)
-    if booking.service.provider.user_id != actor.pk:
-        raise PermissionDenied
-    return booking
-
-
-def submit_event_bookings(*, actor, event, submission_id, review_token):
-    if not getattr(actor, "is_customer", False):
-        raise PermissionDenied
     return run_write_transaction(
         lambda: _submit_event_bookings(
             actor=actor,
@@ -161,20 +374,43 @@ def submit_event_bookings(*, actor, event, submission_id, review_token):
     )
 
 
-def _submit_event_bookings(*, actor, event, submission_id, review_token):
+def _submit_event_bookings(
+    *,
+    actor,
+    event,
+    submission_id,
+    review_token,
+):
     from .review_token import verify_review_token
+
+    actor = _get_current_actor(actor)
+
+    if not getattr(actor, "is_customer", False):
+        raise PermissionDenied
 
     try:
         event = Event.objects.get(pk=event.pk)
     except Event.DoesNotExist:
         raise Http404("المناسبة غير موجودة.")
+
     _check_customer(actor, event)
 
+    # Idempotency: return an existing submission.
+
     existing = list(
-        Booking.objects.filter(event=event, submission_id=submission_id).order_by("pk")
+        Booking.objects.filter(
+            event=event,
+            submission_id=submission_id,
+        ).order_by("pk")
     )
+
     if existing:
         return existing
+
+    if event.date < timezone.localdate():
+        raise ValidationError(
+            "لا يمكن إرسال طلب حجز لمناسبة بتاريخ سابق."
+        )
 
     verify_review_token(
         actor=actor,
@@ -185,21 +421,38 @@ def _submit_event_bookings(*, actor, event, submission_id, review_token):
 
     selections = list(
         event.selected_services.select_related(
-            "service", "service__provider"
+            "service",
+            "service__provider",
         ).order_by("service_id")
     )
+
     if not selections:
-        raise ValidationError("اختر خدمة واحدة على الأقل قبل الإرسال.")
+        raise ValidationError(
+            "اختر خدمة واحدة على الأقل قبل الإرسال."
+        )
 
     venue = build_venue_snapshot(event=event)
+
     bookings = []
 
     for selection in selections:
         service = selection.service
-        check_service_bookable(event=event, service=service)
-        if has_active_event_booking(event=event, service=service):
+
+        check_service_bookable(
+            event=event,
+            service=service,
+        )
+
+        if has_active_event_booking(
+            event=event,
+            service=service,
+        ):
             raise DuplicateBookingError()
-        if has_booking_conflict(service=service, date=event.date):
+
+        if has_booking_conflict(
+            service=service,
+            date=event.date,
+        ):
             raise BookingConflictError()
 
         snapshot = build_price_snapshot(
@@ -207,6 +460,7 @@ def _submit_event_bookings(*, actor, event, submission_id, review_token):
             service=service,
             requested_quantity=selection.quantity,
         )
+
         try:
             with transaction.atomic():
                 booking = Booking.objects.create(
@@ -217,73 +471,201 @@ def _submit_event_bookings(*, actor, event, submission_id, review_token):
                     event_city=event.city,
                     guests_count=event.guests_count,
                     service_name=service.name[:120],
-                    provider_name=service.provider.business_name[:120],
-                    cancellation_terms=service.cancellation_terms,
+                    provider_name=(
+                        service.provider.business_name[:120]
+                    ),
+                    cancellation_terms=(
+                        service.cancellation_terms
+                    ),
                     **snapshot,
                     **venue,
                 )
+
         except IntegrityError as error:
-            raise _booking_error_from_integrity(error)
+            mapped_error = _booking_error_from_integrity(
+                error
+            )
+
+            if mapped_error is error:
+                raise
+
+            raise mapped_error from error
+
         bookings.append(booking)
+
         notify_booking_created(booking)
 
     return bookings
 
 
+# ==========================================
+# AUTOMATIC REJECTION
+# ==========================================
+
 def reject_conflicting_pending_bookings(
-    *, actor, service, date, exclude_booking_id, reason
+    *,
+    actor,
+    service,
+    date,
+    exclude_booking_id,
+    reason,
 ):
-    if (
-        not getattr(actor, "is_provider", False)
-        or service.provider.user_id != actor.pk
-    ):
+    if not getattr(actor, "is_provider", False):
         raise PermissionDenied
-    reason = (reason or "").strip()
-    if not reason:
-        raise ValidationError("سبب الرفض مطلوب.")
-    now = timezone.now()
-    rejected = []
-    competing = list(
-        get_competing_pending_bookings(
-            service=service, date=date, exclude_booking_id=exclude_booking_id
+
+    reason = _normalize_reason(
+        reason,
+        "سبب الرفض مطلوب.",
+    )
+
+    return run_write_transaction(
+        lambda: _reject_conflicting_pending_bookings(
+            actor=actor,
+            service=service,
+            date=date,
+            exclude_booking_id=exclude_booking_id,
+            reason=reason,
         )
     )
+
+
+def _reject_conflicting_pending_bookings(
+    *,
+    actor,
+    service,
+    date,
+    exclude_booking_id,
+    reason,
+):
+    actor = _get_current_actor(actor)
+
+    if not getattr(actor, "is_provider", False):
+        raise PermissionDenied
+
+    try:
+        service = Service.objects.select_related(
+            "provider",
+            "provider__user",
+        ).get(pk=service.pk)
+
+    except Service.DoesNotExist:
+        raise Http404("الخدمة غير موجودة.")
+
+    if service.provider.user_id != actor.pk:
+        raise PermissionDenied
+
+    reason = _normalize_reason(
+        reason,
+        "سبب الرفض مطلوب.",
+    )
+
+    blocking_bookings = Booking.objects.filter(
+        service=service,
+        event_date=date,
+        status__in=BLOCKING_STATUSES,
+    )
+
+    if exclude_booking_id is not None:
+        blocking_bookings = blocking_bookings.filter(
+            pk=exclude_booking_id
+        )
+
+    blocking_booking = (
+        blocking_bookings.order_by("pk").first()
+    )
+
+    if blocking_booking is None:
+        raise ValidationError(
+            "لا يمكن رفض الطلبات تلقائيًا دون وجود "
+            "حجز مؤكد أو مكتمل للخدمة في اليوم نفسه."
+        )
+
+    now = timezone.now()
+
+    rejected = []
+
+    competing = list(
+        get_competing_pending_bookings(
+            service=service,
+            date=date,
+            exclude_booking_id=blocking_booking.pk,
+        ).order_by("pk")
+    )
+
     for booking in competing:
         updated = Booking.objects.filter(
-            pk=booking.pk, status=Booking.Status.PENDING
+            pk=booking.pk,
+            service=service,
+            event_date=date,
+            status=Booking.Status.PENDING,
         ).update(
             status=Booking.Status.REJECTED,
             rejection_reason=reason,
             rejected_at=now,
             updated_at=now,
         )
-        if updated:
-            booking.refresh_from_db()
-            notify_booking_rejected(booking)
-            rejected.append(booking)
+
+        if not updated:
+            continue
+
+        booking.refresh_from_db()
+
+        # Automatic rejection notification.
+
+        notify_booking_rejected(
+            booking,
+            automatic=True,
+        )
+
+        rejected.append(booking)
+
     return rejected
 
+
+# ==========================================
+# CONFIRM BOOKING
+# ==========================================
 
 def confirm_booking(*, actor, booking_id):
     if not getattr(actor, "is_provider", False):
         raise PermissionDenied
-    return run_write_transaction(lambda: _confirm_booking(actor, booking_id))
+
+    return run_write_transaction(
+        lambda: _confirm_booking(actor, booking_id)
+    )
 
 
 def _confirm_booking(actor, booking_id):
-    booking = _provider_booking(actor, booking_id)
-    booking = Booking.objects.select_related("service", "service__provider").get(
-        pk=booking.pk
+    actor = _get_current_actor(actor)
+
+    booking = _provider_booking(
+        actor,
+        booking_id,
     )
+
     if booking.status != Booking.Status.PENDING:
         raise InvalidBookingTransition()
-    if not Service.objects.public().filter(pk=booking.service_id).exists():
-        raise ValidationError("هذه الخدمة غير متاحة حالياً.")
+
+    today = timezone.localdate()
+
+    if booking.event_date < today:
+        raise ValidationError(
+            "لا يمكن تأكيد حجز تاريخه مضى."
+        )
+
+    if not Service.objects.public().filter(
+        pk=booking.service_id
+    ).exists():
+        raise ValidationError(
+            "هذه الخدمة غير متاحة حالياً."
+        )
+
     validate_service_availability(
         service=booking.service,
         date=booking.event_date,
         exclude_booking_id=booking.pk,
     )
+
     if has_booking_conflict(
         service=booking.service,
         date=booking.event_date,
@@ -292,71 +674,145 @@ def _confirm_booking(actor, booking_id):
         raise BookingConflictError()
 
     now = timezone.now()
+
     try:
         with transaction.atomic():
             updated = Booking.objects.filter(
-                pk=booking.pk, status=Booking.Status.PENDING
+                pk=booking.pk,
+                status=Booking.Status.PENDING,
+                event_date__gte=today,
             ).update(
                 status=Booking.Status.CONFIRMED,
                 confirmed_at=now,
                 updated_at=now,
             )
-    except IntegrityError:
-        raise BookingConflictError()
+
+    except IntegrityError as error:
+        mapped_error = _booking_error_from_integrity(
+            error
+        )
+
+        if mapped_error is error:
+            raise
+
+        raise mapped_error from error
+
     if not updated:
         raise InvalidBookingTransition()
 
     booking.refresh_from_db()
+
     notify_booking_confirmed(booking)
-    reject_conflicting_pending_bookings(
+
+    _reject_conflicting_pending_bookings(
         actor=actor,
         service=booking.service,
         date=booking.event_date,
         exclude_booking_id=booking.pk,
-        reason="تم حجز هذه الخدمة لطلب آخر في نفس اليوم.",
+        reason=(
+            "تم حجز هذه الخدمة لطلب آخر في نفس اليوم."
+        ),
     )
+
     return booking
 
 
-def reject_booking(*, actor, booking_id, reason):
+# ==========================================
+# MANUAL REJECTION
+# ==========================================
+
+def reject_booking(
+    *,
+    actor,
+    booking_id,
+    reason,
+):
     if not getattr(actor, "is_provider", False):
         raise PermissionDenied
-    reason = (reason or "").strip()
-    if not reason:
-        raise ValidationError("سبب الرفض مطلوب.")
-    return run_write_transaction(lambda: _reject_booking(actor, booking_id, reason))
+
+    reason = _normalize_reason(
+        reason,
+        "سبب الرفض مطلوب.",
+    )
+
+    return run_write_transaction(
+        lambda: _reject_booking(
+            actor,
+            booking_id,
+            reason,
+        )
+    )
 
 
-def _reject_booking(actor, booking_id, reason):
-    booking = _provider_booking(actor, booking_id)
+def _reject_booking(
+    actor,
+    booking_id,
+    reason,
+):
+    actor = _get_current_actor(actor)
+
+    booking = _provider_booking(
+        actor,
+        booking_id,
+    )
+
     now = timezone.now()
+
     updated = Booking.objects.filter(
-        pk=booking.pk, status=Booking.Status.PENDING
+        pk=booking.pk,
+        status=Booking.Status.PENDING,
     ).update(
         status=Booking.Status.REJECTED,
         rejection_reason=reason,
         rejected_at=now,
         updated_at=now,
     )
+
     if not updated:
         raise InvalidBookingTransition()
+
     booking.refresh_from_db()
-    notify_booking_rejected(booking)
+
+    # Manual provider rejection notification.
+
+    notify_booking_rejected(
+        booking,
+        automatic=False,
+    )
+
     return booking
 
+
+# ==========================================
+# COMPLETE BOOKING
+# ==========================================
 
 def complete_booking(*, actor, booking_id):
     if not getattr(actor, "is_provider", False):
         raise PermissionDenied
-    return run_write_transaction(lambda: _complete_booking(actor, booking_id))
+
+    return run_write_transaction(
+        lambda: _complete_booking(actor, booking_id)
+    )
 
 
 def _complete_booking(actor, booking_id):
-    booking = _provider_booking(actor, booking_id)
+    actor = _get_current_actor(actor)
+
+    booking = _provider_booking(
+        actor,
+        booking_id,
+    )
+
     today = timezone.localdate()
+
     if booking.event_date > today:
-        raise ValidationError("لا يمكن إكمال الحجز قبل تاريخ المناسبة.")
+        raise ValidationError(
+            "لا يمكن إكمال الحجز قبل تاريخ المناسبة."
+        )
+
     now = timezone.now()
+
     updated = Booking.objects.filter(
         pk=booking.pk,
         status=Booking.Status.CONFIRMED,
@@ -366,49 +822,129 @@ def _complete_booking(actor, booking_id):
         completed_at=now,
         updated_at=now,
     )
+
     if not updated:
         raise InvalidBookingTransition()
+
     booking.refresh_from_db()
+
     notify_booking_completed(booking)
+
     return booking
 
 
-def cancel_booking(*, actor, booking_id, reason):
-    is_admin = getattr(actor, "is_platform_admin", False)
-    if not (is_admin or getattr(actor, "is_customer", False)):
+# ==========================================
+# CANCEL BOOKING
+# ==========================================
+
+def cancel_booking(
+    *,
+    actor,
+    booking_id,
+    reason,
+):
+    is_admin = getattr(
+        actor,
+        "is_platform_admin",
+        False,
+    )
+
+    is_customer = getattr(
+        actor,
+        "is_customer",
+        False,
+    )
+
+    if not (is_admin or is_customer):
         raise PermissionDenied
-    reason = (reason or "").strip()
-    if not reason:
-        raise ValidationError("سبب الإلغاء مطلوب.")
-    return run_write_transaction(lambda: _cancel_booking(actor, booking_id, reason))
+
+    reason = _normalize_reason(
+        reason,
+        "سبب الإلغاء مطلوب.",
+    )
+
+    return run_write_transaction(
+        lambda: _cancel_booking(
+            actor,
+            booking_id,
+            reason,
+        )
+    )
 
 
-def _cancel_booking(actor, booking_id, reason):
-    booking = get_booking_for_actor(actor=actor, booking_id=booking_id)
-    is_admin = getattr(actor, "is_platform_admin", False)
+def _cancel_booking(
+    actor,
+    booking_id,
+    reason,
+):
+    actor = _get_current_actor(actor)
+
+    is_admin = getattr(
+        actor,
+        "is_platform_admin",
+        False,
+    )
+
+    is_customer = getattr(
+        actor,
+        "is_customer",
+        False,
+    )
+
+    if not (is_admin or is_customer):
+        raise PermissionDenied
+
+    booking = get_booking_for_actor(
+        actor=actor,
+        booking_id=booking_id,
+    )
+
     today = timezone.localdate()
     now = timezone.now()
 
     if is_admin:
-        allowed = Q(status=Booking.Status.PENDING) | Q(status=Booking.Status.CONFIRMED)
-    else:
-        allowed = Q(status=Booking.Status.PENDING) | Q(
-            status=Booking.Status.CONFIRMED, event_date__gt=today
+        allowed = (
+            Q(status=Booking.Status.PENDING)
+            | Q(status=Booking.Status.CONFIRMED)
         )
 
-    updated = Booking.objects.filter(allowed, pk=booking.pk).update(
+    else:
+        allowed = (
+            Q(status=Booking.Status.PENDING)
+            | Q(
+                status=Booking.Status.CONFIRMED,
+                event_date__gt=today,
+            )
+        )
+
+    updated = Booking.objects.filter(
+        allowed,
+        pk=booking.pk,
+    ).update(
         status=Booking.Status.CANCELLED,
         cancellation_reason=reason,
         cancelled_by=actor,
         cancelled_at=now,
         updated_at=now,
     )
+
     if not updated:
         booking.refresh_from_db()
-        if not is_admin and booking.status == Booking.Status.CONFIRMED:
-            raise ValidationError("لا يمكن إلغاء حجز مؤكد في يوم المناسبة أو بعده.")
+
+        if (
+            not is_admin
+            and booking.status == Booking.Status.CONFIRMED
+            and booking.event_date <= today
+        ):
+            raise ValidationError(
+                "لا يمكن إلغاء حجز مؤكد في يوم "
+                "المناسبة أو بعده."
+            )
+
         raise InvalidBookingTransition()
 
     booking.refresh_from_db()
+
     notify_booking_cancelled(booking)
+
     return booking
