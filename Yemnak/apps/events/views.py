@@ -1,14 +1,20 @@
+import uuid
 
 from django.contrib import messages
 from django.core.exceptions import ValidationError
-from django.db.models import ProtectedError, Sum
+from django.db.models import ProtectedError, Q, Sum
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.dateparse import parse_date
 
 from apps.accounts.decorators import customer_required
-from apps.bookings.exceptions import BookingBusyError
+from apps.bookings.exceptions import BookingBusyError, BookingError
+from apps.bookings.review_token import build_review_payload, sign_review_payload
+from apps.services.availability import get_available_services
+from apps.services.models import Service
 
+from .category_mapping import get_category_slugs_for_need
 from .event_services import (
     DELETE_BLOCKED_MESSAGE,
     delete_event,
@@ -16,13 +22,16 @@ from .event_services import (
 )
 from .forms import EventForm
 from .journey_forms import JourneyDetailsForm, JourneyLocationForm
-from .models import Event, EventNeed, NEEDS_BY_EVENT_TYPE
+from .models import Event, EventNeed, EventService, NEEDS_BY_EVENT_TYPE
 from .needs import ensure_event_needs
+from .need_services import save_event_needs
+from .selection_services import (
+    add_event_service,
+    get_event_cost_summary,
+    remove_event_service,
+    update_event_service_quantity,
+)
 
-
-# ==================================================
-# FORM ERROR HANDLING
-# ==================================================
 
 def _add_event_save_error(form, error):
 
@@ -36,9 +45,12 @@ def _add_event_save_error(form, error):
         form.add_error(None, str(error))
 
 
-# ==================================================
-# START JOURNEY
-# ==================================================
+def _to_int(value):
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
 
 @customer_required
 def start_journey(request, occasion_slug):
@@ -99,10 +111,6 @@ def start_journey(request, occasion_slug):
         context,
     )
 
-
-# ==================================================
-# JOURNEY LOCATION
-# ==================================================
 
 @customer_required
 def journey_location(request, pk):
@@ -169,10 +177,6 @@ def journey_location(request, pk):
     )
 
 
-# ==================================================
-# JOURNEY NEEDS
-# ==================================================
-
 @customer_required
 def journey_needs(request, pk):
 
@@ -192,44 +196,97 @@ def journey_needs(request, pk):
         for value, label in EventNeed.STATUS_CHOICES
     ]
 
+    needs = list(
+        event.needs.filter(category__in=categories)
+    )
+    removals = []
+
     if request.method == "POST":
 
         ensure_event_needs(event)
 
-        needs = event.needs.filter(
-            category__in=categories
+        needs = list(
+            event.needs.filter(category__in=categories)
         )
+
+        statuses = {
+            need.pk: request.POST.get(f"need_{need.pk}")
+            for need in needs
+        }
+
+        try:
+
+            result = save_event_needs(
+                actor=request.user,
+                event_id=event.pk,
+                statuses=statuses,
+                categories=categories,
+                confirm_removal=(
+                    request.POST.get("confirm_removal") == "on"
+                ),
+                confirmed_selection_ids=[
+                    value
+                    for value in request.POST.getlist("removal_ids")
+                    if value.isdigit()
+                ],
+            )
+
+        except (
+            ValidationError,
+            BookingBusyError,
+        ) as error:
+
+            if isinstance(error, ValidationError):
+
+                for message in error.messages:
+                    messages.error(request, message)
+
+            else:
+
+                messages.error(request, str(error))
+
+            return redirect(
+                "events:journey_needs",
+                pk=event.pk,
+            )
+
+        if result.saved:
+
+            messages.success(
+                request,
+                "تم حفظ احتياجات المناسبة.",
+            )
+
+            return redirect(
+                "events:journey_services",
+                pk=event.pk,
+            )
+
+        removals = result.removals
 
         for need in needs:
 
-            status = request.POST.get(
-                f"need_{need.pk}"
+            if statuses.get(need.pk) in valid_statuses:
+                need.status = statuses[need.pk]
+
+        if result.stale_confirmation:
+            messages.warning(
+                request,
+                "تغيّرت الخدمات المتأثرة بعد المراجعة. "
+                "راجع القائمة الجديدة ثم أكّد الإزالة من جديد.",
             )
-
-            if status in valid_statuses:
-
-                need.status = status
-
-                need.save()
-
-        messages.success(
-            request,
-            "تم حفظ احتياجات المناسبة.",
-        )
-
-        return redirect(
-            "events:event_detail",
-            pk=event.pk,
-        )
-
-    needs = event.needs.filter(
-        category__in=categories
-    )
+        else:
+            messages.warning(
+                request,
+                "تغيير هذي الاحتياجات يزيل خدمات مختارة. "
+                "أكّد الإزالة للمتابعة.",
+            )
 
     context = {
         "event": event,
         "needs": needs,
         "statuses": EventNeed.STATUS_CHOICES,
+        "removals": removals,
     }
 
     return render(
@@ -239,9 +296,164 @@ def journey_needs(request, pk):
     )
 
 
-# ==================================================
-# CUSTOMER DASHBOARD
-# ==================================================
+@customer_required
+def journey_services(request, pk):
+    event = get_object_or_404(Event, pk=pk, owner=request.user)
+
+    if request.method == "POST":
+        action = request.POST.get("action")
+
+        try:
+            if action == "add":
+                service = get_object_or_404(
+                    Service.objects.public(),
+                    pk=_to_int(request.POST.get("service_id")),
+                )
+                add_event_service(actor=request.user, event=event, service=service)
+                messages.success(request, "تمت إضافة الخدمة.")
+
+            elif action == "update":
+                selection = get_object_or_404(
+                    EventService,
+                    pk=_to_int(request.POST.get("selection_id")),
+                    event=event,
+                )
+                quantity = _to_int(request.POST.get("quantity"))
+                if quantity is None:
+                    raise ValidationError("الكمية غير صحيحة.")
+                update_event_service_quantity(
+                    actor=request.user,
+                    selection=selection,
+                    quantity=quantity,
+                )
+                messages.success(request, "تم تحديث الكمية.")
+
+            elif action == "remove":
+                selection = get_object_or_404(
+                    EventService,
+                    pk=_to_int(request.POST.get("selection_id")),
+                    event=event,
+                )
+                remove_event_service(actor=request.user, selection=selection)
+                messages.success(request, "تمت إزالة الخدمة.")
+
+            else:
+                messages.error(request, "إجراء غير معروف.")
+
+        except ValidationError as error:
+            for message in error.messages:
+                messages.error(request, message)
+
+        return redirect("events:journey_services", pk=event.pk)
+
+    categories = NEEDS_BY_EVENT_TYPE.get(event.event_type, [])
+    needs = event.needs.filter(category__in=categories)
+    selections = event.selected_services.select_related(
+        "service", "service__provider", "service__category"
+    )
+    selected_ids = [selection.service_id for selection in selections]
+
+    sections = []
+    for need in needs:
+        if need.category == "venue":
+            if event.venue_choice != "platform":
+                continue
+        elif need.status != "needed":
+            continue
+
+        slugs = get_category_slugs_for_need(need.category)
+        available = (
+            Service.objects.public()
+            .filter(category__slug__in=slugs)
+            .exclude(pk__in=selected_ids)
+            .select_related("category", "provider")
+        )
+        if event.city:
+            available = available.filter(Q(city__iexact=event.city) | Q(city=""))
+        available = get_available_services(queryset=available, date=event.date)
+
+        sections.append(
+            {
+                "need": need,
+                "selected": [
+                    selection
+                    for selection in selections
+                    if selection.service.category.slug in slugs
+                ],
+                "available": available,
+            }
+        )
+
+    context = {
+        "event": event,
+        "sections": sections,
+        "summary": get_event_cost_summary(actor=request.user, event=event),
+    }
+
+    return render(request, "events/journey/services.html", context)
+
+
+@customer_required
+def journey_review(request, pk):
+    event = get_object_or_404(Event, pk=pk, owner=request.user)
+    submission_id = uuid.uuid4()
+    services_url = "events:journey_services"
+
+    try:
+        payload = build_review_payload(
+            actor=request.user,
+            event=event,
+            submission_id=submission_id,
+        )
+        if not payload["items"]:
+            raise ValidationError("اختر خدمة وحدة على الأقل قبل المراجعة.")
+
+        review_token = sign_review_payload(payload)
+        acknowledged_token = ""
+        if payload["is_over_budget"]:
+            acknowledged_token = sign_review_payload(
+                {**payload, "over_budget_acknowledged": True}
+            )
+    except ValidationError as error:
+        for message in error.messages:
+            messages.error(request, message)
+        return redirect(services_url, pk=event.pk)
+    except BookingError as error:
+        messages.error(request, error.message)
+        return redirect(services_url, pk=event.pk)
+
+    services = Service.objects.filter(
+        pk__in=[item["service_id"] for item in payload["items"]]
+    ).select_related("provider")
+    services_by_id = {service.pk: service for service in services}
+
+    if len(services_by_id) != len(payload["items"]):
+        messages.error(request, "بعض الخدمات لم تعد متاحة، راجع اختياراتك.")
+        return redirect(services_url, pk=event.pk)
+
+    items = [
+        {
+            **item,
+            "service": services_by_id[item["service_id"]],
+            "pricing_unit_label": Service.PricingUnit(
+                item["pricing_unit"]
+            ).label,
+        }
+        for item in payload["items"]
+    ]
+
+    context = {
+        "event": event,
+        "items": items,
+        "payload": payload,
+        "review_date": parse_date(payload["date"]),
+        "submission_id": submission_id,
+        "review_token": review_token,
+        "acknowledged_token": acknowledged_token,
+    }
+
+    return render(request, "events/journey/review.html", context)
+
 
 @customer_required
 def dashboard(request):
@@ -273,10 +485,6 @@ def dashboard(request):
     )
 
 
-# ==================================================
-# EVENT LIST
-# ==================================================
-
 @customer_required
 def event_list(request):
 
@@ -299,10 +507,6 @@ def event_list(request):
         context,
     )
 
-
-# ==================================================
-# EVENT DETAIL
-# ==================================================
 
 @customer_required
 def event_detail(request, pk):
@@ -329,10 +533,6 @@ def event_detail(request, pk):
         context,
     )
 
-
-# ==================================================
-# CREATE EVENT
-# ==================================================
 
 @customer_required
 def event_create(request):
@@ -372,10 +572,6 @@ def event_create(request):
         },
     )
 
-
-# ==================================================
-# UPDATE EVENT
-# ==================================================
 
 @customer_required
 def event_update(request, pk):
@@ -438,10 +634,6 @@ def event_update(request, pk):
     )
 
 
-# ==================================================
-# DELETE EVENT
-# ==================================================
-
 @customer_required
 def event_delete(request, pk):
 
@@ -488,7 +680,9 @@ def event_delete(request, pk):
 
             else:
 
-                error_message = str(error)
+                error_message = str(
+                    error
+                )
 
             messages.error(
                 request,

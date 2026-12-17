@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}خدمات المناسبة | يمناك{% endblock %}
+
+{% block content %}
+
+<section class="section">
+
+    <div class="container journey">
+
+        <div class="section-heading">
+            <span class="section-eyebrow">الخطوة 4 من 5</span>
+            <h2>خدمات {{ event.title }}</h2>
+            <p>اختر الخدمات اللي تناسب مناسبتك. تقدر تضيف وتزيل وتعدل الكمية.</p>
+        </div>
+
+        {% for section in sections %}
+
+        <div class="journey-section">
+
+            <h3>{{ section.need.get_category_display }}</h3>
+
+            {% if section.selected %}
+            <h4>اللي اخترته</h4>
+            <ul class="journey-selected">
+                {% for selection in section.selected %}
+                <li>
+                    <strong>{{ selection.service.name }}</strong>
+                    <span>{{ selection.service.provider.business_name }}</span>
+                    <span>
+                        {{ selection.service.base_price|floatformat:2 }} ر.س
+                        {{ selection.service.get_pricing_unit_display }}
+                    </span>
+
+                    <form method="post" class="journey-inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="update">
+                        <input type="hidden" name="selection_id" value="{{ selection.pk }}">
+                        <label>الكمية</label>
+                        <input type="number" name="quantity" min="1" value="{{ selection.quantity }}">
+                        <button type="submit" class="btn btn-outline">تحديث</button>
+                    </form>
+
+                    <form method="post" class="journey-inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="remove">
+                        <input type="hidden" name="selection_id" value="{{ selection.pk }}">
+                        <button type="submit" class="btn btn-outline">إزالة</button>
+                    </form>
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+
+            <h4>خدمات متاحة</h4>
+            {% if section.available %}
+            <ul class="journey-available">
+                {% for service in section.available %}
+                <li>
+                    <a href="{% url 'services:detail' service.pk %}">{{ service.name }}</a>
+                    <span>{{ service.provider.business_name }}</span>
+                    {% if service.city %}<span>{{ service.city }}</span>{% endif %}
+                    <span>
+                        {{ service.base_price|floatformat:2 }} ر.س
+                        {{ service.get_pricing_unit_display }}
+                    </span>
+
+                    <form method="post" class="journey-inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="add">
+                        <input type="hidden" name="service_id" value="{{ service.pk }}">
+                        <button type="submit" class="btn btn-primary">إضافة</button>
+                    </form>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p>ما فيه خدمات متاحة حالياً في هذي الفئة.</p>
+            {% endif %}
+
+        </div>
+
+        {% empty %}
+
+        <p>ما اخترت احتياجات تحتاج خدمات. ارجع لصفحة الاحتياجات وحدد اللي تحتاجه.</p>
+
+        {% endfor %}
+
+        <div class="journey-summary">
+            <h3>ملخص التكلفة</h3>
+            <p>الإجمالي التقديري: {{ summary.estimated_total|floatformat:2 }} ر.س</p>
+            {% if summary.budget %}
+            <p>ميزانيتك: {{ summary.budget|floatformat:2 }} ر.س</p>
+            <p>المتبقي: {{ summary.remaining_budget|floatformat:2 }} ر.س</p>
+            {% if summary.is_over_budget %}
+            <p>التكلفة تتجاوز ميزانيتك.</p>
+            {% endif %}
+            {% endif %}
+        </div>
+
+        <div class="journey-actions">
+            <a href="{% url 'events:journey_needs' event.pk %}" class="btn btn-outline">
+                رجوع للاحتياجات
+            </a>
+            <a href="{% url 'events:journey_review' event.pk %}" class="btn btn-primary">
+                المتابعة
+                <i class="bi bi-arrow-left"></i>
+            </a>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}الخدمات | يمناك{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'main/css/services.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="svc-page">
+    <div class="container">
+
+        <header class="svc-head">
+            <h1>تصفح الخدمات</h1>
+            <p>{{ result_count }} خدمة متاحة</p>
+        </header>
+
+        <form method="get" class="svc-filters">
+            {% if form.non_field_errors %}
+            <div class="svc-errors">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="svc-filter-grid">
+                <div class="svc-field">
+                    {{ form.q.label_tag }}
+                    {{ form.q }}
+                </div>
+                <div class="svc-field">
+                    {{ form.category.label_tag }}
+                    {{ form.category }}
+                </div>
+                <div class="svc-field">
+                    {{ form.city.label_tag }}
+                    {{ form.city }}
+                </div>
+                <div class="svc-field">
+                    {{ form.min_price.label_tag }}
+                    {{ form.min_price }}
+                    {{ form.min_price.errors }}
+                </div>
+                <div class="svc-field">
+                    {{ form.max_price.label_tag }}
+                    {{ form.max_price }}
+                    {{ form.max_price.errors }}
+                </div>
+                <div class="svc-field">
+                    {{ form.date.label_tag }}
+                    {{ form.date }}
+                    {{ form.date.errors }}
+                </div>
+                <div class="svc-field">
+                    {{ form.guests.label_tag }}
+                    {{ form.guests }}
+                    {{ form.guests.errors }}
+                </div>
+                <div class="svc-field">
+                    {{ form.sort.label_tag }}
+                    {{ form.sort }}
+                </div>
+            </div>
+
+            <div class="svc-actions">
+                <button type="submit" class="btn btn-primary">بحث</button>
+                <a href="{{ request.path }}" class="btn btn-outline">مسح الفلاتر</a>
+            </div>
+        </form>
+
+        {% if page_obj.object_list %}
+        <div class="svc-grid">
+            {% for service in page_obj %}
+            <article class="svc-card">
+                <a href="{% url 'services:detail' service.pk %}" class="svc-cover">
+                    {% if service.card_image %}
+                    <img src="{{ service.card_image.image.url }}"
+                         alt="{{ service.card_image.alt_text|default:service.name }}"
+                         loading="lazy">
+                    {% else %}
+                    <div class="svc-cover-empty"><i class="bi bi-image"></i></div>
+                    {% endif %}
+                </a>
+                <div class="svc-body">
+                    <span class="svc-cat">{{ service.category.name }}</span>
+                    <h3><a href="{% url 'services:detail' service.pk %}">{{ service.name }}</a></h3>
+                    <p class="svc-provider">{{ service.provider.business_name }}</p>
+                    {% if service.city %}
+                    <p class="svc-city"><i class="bi bi-geo-alt"></i> {{ service.city }}</p>
+                    {% endif %}
+                    <p class="svc-price">
+                        {{ service.base_price|floatformat:2 }} ر.س
+                        <small>{{ service.get_pricing_unit_display }}</small>
+                    </p>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <nav class="svc-pages">
+            {% if page_obj.has_previous %}
+            <a href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}">السابق</a>
+            {% endif %}
+            <span>صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+            <a href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}">التالي</a>
+            {% endif %}
+        </nav>
+        {% endif %}
+
+        {% else %}
+        <div class="svc-empty">
+            <i class="bi bi-search"></i>
+            <h3>ما لقينا خدمات مطابقة</h3>
+            <p>جرّب تغيّر الفلاتر أو تمسحها.</p>
+        </div>
+        {% endif %}
+
+    </div>
+</section>
+{% endblock %}

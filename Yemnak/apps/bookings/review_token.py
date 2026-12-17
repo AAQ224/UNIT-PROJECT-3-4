@@ -53,6 +53,15 @@ def build_review_payload(
     }
 
 
+
+def sign_review_payload(payload):
+    return signing.dumps(payload, salt=SALT)
+
+
+
+
+
+
 def make_review_token(
     *, actor, event, submission_id, over_budget_acknowledged=False
 ):
@@ -62,8 +71,7 @@ def make_review_token(
         submission_id=submission_id,
         over_budget_acknowledged=over_budget_acknowledged,
     )
-    return signing.dumps(payload, salt=SALT)
-
+    return sign_review_payload(payload)
 
 def verify_review_token(*, actor, event, submission_id, review_token):
     try:

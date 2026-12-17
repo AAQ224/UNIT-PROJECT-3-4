@@ -49,6 +49,30 @@
             {% endfor %}
 
             <div class="journey-actions">
+                            {% if removals %}
+
+                <div class="journey-warning">
+
+                    <p>تغيير هذي الاحتياجات يزيل الخدمات التالية من اختياراتك:</p>
+
+                    <ul>
+                        {% for selection in removals %}
+                            <li>{{ selection.service.name }}</li>
+                        {% endfor %}
+                    </ul>
+
+                    {% for selection in removals %}
+                        <input type="hidden" name="removal_ids" value="{{ selection.pk }}">
+                    {% endfor %}
+
+                    <label>
+                        <input type="checkbox" name="confirm_removal">
+                        أؤكد إزالة هذي الخدمات
+                    </label>
+
+                </div>
+
+            {% endif %}
 
                 <button type="submit" class="btn btn-primary">
                     حفظ والمتابعة

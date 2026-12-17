@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}حجوزاتي | يمناك{% endblock %}
+
+{% block content %}
+
+<section class="section">
+
+    <div class="container">
+
+        <div class="section-heading">
+            <h2>حجوزاتي</h2>
+            <p>تابع حالة طلباتك مع المزودين.</p>
+        </div>
+
+        <form method="get" class="journey-inline">
+            <label for="status">الحالة</label>
+            <select name="status" id="status">
+                <option value="">الكل</option>
+                {% for value, label in statuses %}
+                <option value="{{ value }}" {% if value == current_status %}selected{% endif %}>
+                    {{ label }}
+                </option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-outline">تصفية</button>
+        </form>
+
+        {% if bookings %}
+        <ul class="journey-selected">
+            {% for booking in bookings %}
+            <li>
+                <strong><a href="{% url 'bookings:detail' booking.pk %}">{{ booking.service_name }}</a></strong>
+                <span>{{ booking.provider_name }}</span>
+                <span>المناسبة: {{ booking.event.title }}</span>
+                <span>التاريخ: {{ booking.event_date|date:"Y/m/d" }}</span>
+                <span>الإجمالي: {{ booking.total_price|floatformat:2 }} ر.س</span>
+                <span>الحالة: {{ booking.get_status_display }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p>ما عندك حجوزات حالياً.</p>
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}
