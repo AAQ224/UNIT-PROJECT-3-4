@@ -61,6 +61,10 @@
                         {% endfor %}
                     </ul>
 
+                    {% for selection in removals %}
+                        <input type="hidden" name="removal_ids" value="{{ selection.pk }}">
+                    {% endfor %}
+
                     <label>
                         <input type="checkbox" name="confirm_removal">
                         أؤكد إزالة هذي الخدمات

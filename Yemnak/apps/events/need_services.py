@@ -17,9 +17,18 @@ RELEASING_STATUSES = ("prepared", "skipped")
 class NeedsSaveResult:
     saved: bool
     removals: list = field(default_factory=list)
+    stale_confirmation: bool = False
 
 
-def save_event_needs(*, actor, event_id, statuses, categories, confirm_removal=False):
+def save_event_needs(
+    *,
+    actor,
+    event_id,
+    statuses,
+    categories,
+    confirm_removal=False,
+    confirmed_selection_ids=(),
+):
     return run_write_transaction(
         lambda: _save_event_needs(
             actor=actor,
@@ -27,11 +36,20 @@ def save_event_needs(*, actor, event_id, statuses, categories, confirm_removal=F
             statuses=statuses,
             categories=categories,
             confirm_removal=confirm_removal,
+            confirmed_selection_ids=confirmed_selection_ids,
         )
     )
 
 
-def _save_event_needs(*, actor, event_id, statuses, categories, confirm_removal):
+def _save_event_needs(
+    *,
+    actor,
+    event_id,
+    statuses,
+    categories,
+    confirm_removal,
+    confirmed_selection_ids,
+):
     actor = _get_current_customer(actor)
     event = _get_owned_event(actor=actor, event_id=event_id)
     ensure_event_needs(event)
@@ -69,8 +87,15 @@ def _save_event_needs(*, actor, event_id, statuses, categories, confirm_removal)
 
         removals.extend(selections)
 
-    if removals and not confirm_removal:
-        return NeedsSaveResult(saved=False, removals=removals)
+    removal_ids = {selection.pk for selection in removals}
+    confirmed_ids = {int(value) for value in confirmed_selection_ids}
+
+    if removals and (not confirm_removal or removal_ids != confirmed_ids):
+        return NeedsSaveResult(
+            saved=False,
+            removals=removals,
+            stale_confirmation=bool(confirm_removal),
+        )
 
     for selection in removals:
         selection.delete()

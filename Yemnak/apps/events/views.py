@@ -224,6 +224,11 @@ def journey_needs(request, pk):
                 confirm_removal=(
                     request.POST.get("confirm_removal") == "on"
                 ),
+                confirmed_selection_ids=[
+                    value
+                    for value in request.POST.getlist("removal_ids")
+                    if value.isdigit()
+                ],
             )
 
         except (
@@ -264,10 +269,18 @@ def journey_needs(request, pk):
             if statuses.get(need.pk) in valid_statuses:
                 need.status = statuses[need.pk]
 
-        messages.warning(
-            request,
-            "تغيير هذي الاحتياجات يزيل خدمات مختارة. أكّد الإزالة للمتابعة.",
-        )
+        if result.stale_confirmation:
+            messages.warning(
+                request,
+                "تغيّرت الخدمات المتأثرة بعد المراجعة. "
+                "راجع القائمة الجديدة ثم أكّد الإزالة من جديد.",
+            )
+        else:
+            messages.warning(
+                request,
+                "تغيير هذي الاحتياجات يزيل خدمات مختارة. "
+                "أكّد الإزالة للمتابعة.",
+            )
 
     context = {
         "event": event,
