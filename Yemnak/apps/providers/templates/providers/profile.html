@@ -38,9 +38,21 @@
     </div>
 </section>
 
-{% if not provider.is_approved %}
-<p class="pv-note"><i class="bi bi-info-circle" aria-hidden="true"></i> يمكنك إضافة خدماتك كمسودات، وتظهر للعملاء بعد اعتماد حسابك.</p>
-{% endif %}
+<section class="pv-card pv-verify" aria-labelledby="verify-title">
+    <h2 id="verify-title">اعتماد الحساب</h2>
+    {% if provider.verification_status == "approved" %}
+    <p><i class="bi bi-patch-check" aria-hidden="true"></i> ملفك معتمد.{% if provider.status == "suspended" %} لكن حسابك موقوف حالياً ولا تظهر خدماتك للعملاء.{% if provider.suspension_reason %} السبب: {{ provider.suspension_reason }}{% endif %}{% endif %}</p>
+    {% elif provider.verification_status == "rejected" %}
+    <p class="pv-error" role="alert">لم يُعتمد ملفك.{% if provider.rejection_reason %} السبب: {{ provider.rejection_reason }}{% endif %}</p>
+    <p class="pv-muted">عدّل بياناتك ثم أعد التقديم.</p>
+    <form method="post" action="{% url 'providers:profile_submit' %}">{% csrf_token %}<button type="submit" class="btn btn-gold">إعادة التقديم للاعتماد</button></form>
+    {% elif provider.verification_submitted_at %}
+    <p><i class="bi bi-hourglass-split" aria-hidden="true"></i> طلبك قيد المراجعة من الإدارة. تاريخ التقديم: {{ provider.verification_submitted_at|date:"Y-m-d" }}.</p>
+    {% else %}
+    <p>ملفك محفوظ كمسودة ولم يُقدَّم للاعتماد بعد. يمكنك إضافة خدماتك كمسودات، وتظهر للعملاء بعد الاعتماد.</p>
+    <form method="post" action="{% url 'providers:profile_submit' %}">{% csrf_token %}<button type="submit" class="btn btn-gold">تقديم الملف للاعتماد</button></form>
+    {% endif %}
+</section>
 
 <div class="pv-grid">
 
