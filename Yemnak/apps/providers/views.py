@@ -74,6 +74,10 @@ def public_profile(request, pk):
         pk=pk,
         status=ProviderProfile.Status.ACTIVE,
         verification_status=ProviderProfile.Verification.APPROVED,
+        user__is_active=True,
+        user__role="provider",
+        user__is_staff=False,
+        user__is_superuser=False,
     )
     services = (
         Service.objects.public()

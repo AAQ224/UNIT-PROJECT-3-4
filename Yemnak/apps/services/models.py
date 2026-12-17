@@ -47,6 +47,10 @@ class ServiceQuerySet(models.QuerySet):
             provider__status="active",
             provider__verification_status="approved",
             category__is_active=True,
+            provider__user__is_active=True,
+            provider__user__role="provider",
+            provider__user__is_staff=False,
+            provider__user__is_superuser=False,
         )
 
 
