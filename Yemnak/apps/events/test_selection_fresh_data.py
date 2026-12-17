@@ -5,7 +5,8 @@ from django.test import TestCase
 from apps.bookings.tests import BookingTestMixin
 from apps.services.models import Service
 
-from .models import EventService
+from .models import EventNeed, EventService
+from .needs import ensure_event_needs
 from .selection_services import (
     add_event_service,
     remove_event_service,
@@ -13,7 +14,14 @@ from .selection_services import (
 )
 
 
+
+
+
+
 class SelectionFreshDataTests(BookingTestMixin, TestCase):
+    def setUp(self):
+        ensure_event_needs(self.event)
+        EventNeed.objects.filter(event=self.event).update(status="needed")
     def get_selection(self):
         return EventService.objects.get(
             event=self.event, service=self.service

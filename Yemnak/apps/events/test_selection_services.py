@@ -13,7 +13,8 @@ from apps.bookings.services import submit_event_bookings
 from apps.providers.models import ProviderProfile
 from apps.services.models import Category, Service
 
-from .models import Event, EventService
+from .models import Event, EventNeed, EventService
+from .needs import ensure_event_needs
 from .selection_services import (
     add_event_service,
     get_event_cost_summary,
@@ -48,11 +49,13 @@ class SelectionServiceTests(TestCase):
             event_type="engagement",
             date=timezone.localdate() + timedelta(days=30),
             city="الرياض",
-            venue_choice="private",
+            venue_choice="platform",
             location="حي النرجس",
             guests_count=50,
             budget=Decimal("1500.00"),
         )
+        ensure_event_needs(cls.event)
+        EventNeed.objects.filter(event=cls.event).update(status="needed")
 
     def make_service(
         self,
@@ -165,6 +168,8 @@ class SelectionServiceTests(TestCase):
     def test_cannot_remove_with_active_booking(self):
         service = self.make_service()
         selection = self.add(service)
+        self.event.venue_choice = "private"
+        self.event.save()
         submission_id = uuid.uuid4()
         token = make_review_token(
             actor=self.customer, event=self.event, submission_id=submission_id

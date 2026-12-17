@@ -15,9 +15,13 @@ from apps.services.pricing import (
     validate_service_capacity,
 )
 
-from .category_mapping import VENUE_SLUGS, is_venue_category
+from .category_mapping import (
+    VENUE_SLUGS,
+    get_category_slugs_for_need,
+    is_venue_category,
+)
 from .event_services import _get_current_customer, _get_owned_event
-from .models import EventService
+from .models import NEEDS_BY_EVENT_TYPE, EventService
 
 
 def _check_owner(actor, event):
@@ -41,6 +45,56 @@ def _get_public_service(service):
     return current_service
 
 
+
+
+def validate_service_fits_event(*, event, service):
+    if event.city and service.city:
+        if service.city.strip().lower() != event.city.strip().lower():
+            raise ValidationError("هذه الخدمة لا تخدم مدينة المناسبة.")
+
+    need_codes = [
+        code
+        for code in NEEDS_BY_EVENT_TYPE.get(event.event_type, [])
+        if service.category.slug in get_category_slugs_for_need(code)
+    ]
+
+    if not need_codes:
+        raise ValidationError("هذه الخدمة لا تناسب نوع المناسبة.")
+
+    needs = {
+        need.category: need
+        for need in event.needs.filter(category__in=need_codes)
+    }
+
+    for code in need_codes:
+        need = needs.get(code)
+
+        if need is None:
+            continue
+
+        if code == "venue":
+            if event.venue_choice == "platform":
+                return
+        elif need.status == "needed":
+            return
+
+    if need_codes == ["venue"]:
+        raise ValidationError(
+            "اختيار القاعة من المنصة غير مفعّل لهذه المناسبة."
+        )
+
+    raise ValidationError("هذه الخدمة غير مطلوبة ضمن احتياجات المناسبة.")
+
+
+
+
+
+
+
+
+
+
+
 def _get_owned_selection(*, actor, selection_id):
     selection = (
         EventService.objects.select_related("event", "service")
@@ -62,6 +116,10 @@ def add_event_service(*, actor, event, service, quantity=None):
             event_id=event.pk,
         )
         current_service = _get_public_service(service)
+        validate_service_fits_event(
+            event=current_event,
+            service=current_service,
+        )
 
         validate_service_availability(
             service=current_service,
