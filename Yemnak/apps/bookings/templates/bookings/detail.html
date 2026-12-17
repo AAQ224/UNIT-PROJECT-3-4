@@ -64,7 +64,28 @@
             </form>
         </div>
         {% endif %}
-
+        {% if review %}
+        <div class="journey-section">
+            <h3>التقييم</h3>
+            {% if review.is_visible %}
+            <p>التقييم: {{ review.rating }} / 5</p>
+            {% if review.comment %}
+            <p>{{ review.comment }}</p>
+            {% endif %}
+            {% if is_review_owner %}
+            <a href="{% url 'reviews:update' review.pk %}" class="btn btn-outline">تعديل التقييم</a>
+            {% endif %}
+            {% else %}
+            <p>هذا التقييم مخفي من قبل إدارة المنصة.</p>
+            {% endif %}
+        </div>
+        {% elif can_review %}
+        <div class="journey-section">
+            <h3>قيّم الخدمة</h3>
+            <p>تم إكمال الحجز، شاركنا رأيك في الخدمة.</p>
+            <a href="{% url 'reviews:create' booking.pk %}" class="btn btn-outline">قيّم الخدمة</a>
+        </div>
+        {% endif %}
         <div class="journey-actions">
             <a href="{% url 'bookings:list' %}" class="btn btn-outline">رجوع لحجوزاتي</a>
         </div>

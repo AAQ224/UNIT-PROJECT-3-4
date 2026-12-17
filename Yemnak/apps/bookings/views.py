@@ -8,6 +8,8 @@ from django.views.decorators.http import require_POST
 
 from apps.accounts.decorators import customer_required
 from apps.events.models import Event
+from apps.reviews.models import Review
+from apps.reviews.services import can_review_booking
 
 from .exceptions import BookingError, PriceChangedError
 from .models import Booking
@@ -89,13 +91,23 @@ def booking_detail(request, pk):
         and booking.event_date > timezone.localdate()
     )
 
+    is_review_owner = booking.event.owner_id == request.user.pk
+    review = Review.objects.filter(booking=booking).first()
+
+    if review is not None and not review.is_visible and not is_review_owner:
+        review = None
+
     context = {
         "booking": booking,
         "can_cancel": can_cancel,
+        "review": review,
+        "is_review_owner": is_review_owner,
+        "can_review": can_review_booking(
+            actor=request.user, booking=booking
+        ),
     }
 
     return render(request, "bookings/detail.html", context)
-
 
 
 
