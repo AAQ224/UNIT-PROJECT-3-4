@@ -1,10 +1,10 @@
 from django import forms
 
-from .forms import EventValidationMixin
+from .forms import EventEditGuardMixin, EventValidationMixin
 from .models import Event
 
 
-class JourneyDetailsForm(EventValidationMixin, forms.ModelForm):
+class JourneyDetailsForm(EventEditGuardMixin, EventValidationMixin, forms.ModelForm):
     class Meta:
         model = Event
         fields = [
@@ -32,7 +32,7 @@ class JourneyDetailsForm(EventValidationMixin, forms.ModelForm):
         self.fields["city"].required = True
 
 
-class JourneyLocationForm(forms.ModelForm):
+class JourneyLocationForm(EventEditGuardMixin, forms.ModelForm):
     class Meta:
         model = Event
         fields = ["venue_choice", "location"]

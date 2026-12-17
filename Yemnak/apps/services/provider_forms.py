@@ -12,6 +12,9 @@ from .validators import MAX_FEATURE_LENGTH, MAX_FEATURES
 MAX_IMAGE_MB = 2
 ALLOWED_IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "webp"]
 
+# Hall categories must have a positive capacity to be published (contract).
+CAPACITY_REQUIRED_SLUGS = ("wedding-halls", "chalets")
+
 PUBLISH_CHOICES = [
     ("draft", "مسودة"),
     ("published", "نشر الخدمة"),
@@ -143,6 +146,22 @@ class ServiceForm(forms.Form):
         choices=[("", "اختر المدينة")] + [(c, c) for c in CITIES],
     )
     address = forms.CharField(label="موقع الخدمة", required=False, max_length=255)
+    latitude = forms.DecimalField(
+        label="\u062e\u0637 \u0627\u0644\u0639\u0631\u0636", required=False,
+        min_value=Decimal("-90"), max_value=Decimal("90"),
+        max_digits=9, decimal_places=6,
+        widget=forms.NumberInput(attrs={"step": "any"}),
+    )
+    longitude = forms.DecimalField(
+        label="\u062e\u0637 \u0627\u0644\u0637\u0648\u0644", required=False,
+        min_value=Decimal("-180"), max_value=Decimal("180"),
+        max_digits=9, decimal_places=6,
+        widget=forms.NumberInput(attrs={"step": "any"}),
+    )
+    capacity = forms.IntegerField(
+        label="\u0627\u0644\u0633\u0639\u0629 (\u0639\u062f\u062f \u0627\u0644\u0636\u064a\u0648\u0641)",
+        required=False, min_value=1, max_value=100000,
+    )
     coverage_radius_km = forms.IntegerField(
         label="نطاق التغطية (كم)", required=False, min_value=1, max_value=500,
     )
@@ -193,6 +212,9 @@ class ServiceForm(forms.Form):
             "city": inst.city,
             "address": inst.address,
             "coverage_radius_km": inst.coverage_radius_km,
+            "latitude": inst.latitude,
+            "longitude": inst.longitude,
+            "capacity": inst.capacity,
             "status": inst.status if inst.status in ("draft", "published") else "draft",
         })
         for key, (slug, name) in self._dynamic.items():
@@ -291,6 +313,40 @@ class ServiceForm(forms.Form):
             if clash.exists():
                 self.add_error("name", "لديك خدمة بنفس هذا الاسم.")
 
+        lat, lng = cleaned.get("latitude"), cleaned.get("longitude")
+        if "latitude" not in self._errors and "longitude" not in self._errors:
+            if (lat is None) != (lng is None):
+                self.add_error(
+                    "longitude" if lng is None else "latitude",
+                    "\u0623\u062f\u062e\u0644 \u062e\u0637 \u0627\u0644\u0639\u0631\u0636 \u0648\u062e\u0637 \u0627\u0644\u0637\u0648\u0644 \u0645\u0639\u0627\u064b.",
+                )
+
+        capacity = cleaned.get("capacity")
+        max_guests = details.get("max_guests")
+        if "capacity" not in self._errors:
+            if capacity is None and isinstance(max_guests, int):
+                cleaned["capacity"] = capacity = max_guests
+            elif (
+                capacity is not None
+                and isinstance(max_guests, int)
+                and capacity != max_guests
+            ):
+                self.add_error(
+                    "capacity",
+                    "\u0627\u0644\u0633\u0639\u0629 \u064a\u062c\u0628 \u0623\u0646 \u062a\u0633\u0627\u0648\u064a \u0627\u0644\u062d\u062f \u0627\u0644\u0623\u0642\u0635\u0649 \u0644\u0644\u0636\u064a\u0648\u0641.",
+                )
+            if (
+                publishing
+                and category is not None
+                and category.slug in CAPACITY_REQUIRED_SLUGS
+                and not capacity
+                and "capacity" not in self._errors
+            ):
+                self.add_error(
+                    "capacity",
+                    "\u0627\u0644\u0633\u0639\u0629 \u0645\u0637\u0644\u0648\u0628\u0629 \u0644\u0646\u0634\u0631 \u0647\u0630\u0647 \u0627\u0644\u062e\u062f\u0645\u0629.",
+                )
+
         self.details = details
         return cleaned
 
@@ -305,6 +361,9 @@ class ServiceForm(forms.Form):
         service.city = data.get("city", "")
         service.address = data.get("address", "")
         service.coverage_radius_km = data.get("coverage_radius_km")
+        service.latitude = data.get("latitude")
+        service.longitude = data.get("longitude")
+        service.capacity = data.get("capacity")
         service.features = data.get("features", [])
         service.booking_terms = data.get("booking_terms", "")
         service.cancellation_terms = data.get("cancellation_terms", "")
