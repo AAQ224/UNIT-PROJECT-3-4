@@ -35,6 +35,7 @@ from .services import (
     reject_booking,
     run_write_transaction,
 )
+from .test_fixtures import ensure_booking_test_categories
 from .tests import BookingTestMixin
 
 
@@ -582,11 +583,6 @@ class BookingWriteRetryIntegrationTests(
     TransactionTestCase,
 ):
 
-    # Restore migration-created data after flush,
-    # including the initial service categories.
-
-    serialized_rollback = True
-
     def setUp(self):
 
         super().setUp()
@@ -600,6 +596,7 @@ class BookingWriteRetryIntegrationTests(
         # execute TestCase.setUpTestData().
         # Recreate the shared booking fixtures here.
 
+        ensure_booking_test_categories()
         type(self).setUpTestData()
 
     # ======================================

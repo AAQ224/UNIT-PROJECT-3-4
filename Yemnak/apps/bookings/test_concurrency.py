@@ -37,6 +37,7 @@ from .services import (
     run_write_transaction,
     submit_event_bookings,
 )
+from .test_fixtures import ensure_booking_test_categories
 from .tests import BookingTestMixin
 
 
@@ -49,8 +50,6 @@ class BookingConcurrencyTests(
     TransactionTestCase,
 ):
 
-    serialized_rollback = True
-
     THREAD_TIMEOUT = 30
 
     def setUp(self):
@@ -61,6 +60,7 @@ class BookingConcurrencyTests(
                 "SQLite-specific concurrency tests."
             )
 
+        ensure_booking_test_categories()
         type(self).setUpTestData()
 
         self.assertFalse(
