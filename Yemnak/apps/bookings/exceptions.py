@@ -1,3 +1,7 @@
+
+from django.core.exceptions import ValidationError
+
+
 class BookingError(Exception):
     default_message = "تعذر تنفيذ العملية."
 
@@ -6,8 +10,18 @@ class BookingError(Exception):
         super().__init__(self.message)
 
 
-class BookingConflictError(BookingError):
+class BookingConflictError(BookingError, ValidationError):
     default_message = "هذا الموعد غير متاح لهذه الخدمة."
+
+    def __init__(self, message=None):
+        ValidationError.__init__(
+            self,
+            message or self.default_message,
+            code="booking_conflict",
+        )
+
+    def __str__(self):
+        return self.message
 
 
 class PriceChangedError(BookingError):
@@ -20,10 +34,6 @@ class InvalidBookingTransition(BookingError):
 
 class DuplicateBookingError(BookingError):
     default_message = "يوجد طلب حجز نشط لهذه الخدمة في هذه المناسبة."
-
-
-
-
 
 
 class BookingBusyError(BookingError):

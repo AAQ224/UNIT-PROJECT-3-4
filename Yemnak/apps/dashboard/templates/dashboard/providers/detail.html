@@ -1,6 +1,6 @@
 
 {% extends "dashboard/base.html" %}
-{% load humanize %}
+{% load humanize l10n %}
 
 {% block title %}
 تفاصيل مزود الخدمة | يمناك
@@ -10,12 +10,11 @@
 
 <!-- ==========================================
      PAGE HEADING
-=========================================== -->
+========================================== -->
 
 <div class="admin-page-heading">
 
     <div>
-
         <span class="admin-eyebrow">
             إدارة الحسابات
         </span>
@@ -26,24 +25,34 @@
             عرض البيانات التجارية ومعلومات الحساب
             والخدمات المرتبطة بالمزود.
         </p>
-
     </div>
 
-    <a href="{% url 'dashboard:providers_list' %}"
-       class="admin-btn secondary">
+    <div style="display: flex; flex-wrap: wrap; gap: 10px;">
 
-        <i class="bi bi-arrow-right"></i>
+        <a href="{% url 'dashboard:provider_approval_detail' pk=provider.pk %}"
+           class="admin-btn primary">
 
-        العودة للمزودين
+            <i class="bi bi-shield-check"></i>
+            مراجعة الاعتماد
 
-    </a>
+        </a>
+
+        <a href="{% url 'dashboard:providers_list' %}"
+           class="admin-btn secondary">
+
+            <i class="bi bi-arrow-right"></i>
+            العودة للمزودين
+
+        </a>
+
+    </div>
 
 </div>
 
 
 <!-- ==========================================
      PROVIDER PROFILE
-=========================================== -->
+========================================== -->
 
 <section class="admin-panel">
 
@@ -82,70 +91,66 @@
             <h2>{{ provider.business_name }}</h2>
 
             <p>
-
                 <bdi dir="ltr">@{{ account.username }}</bdi>
-
                 —
-
                 <bdi dir="ltr">#{{ provider.pk }}</bdi>
-
             </p>
 
             <div class="admin-user-badges">
 
-                <!-- Verification Status -->
+                <!-- VERIFICATION STATUS -->
 
                 {% if provider.verification_status == "approved" %}
 
                     <span class="admin-status green">
-
                         <i class="bi bi-patch-check"></i>
-
                         معتمد
-
                     </span>
 
                 {% elif provider.verification_status == "rejected" %}
 
                     <span class="admin-status red">
-
                         <i class="bi bi-x-circle"></i>
-
                         مرفوض
+                    </span>
 
+                {% elif provider.verification_submitted_at %}
+
+                    <span class="admin-status gold">
+                        <i class="bi bi-hourglass-split"></i>
+                        قيد المراجعة
                     </span>
 
                 {% else %}
 
-                    <span class="admin-status gold">
-
-                        <i class="bi bi-clock"></i>
-
-                        بانتظار الاعتماد
-
+                    <span class="admin-status">
+                        <i class="bi bi-file-earmark-text"></i>
+                        لم يقدم للاعتماد
                     </span>
 
                 {% endif %}
 
 
-                <!-- Provider Activity -->
+                <!-- PROVIDER ACTIVITY -->
 
                 {% if provider.status == "active" %}
 
                     <span class="admin-status green">
+                        <i class="bi bi-check-circle"></i>
                         نشاط تجاري نشط
                     </span>
 
                 {% else %}
 
                     <span class="admin-status red">
+                        <i class="bi bi-slash-circle"></i>
                         نشاط تجاري موقوف
                     </span>
 
                 {% endif %}
 
 
-                <!-- User Account Status -->
+                <!-- USER ACCOUNT STATUS -->
 
                 {% if account.is_active %}
 
@@ -161,6 +166,25 @@
 
                 {% endif %}
 
+
+                <!-- ACCOUNT ELIGIBILITY -->
+
+                {% if account.is_provider %}
+
+                    <span class="admin-status green">
+                        <i class="bi bi-person-check"></i>
+                        حساب مؤهل
+                    </span>
+
+                {% else %}
+
+                    <span class="admin-status red">
+                        <i class="bi bi-person-x"></i>
+                        حساب غير مؤهل
+                    </span>
+
+                {% endif %}
+
             </div>
 
         </div>
@@ -169,29 +193,23 @@
            class="admin-btn secondary">
 
             <i class="bi bi-person"></i>
-
             عرض حساب المستخدم
 
         </a>
 
     </div>
 
+
     <div class="admin-detail-grid">
 
         <div class="admin-detail-item">
-
             <span>رقم المزود</span>
-
             <strong>#{{ provider.pk }}</strong>
-
         </div>
 
         <div class="admin-detail-item">
-
             <span>رقم حساب المستخدم</span>
-
             <strong>#{{ account.pk }}</strong>
-
         </div>
 
         <div class="admin-detail-item">
@@ -206,6 +224,10 @@
                 aria-label="نسبة اكتمال الملف التجاري"
                 style="width: 100%; height: 8px; accent-color: #16845B;"
             ></progress>
+
+            <small>
+                تشمل هذه النسبة الشعار والغلاف الاختياريين.
+            </small>
 
         </div>
 
@@ -246,11 +268,11 @@
 
 <!-- ==========================================
      SERVICE STATISTICS
-=========================================== -->
+========================================== -->
 
 <div class="admin-stats-grid">
 
-    <!-- Total Services -->
+    <!-- TOTAL SERVICES -->
 
     <div class="admin-stat-card">
 
@@ -259,19 +281,15 @@
         </div>
 
         <div>
-
             <span>إجمالي الخدمات</span>
-
             <h3>{{ service_statistics.total_services }}</h3>
-
             <small>جميع خدمات المزود</small>
-
         </div>
 
     </div>
 
 
-    <!-- Published Services -->
+    <!-- PUBLISHED SERVICES -->
 
     <div class="admin-stat-card">
 
@@ -280,19 +298,15 @@
         </div>
 
         <div>
-
             <span>الخدمات المنشورة</span>
-
             <h3>{{ service_statistics.published_services }}</h3>
-
             <small>حسب حالة النشر</small>
-
         </div>
 
     </div>
 
 
-    <!-- Draft Services -->
+    <!-- DRAFT SERVICES -->
 
     <div class="admin-stat-card">
 
@@ -301,19 +315,15 @@
         </div>
 
         <div>
-
             <span>الخدمات المسودة</span>
-
             <h3>{{ service_statistics.draft_services }}</h3>
-
             <small>خدمات غير منشورة</small>
-
         </div>
 
     </div>
 
 
-    <!-- Archived Services -->
+    <!-- ARCHIVED SERVICES -->
 
     <div class="admin-stat-card">
 
@@ -322,13 +332,9 @@
         </div>
 
         <div>
-
             <span>الخدمات المؤرشفة</span>
-
             <h3>{{ service_statistics.archived_services }}</h3>
-
             <small>خدمات محفوظة في الأرشيف</small>
-
         </div>
 
     </div>
@@ -338,20 +344,15 @@
 
 <!-- ==========================================
      BUSINESS INFORMATION
-=========================================== -->
+========================================== -->
 
 <section class="admin-panel">
 
     <div class="admin-panel-header">
 
         <div>
-
             <h2>البيانات التجارية</h2>
-
-            <p>
-                معلومات النشاط التجاري وصاحب الحساب.
-            </p>
-
+            <p>معلومات النشاط التجاري وصاحب الحساب.</p>
         </div>
 
         <i class="bi bi-shop"></i>
@@ -405,7 +406,17 @@
             <span>حالة الاعتماد</span>
 
             <strong>
-                {{ provider.get_verification_status_display }}
+
+                {% if provider.verification_status == "approved" %}
+                    معتمد
+                {% elif provider.verification_status == "rejected" %}
+                    مرفوض
+                {% elif provider.verification_submitted_at %}
+                    قيد المراجعة
+                {% else %}
+                    لم يقدم للاعتماد
+                {% endif %}
+
             </strong>
 
         </div>
@@ -438,20 +449,15 @@
 
 <!-- ==========================================
      CONTACT INFORMATION
-=========================================== -->
+========================================== -->
 
 <section class="admin-panel">
 
     <div class="admin-panel-header">
 
         <div>
-
             <h2>بيانات التواصل</h2>
-
-            <p>
-                وسائل التواصل العامة الخاصة بالمزود.
-            </p>
-
+            <p>وسائل التواصل العامة الخاصة بالمزود.</p>
         </div>
 
         <i class="bi bi-telephone"></i>
@@ -483,11 +489,8 @@
         <div class="admin-detail-item">
 
             <span>
-
                 <i class="bi bi-instagram"></i>
-
                 إنستغرام
-
             </span>
 
             <strong style="overflow-wrap: anywhere;">
@@ -498,7 +501,10 @@
 
         <div class="admin-detail-item">
 
-            <span>منصة X</span>
+            <span>
+                <i class="bi bi-twitter-x"></i>
+                منصة X
+            </span>
 
             <strong style="overflow-wrap: anywhere;">
                 {{ provider.x_url|default:"—" }}
@@ -509,11 +515,8 @@
         <div class="admin-detail-item">
 
             <span>
-
                 <i class="bi bi-globe"></i>
-
                 الموقع الإلكتروني
-
             </span>
 
             <strong style="overflow-wrap: anywhere;">
@@ -529,20 +532,17 @@
 
 <!-- ==========================================
      LOCATION INFORMATION
-=========================================== -->
+========================================== -->
 
 <section class="admin-panel">
 
     <div class="admin-panel-header">
 
         <div>
-
             <h2>الموقع ونطاق التغطية</h2>
-
             <p>
                 الموقع الجغرافي والمناطق التي يخدمها المزود.
             </p>
-
         </div>
 
         <i class="bi bi-geo-alt"></i>
@@ -596,7 +596,17 @@
             <span>خط العرض</span>
 
             <strong dir="ltr">
-                {{ provider.latitude|default_if_none:"—" }}
+
+                {% if provider.latitude != None %}
+
+                    {{ provider.latitude|floatformat:"6u" }}
+
+                {% else %}
+
+                    —
+
+                {% endif %}
+
             </strong>
 
         </div>
@@ -606,7 +616,17 @@
             <span>خط الطول</span>
 
             <strong dir="ltr">
-                {{ provider.longitude|default_if_none:"—" }}
+
+                {% if provider.longitude != None %}
+
+                    {{ provider.longitude|floatformat:"6u" }}
+
+                {% else %}
+
+                    —
+
+                {% endif %}
+
             </strong>
 
         </div>
@@ -617,22 +637,39 @@
 
             {% if provider.latitude != None and provider.longitude != None %}
 
+                {% if provider.latitude >= -90 and provider.latitude <= 90 and provider.longitude >= -180 and provider.longitude <= 180 %}
+
+                    <strong>
+                        <span class="admin-status green">
+                            <i class="bi bi-geo-alt"></i>
+                            الإحداثيات صالحة
+                        </span>
+                    </strong>
+
+                {% else %}
+
+                    <strong>
+                        <span class="admin-status red">
+                            إحداثيات غير صالحة
+                        </span>
+                    </strong>
+
+                {% endif %}
+
+            {% elif provider.latitude == None and provider.longitude == None %}
+
                 <strong>
-
-                    <span class="admin-status green">
-                        الإحداثيات مسجلة
+                    <span class="admin-status">
+                        الإحداثيات غير مسجلة
                     </span>
-
                 </strong>
 
             {% else %}
 
                 <strong>
-
                     <span class="admin-status gold">
-                        الموقع غير مكتمل
+                        الإحداثيات غير مكتملة
                     </span>
-
                 </strong>
 
             {% endif %}
@@ -646,7 +683,7 @@
 
 <!-- ==========================================
      PROVIDER SERVICE CATEGORIES
-=========================================== -->
+========================================== -->
 
 <section class="admin-panel" id="provider-categories">
 
@@ -674,19 +711,12 @@
             <thead>
 
                 <tr>
-
                     <th>التصنيف</th>
-
                     <th>حالة التصنيف</th>
-
                     <th>إجمالي الخدمات</th>
-
                     <th>منشورة</th>
-
                     <th>مسودة</th>
-
                     <th>مؤرشفة</th>
-
                 </tr>
 
             </thead>
@@ -697,16 +727,14 @@
 
                     <tr>
 
-                        <!-- Category Information -->
+                        <!-- CATEGORY INFORMATION -->
 
                         <td>
 
                             <div class="admin-table-user">
 
                                 <div class="admin-avatar">
-
                                     <i class="bi {{ category.icon|default:'bi-grid' }}"></i>
-
                                 </div>
 
                                 <div>
@@ -726,28 +754,22 @@
                         </td>
 
 
-                        <!-- Category Status -->
+                        <!-- CATEGORY STATUS -->
 
                         <td>
 
                             {% if category.is_active %}
 
                                 <span class="admin-status green">
-
                                     <i class="bi bi-check-circle"></i>
-
                                     مفعل
-
                                 </span>
 
                             {% else %}
 
                                 <span class="admin-status red">
-
                                     <i class="bi bi-slash-circle"></i>
-
                                     معطل
-
                                 </span>
 
                             {% endif %}
@@ -755,20 +777,15 @@
                         </td>
 
 
-                        <!-- Total Services -->
+                        <!-- TOTAL SERVICES -->
 
                         <td>
-
-                            <strong>
-                                {{ category.total_services }}
-                            </strong>
-
+                            <strong>{{ category.total_services }}</strong>
                             خدمة
-
                         </td>
 
 
-                        <!-- Published Services -->
+                        <!-- PUBLISHED SERVICES -->
 
                         <td>
 
@@ -779,7 +796,7 @@
                         </td>
 
 
-                        <!-- Draft Services -->
+                        <!-- DRAFT SERVICES -->
 
                         <td>
 
@@ -790,7 +807,7 @@
                         </td>
 
 
-                        <!-- Archived Services -->
+                        <!-- ARCHIVED SERVICES -->
 
                         <td>
 
@@ -838,7 +855,7 @@
 
 <!-- ==========================================
      PROVIDER SERVICES
-=========================================== -->
+========================================== -->
 
 <section class="admin-panel" id="provider-services">
 
@@ -860,7 +877,7 @@
     </div>
 
 
-    <!-- Service Filters -->
+    <!-- SERVICE FILTERS -->
 
     <form method="get"
           action="{% url 'dashboard:provider_detail' pk=provider.pk %}#provider-services"
@@ -872,7 +889,8 @@
                 حالة الخدمة
             </label>
 
-            <select name="service_status" id="service_status">
+            <select name="service_status"
+                    id="service_status">
 
                 <option value="">
                     جميع الخدمات
@@ -899,7 +917,6 @@
                     class="admin-btn primary">
 
                 <i class="bi bi-funnel"></i>
-
                 تصفية
 
             </button>
@@ -908,7 +925,6 @@
                class="admin-btn secondary">
 
                 <i class="bi bi-arrow-counterclockwise"></i>
-
                 إعادة ضبط
 
             </a>
@@ -918,7 +934,7 @@
     </form>
 
 
-    <!-- Services Table -->
+    <!-- SERVICES TABLE -->
 
     <div class="admin-table-wrapper">
 
@@ -927,21 +943,13 @@
             <thead>
 
                 <tr>
-
                     <th>الخدمة</th>
-
                     <th>التصنيف</th>
-
                     <th>السعر الأساسي</th>
-
                     <th>وحدة التسعير</th>
-
                     <th>المدينة</th>
-
                     <th>الحالة</th>
-
                     <th>تاريخ الإضافة</th>
-
                 </tr>
 
             </thead>
@@ -952,7 +960,7 @@
 
                     <tr>
 
-                        <!-- Service Information -->
+                        <!-- SERVICE INFORMATION -->
 
                         <td>
 
@@ -1000,7 +1008,7 @@
                         </td>
 
 
-                        <!-- Category -->
+                        <!-- CATEGORY -->
 
                         <td>
 
@@ -1019,13 +1027,15 @@
                         </td>
 
 
-                        <!-- Base Price -->
+                        <!-- BASE PRICE -->
 
                         <td>
 
                             <strong>
 
-                                {{ service.base_price|floatformat:2|intcomma }}
+                                <bdi dir="ltr">
+                                    {{ service.base_price|floatformat:"2u" }}
+                                </bdi>
 
                                 ر.س
 
@@ -1034,25 +1044,21 @@
                         </td>
 
 
-                        <!-- Pricing Unit -->
+                        <!-- PRICING UNIT -->
 
                         <td>
-
                             {{ service.get_pricing_unit_display }}
-
                         </td>
 
 
-                        <!-- City -->
+                        <!-- CITY -->
 
                         <td>
-
                             {{ service.city|default:provider.city|default:"—" }}
-
                         </td>
 
 
-                        <!-- Service Status -->
+                        <!-- SERVICE STATUS -->
 
                         <td>
 
@@ -1083,12 +1089,10 @@
                         </td>
 
 
-                        <!-- Created At -->
+                        <!-- CREATED AT -->
 
                         <td>
-
                             {{ service.created_at|date:"Y/m/d" }}
-
                         </td>
 
                     </tr>
@@ -1142,10 +1146,10 @@
 
 
 <!-- ==========================================
-     VERIFICATION MANAGEMENT
-=========================================== -->
+     VERIFICATION MANAGEMENT - A04
+========================================== -->
 
-<section class="admin-panel">
+<section class="admin-panel" id="provider-verification">
 
     <div class="admin-panel-header">
 
@@ -1154,8 +1158,8 @@
             <h2>إدارة الاعتماد والنشاط</h2>
 
             <p>
-                التحكم في اعتماد الملف التجاري
-                وحالة نشاط المزود.
+                متابعة حالة الاعتماد والنشاط والقرارات
+                الإدارية المرتبطة بالملف التجاري.
             </p>
 
         </div>
@@ -1166,39 +1170,299 @@
 
     <div class="admin-detail-grid">
 
+        <!-- CURRENT VERIFICATION STATE -->
+
         <div class="admin-detail-item">
 
             <span>حالة الاعتماد الحالية</span>
 
             <strong>
-                {{ provider.get_verification_status_display }}
+
+                {% if provider.verification_status == "approved" %}
+
+                    <span class="admin-status green">
+                        <i class="bi bi-patch-check"></i>
+                        معتمد
+                    </span>
+
+                {% elif provider.verification_status == "rejected" %}
+
+                    <span class="admin-status red">
+                        <i class="bi bi-x-circle"></i>
+                        مرفوض
+                    </span>
+
+                {% elif provider.verification_submitted_at %}
+
+                    <span class="admin-status gold">
+                        <i class="bi bi-hourglass-split"></i>
+                        قيد المراجعة
+                    </span>
+
+                {% else %}
+
+                    <span class="admin-status">
+                        <i class="bi bi-file-earmark"></i>
+                        لم يقدم للاعتماد
+                    </span>
+
+                {% endif %}
+
             </strong>
 
         </div>
+
+
+        <!-- CURRENT ACTIVITY STATE -->
 
         <div class="admin-detail-item">
 
             <span>حالة النشاط الحالية</span>
 
             <strong>
-                {{ provider.get_status_display }}
+
+                {% if provider.status == "active" %}
+
+                    <span class="admin-status green">
+                        <i class="bi bi-check-circle"></i>
+                        نشط
+                    </span>
+
+                {% else %}
+
+                    <span class="admin-status red">
+                        <i class="bi bi-slash-circle"></i>
+                        موقوف
+                    </span>
+
+                {% endif %}
+
             </strong>
 
         </div>
 
+
+        <!-- ACCOUNT ELIGIBILITY -->
+
+        <div class="admin-detail-item">
+
+            <span>أهلية حساب المزود</span>
+
+            <strong>
+
+                {% if account.is_provider %}
+
+                    <span class="admin-status green">
+                        <i class="bi bi-person-check"></i>
+                        مؤهل
+                    </span>
+
+                {% else %}
+
+                    <span class="admin-status red">
+                        <i class="bi bi-person-x"></i>
+                        غير مؤهل
+                    </span>
+
+                {% endif %}
+
+            </strong>
+
+        </div>
+
+
+        <!-- SUBMISSION DATE -->
+
+        <div class="admin-detail-item">
+
+            <span>تاريخ تقديم طلب الاعتماد</span>
+
+            <strong>
+
+                {% if provider.verification_submitted_at %}
+
+                    {{ provider.verification_submitted_at|date:"Y/m/d - H:i" }}
+
+                {% elif provider.verification_status == "pending" %}
+
+                    لم يقدم بعد
+
+                {% else %}
+
+                    غير مسجل
+
+                {% endif %}
+
+            </strong>
+
+        </div>
+
+
+        <!-- VERIFICATION DECISION DATE -->
+
+        <div class="admin-detail-item">
+
+            <span>تاريخ آخر قرار اعتماد</span>
+
+            <strong>
+                {{ provider.verification_updated_at|date:"Y/m/d - H:i"|default:"غير مسجل" }}
+            </strong>
+
+        </div>
+
+
+        <!-- VERIFICATION DECISION ACTOR -->
+
+        <div class="admin-detail-item">
+
+            <span>منفذ قرار الاعتماد</span>
+
+            <strong>
+                {{ provider.verification_updated_by.username|default:"غير مسجل" }}
+            </strong>
+
+        </div>
+
+
+        <!-- ACTIVITY DECISION DATE -->
+
+        <div class="admin-detail-item">
+
+            <span>تاريخ آخر تغيير للنشاط</span>
+
+            <strong>
+                {{ provider.status_updated_at|date:"Y/m/d - H:i"|default:"غير مسجل" }}
+            </strong>
+
+        </div>
+
+
+        <!-- ACTIVITY DECISION ACTOR -->
+
+        <div class="admin-detail-item">
+
+            <span>منفذ إجراء النشاط</span>
+
+            <strong>
+                {{ provider.status_updated_by.username|default:"غير مسجل" }}
+            </strong>
+
+        </div>
+
+
+        <!-- REJECTION REASON -->
+
+        {% if provider.rejection_reason %}
+
+            <div class="admin-detail-item"
+                 style="grid-column: 1 / -1;">
+
+                <span>
+
+                    <i class="bi bi-exclamation-circle"></i>
+
+                    {% if provider.verification_status == "rejected" %}
+                        سبب رفض الاعتماد
+                    {% else %}
+                        سبب الرفض السابق المسجل
+                    {% endif %}
+
+                </span>
+
+                <p style="overflow-wrap: anywhere;">
+                    {{ provider.rejection_reason|linebreaksbr }}
+                </p>
+
+            </div>
+
+        {% endif %}
+
+
+        <!-- SUSPENSION REASON -->
+
+        {% if provider.suspension_reason %}
+
+            <div class="admin-detail-item"
+                 style="grid-column: 1 / -1;">
+
+                <span>
+                    <i class="bi bi-slash-circle"></i>
+                    سبب الإيقاف المسجل
+                </span>
+
+                <p style="overflow-wrap: anywhere;">
+                    {{ provider.suspension_reason|linebreaksbr }}
+                </p>
+
+            </div>
+
+        {% endif %}
+
     </div>
 
-    <div class="admin-list-empty">
 
-        <i class="bi bi-shield-lock"></i>
+    <!-- APPROVAL REVIEW LINK -->
 
-        <h3>إجراءات الاعتماد غير متاحة حاليًا</h3>
+    <div class="admin-list-empty"
+         style="padding: 30px 20px;">
 
-        <p>
-            سيتم تفعيل إجراءات الاعتماد والرفض
-            والإيقاف وإعادة التفعيل بعد اكتمال
-            نظام اعتماد مزودي الخدمات.
-        </p>
+        <i class="bi bi-clipboard-check"></i>
+
+        <h3>مراجعة الملف التجاري</h3>
+
+        {% if provider.verification_status == "approved" %}
+
+            <p>
+                الملف التجاري معتمد.
+                يمكنك مراجعة بيانات المزود وحالة نشاطه
+                وسجل القرارات من صفحة مراجعة الاعتماد.
+            </p>
+
+        {% elif provider.verification_status == "rejected" %}
+
+            <p>
+                سبق رفض اعتماد هذا الملف.
+                يمكنك مراجعة البيانات وسبب الرفض
+                ومتابعة حالة إعادة التقديم.
+            </p>
+
+        {% elif provider.verification_submitted_at %}
+
+            <p>
+                قدم المزود طلب اعتماد ينتظر المراجعة.
+                انتقل إلى صفحة المراجعة لفحص البيانات
+                ومتطلبات الاعتماد وأهلية الحساب.
+            </p>
+
+        {% else %}
+
+            <p>
+                لم يقدم المزود طلب اعتماد رسميًا بعد.
+                يمكنك مراجعة بيانات الملف التجاري،
+                لكن لا يمكن قبوله أو رفضه قبل تقديم الطلب.
+            </p>
+
+        {% endif %}
+
+        <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px;">
+
+            <a href="{% url 'dashboard:provider_approval_detail' pk=provider.pk %}"
+               class="admin-btn primary">
+
+                <i class="bi bi-shield-check"></i>
+                فتح صفحة مراجعة الاعتماد
+
+            </a>
+
+            <a href="{% url 'dashboard:provider_approvals' %}?state=all"
+               class="admin-btn secondary">
+
+                <i class="bi bi-list-check"></i>
+                جميع طلبات الاعتماد
+
+            </a>
+
+        </div>
 
     </div>
 
@@ -1207,7 +1471,7 @@
 
 <!-- ==========================================
      BOOKINGS AND REVIEWS
-=========================================== -->
+========================================== -->
 
 <section class="admin-panel">
 

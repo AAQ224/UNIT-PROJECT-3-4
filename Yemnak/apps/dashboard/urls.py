@@ -4,6 +4,9 @@ from django.urls import path
 from . import (
     views,
     provider_views,
+    provider_approval_views,
+    provider_review_views,
+    provider_decision_views,
     category_views,
     service_views,
     placeholder_views,
@@ -75,8 +78,48 @@ urlpatterns = [
 
     path(
         "providers/approvals/",
-        placeholder_views.provider_approvals,
+        provider_approval_views.provider_approvals,
         name="provider_approvals",
+    ),
+
+    path(
+        "providers/approvals/<int:pk>/",
+        provider_review_views.provider_approval_detail,
+        name="provider_approval_detail",
+    ),
+
+    # ==========================================
+    # PROVIDER ADMIN DECISIONS
+    # ==========================================
+
+    path(
+        "providers/<int:pk>/approve/",
+        provider_decision_views.provider_approve,
+        name="provider_approve",
+    ),
+
+    path(
+        "providers/<int:pk>/reject/",
+        provider_decision_views.provider_reject,
+        name="provider_reject",
+    ),
+
+    path(
+        "providers/<int:pk>/suspend/",
+        provider_decision_views.provider_suspend,
+        name="provider_suspend",
+    ),
+
+    path(
+        "providers/<int:pk>/reactivate/",
+        provider_decision_views.provider_reactivate,
+        name="provider_reactivate",
+    ),
+
+    path(
+        "providers/<int:pk>/reverify/",
+        provider_decision_views.provider_reverify,
+        name="provider_reverify",
     ),
 
     # ==========================================

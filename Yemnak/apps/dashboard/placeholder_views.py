@@ -11,40 +11,6 @@ from apps.accounts.decorators import admin_required
 
 PLACEHOLDER_SECTIONS = {
 
-    "provider_approvals": {
-
-        "title": "طلبات الاعتماد",
-
-        "eyebrow": "الإدارة",
-
-        "icon": "bi-patch-check",
-
-        "description": (
-            "إدارة طلبات اعتماد مزودي الخدمات "
-            "ومراجعة بياناتهم واتخاذ قرارات الاعتماد."
-        ),
-
-        "stage": "A04",
-
-        "features": [
-
-            "عرض طلبات الاعتماد الجديدة",
-
-            "مراجعة بيانات مزود الخدمة",
-
-            "قبول ورفض طلبات الاعتماد",
-
-            "إعادة طلب التحقق من المزود",
-
-            "تعليق وإعادة تنشيط المزودين",
-
-            "سجل قرارات الاعتماد",
-
-        ],
-
-    },
-
-
     "bookings_list": {
 
         "title": "إدارة الحجوزات",
@@ -203,20 +169,6 @@ def render_placeholder(request, section_key):
         request,
         "dashboard/placeholder.html",
         context,
-    )
-
-
-# ==========================================
-# PROVIDER APPROVALS
-# ==========================================
-
-@admin_required
-@require_safe
-def provider_approvals(request):
-
-    return render_placeholder(
-        request,
-        "provider_approvals",
     )
 
 

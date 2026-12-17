@@ -1,17 +1,24 @@
 import uuid
+
 from django.contrib import messages
 from django.core.exceptions import ValidationError
-from django.db.models import Q, Sum
+from django.db.models import ProtectedError, Q, Sum
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from apps.accounts.decorators import customer_required
+from apps.bookings.exceptions import BookingBusyError
 from apps.bookings.review_token import build_review_payload, make_review_token
 from apps.services.availability import get_available_services
 from apps.services.models import Service
 
 from .category_mapping import get_category_slugs_for_need
+from .event_services import (
+    DELETE_BLOCKED_MESSAGE,
+    delete_event,
+    save_event_update,
+)
 from .forms import EventForm
 from .journey_forms import JourneyDetailsForm, JourneyLocationForm
 from .models import Event, EventNeed, EventService, NEEDS_BY_EVENT_TYPE
@@ -24,90 +31,16 @@ from .selection_services import (
 )
 
 
-@customer_required
-def start_journey(request, occasion_slug):
+def _add_event_save_error(form, error):
 
-    occasion_name = dict(Event.EVENT_TYPES).get(occasion_slug)
+    if isinstance(error, ValidationError):
 
-    if occasion_name is None:
-        raise Http404("نوع المناسبة غير موجود")
+        for message in error.messages:
+            form.add_error(None, message)
 
-    if request.method == "POST":
-        form = JourneyDetailsForm(request.POST)
-
-        if form.is_valid():
-            event = form.save(commit=False)
-            event.owner = request.user
-            event.save()
-            ensure_event_needs(event)
-
-            messages.success(request, "تم حفظ تفاصيل مناسبتك.")
-            return redirect("events:journey_location", pk=event.pk)
     else:
-        form = JourneyDetailsForm(initial={"event_type": occasion_slug})
 
-    context = {
-        "form": form,
-        "occasion_name": occasion_name,
-        "occasion_slug": occasion_slug,
-    }
-
-    return render(request, "events/journey/details.html", context)
-
-
-@customer_required
-def journey_location(request, pk):
-    event = get_object_or_404(Event, pk=pk, owner=request.user)
-
-    if request.method == "POST":
-        form = JourneyLocationForm(request.POST, instance=event)
-
-        if form.is_valid():
-            form.save()
-            ensure_event_needs(event)
-            messages.success(request, "تم حفظ موقع المناسبة.")
-            return redirect("events:journey_needs", pk=event.pk)
-    else:
-        form = JourneyLocationForm(instance=event)
-
-    context = {
-        "form": form,
-        "event": event,
-    }
-
-    return render(request, "events/journey/location.html", context)
-
-
-@customer_required
-def journey_needs(request, pk):
-    event = get_object_or_404(Event, pk=pk, owner=request.user)
-
-    categories = NEEDS_BY_EVENT_TYPE.get(event.event_type, [])
-    valid_statuses = [value for value, label in EventNeed.STATUS_CHOICES]
-
-    if request.method == "POST":
-        ensure_event_needs(event)
-        needs = event.needs.filter(category__in=categories)
-
-        for need in needs:
-            status = request.POST.get(f"need_{need.pk}")
-
-            if status in valid_statuses:
-                need.status = status
-                need.save()
-
-        messages.success(request, "تم حفظ احتياجات المناسبة.")
-        return redirect("events:journey_services", pk=event.pk)
-
-    needs = event.needs.filter(category__in=categories)
-
-    context = {
-        "event": event,
-        "needs": needs,
-        "statuses": EventNeed.STATUS_CHOICES,
-    }
-
-    return render(request, "events/journey/needs.html", context)
+        form.add_error(None, str(error))
 
 
 def _to_int(value):
@@ -117,69 +50,195 @@ def _to_int(value):
         return None
 
 
+@customer_required
+def start_journey(request, occasion_slug):
 
-    
+    occasion_name = dict(
+        Event.EVENT_TYPES
+    ).get(occasion_slug)
+
+    if occasion_name is None:
+
+        raise Http404(
+            "نوع المناسبة غير موجود"
+        )
+
+    if request.method == "POST":
+
+        form = JourneyDetailsForm(
+            request.POST
+        )
+
+        if form.is_valid():
+
+            event = form.save(commit=False)
+
+            event.owner = request.user
+
+            event.save()
+
+            ensure_event_needs(event)
+
+            messages.success(
+                request,
+                "تم حفظ تفاصيل مناسبتك.",
+            )
+
+            return redirect(
+                "events:journey_location",
+                pk=event.pk,
+            )
+
+    else:
+
+        form = JourneyDetailsForm(
+            initial={
+                "event_type": occasion_slug
+            }
+        )
+
+    context = {
+        "form": form,
+        "occasion_name": occasion_name,
+        "occasion_slug": occasion_slug,
+    }
+
+    return render(
+        request,
+        "events/journey/details.html",
+        context,
+    )
+
 
 @customer_required
-def journey_review(request, pk):
-    event = get_object_or_404(Event, pk=pk, owner=request.user)
-    submission_id = uuid.uuid4()
+def journey_location(request, pk):
 
-    try:
-        payload = build_review_payload(
-            actor=request.user,
-            event=event,
-            submission_id=submission_id,
+    event = get_object_or_404(
+        Event,
+        pk=pk,
+        owner=request.user,
+    )
+
+    if request.method == "POST":
+
+        form = JourneyLocationForm(
+            request.POST,
+            instance=event,
         )
-        if not payload["items"]:
-            raise ValidationError("اختر خدمة وحدة على الأقل قبل المراجعة.")
 
-        review_token = make_review_token(
-            actor=request.user,
-            event=event,
-            submission_id=submission_id,
+        if form.is_valid():
+
+            try:
+
+                event = save_event_update(
+                    actor=request.user,
+                    form=form,
+                )
+
+            except (
+                ValidationError,
+                BookingBusyError,
+            ) as error:
+
+                _add_event_save_error(
+                    form,
+                    error,
+                )
+
+            else:
+
+                messages.success(
+                    request,
+                    "تم حفظ موقع المناسبة.",
+                )
+
+                return redirect(
+                    "events:journey_needs",
+                    pk=event.pk,
+                )
+
+    else:
+
+        form = JourneyLocationForm(
+            instance=event
         )
-        acknowledged_token = ""
-        if payload["is_over_budget"]:
-            acknowledged_token = make_review_token(
-                actor=request.user,
-                event=event,
-                submission_id=submission_id,
-                over_budget_acknowledged=True,
-            )
-    except ValidationError as error:
-        for message in error.messages:
-            messages.error(request, message)
-        return redirect("events:journey_services", pk=event.pk)
 
-    services = Service.objects.filter(
-        pk__in=[item["service_id"] for item in payload["items"]]
-    ).select_related("provider")
-    services_by_id = {service.pk: service for service in services}
-    items = [
-        {**item, "service": services_by_id[item["service_id"]]}
-        for item in payload["items"]
+    context = {
+        "form": form,
+        "event": event,
+    }
+
+    return render(
+        request,
+        "events/journey/location.html",
+        context,
+    )
+
+
+@customer_required
+def journey_needs(request, pk):
+
+    event = get_object_or_404(
+        Event,
+        pk=pk,
+        owner=request.user,
+    )
+
+    categories = NEEDS_BY_EVENT_TYPE.get(
+        event.event_type,
+        [],
+    )
+
+    valid_statuses = [
+        value
+        for value, label in EventNeed.STATUS_CHOICES
     ]
+
+    if request.method == "POST":
+
+        ensure_event_needs(event)
+
+        needs = event.needs.filter(
+            category__in=categories
+        )
+
+        for need in needs:
+
+            status = request.POST.get(
+                f"need_{need.pk}"
+            )
+
+            if status in valid_statuses:
+
+                need.status = status
+
+                need.save()
+
+        messages.success(
+            request,
+            "تم حفظ احتياجات المناسبة.",
+        )
+
+        return redirect(
+            "events:journey_services",
+            pk=event.pk,
+        )
+
+    needs = event.needs.filter(
+        category__in=categories
+    )
 
     context = {
         "event": event,
-        "items": items,
-        "payload": payload,
-        "submission_id": submission_id,
-        "review_token": review_token,
-        "acknowledged_token": acknowledged_token,
+        "needs": needs,
+        "statuses": EventNeed.STATUS_CHOICES,
     }
 
-    return render(request, "events/journey/review.html", context)
-
-
-
-
-
-
-
-
-
+    return render(
+        request,
+        "events/journey/needs.html",
+        context,
+    )
 
 
 @customer_required
@@ -280,86 +339,310 @@ def journey_services(request, pk):
 
 
 @customer_required
+def journey_review(request, pk):
+    event = get_object_or_404(Event, pk=pk, owner=request.user)
+    submission_id = uuid.uuid4()
+
+    try:
+        payload = build_review_payload(
+            actor=request.user,
+            event=event,
+            submission_id=submission_id,
+        )
+        if not payload["items"]:
+            raise ValidationError("اختر خدمة وحدة على الأقل قبل المراجعة.")
+
+        review_token = make_review_token(
+            actor=request.user,
+            event=event,
+            submission_id=submission_id,
+        )
+        acknowledged_token = ""
+        if payload["is_over_budget"]:
+            acknowledged_token = make_review_token(
+                actor=request.user,
+                event=event,
+                submission_id=submission_id,
+                over_budget_acknowledged=True,
+            )
+    except ValidationError as error:
+        for message in error.messages:
+            messages.error(request, message)
+        return redirect("events:journey_services", pk=event.pk)
+
+    services = Service.objects.filter(
+        pk__in=[item["service_id"] for item in payload["items"]]
+    ).select_related("provider")
+    services_by_id = {service.pk: service for service in services}
+    items = [
+        {**item, "service": services_by_id[item["service_id"]]}
+        for item in payload["items"]
+    ]
+
+    context = {
+        "event": event,
+        "items": items,
+        "payload": payload,
+        "submission_id": submission_id,
+        "review_token": review_token,
+        "acknowledged_token": acknowledged_token,
+    }
+
+    return render(request, "events/journey/review.html", context)
+
+
+@customer_required
 def dashboard(request):
+
     today = timezone.localdate()
+
     events = request.user.events.all()
-    upcoming = events.filter(date__gte=today)
+
+    upcoming = events.filter(
+        date__gte=today
+    )
+
     context = {
         "total_count": events.count(),
         "upcoming_count": upcoming.count(),
-        "total_budget": events.aggregate(total=Sum("budget"))["total"] or 0,
+        "total_budget": (
+            events.aggregate(
+                total=Sum("budget")
+            )["total"]
+            or 0
+        ),
         "next_event": upcoming.first(),
     }
-    return render(request, "events/dashboard.html", context)
+
+    return render(
+        request,
+        "events/dashboard.html",
+        context,
+    )
 
 
 @customer_required
 def event_list(request):
+
     today = timezone.localdate()
+
     events = request.user.events.all()
 
     context = {
-        "upcoming": events.filter(date__gte=today),
-        "past": events.filter(date__lt=today).order_by("-date"),
+        "upcoming": events.filter(
+            date__gte=today
+        ),
+        "past": events.filter(
+            date__lt=today
+        ).order_by("-date"),
     }
 
-    return render(request, "events/event_list.html", context)
+    return render(
+        request,
+        "events/event_list.html",
+        context,
+    )
 
 
 @customer_required
 def event_detail(request, pk):
-    event = get_object_or_404(Event, pk=pk, owner=request.user)
-    days_left = (event.date - timezone.localdate()).days
+
+    event = get_object_or_404(
+        Event,
+        pk=pk,
+        owner=request.user,
+    )
+
+    days_left = (
+        event.date - timezone.localdate()
+    ).days
+
     context = {
         "event": event,
         "days_left": days_left,
         "needs": event.needs.all(),
     }
-    return render(request, "events/event_detail.html", context)
+
+    return render(
+        request,
+        "events/event_detail.html",
+        context,
+    )
 
 
 @customer_required
 def event_create(request):
+
     if request.method == "POST":
+
         form = EventForm(request.POST)
+
         if form.is_valid():
+
             event = form.save(commit=False)
+
             event.owner = request.user
+
             event.save()
+
             ensure_event_needs(event)
-            messages.success(request, "تمت إضافة المناسبة بنجاح.")
-            return redirect("events:event_list")
+
+            messages.success(
+                request,
+                "تمت إضافة المناسبة بنجاح.",
+            )
+
+            return redirect(
+                "events:event_list"
+            )
+
     else:
+
         form = EventForm()
-    return render(request, "events/event_form.html", {"form": form})
+
+    return render(
+        request,
+        "events/event_form.html",
+        {
+            "form": form,
+        },
+    )
 
 
 @customer_required
 def event_update(request, pk):
-    event = get_object_or_404(Event, pk=pk, owner=request.user)
+
+    event = get_object_or_404(
+        Event,
+        pk=pk,
+        owner=request.user,
+    )
+
     if request.method == "POST":
-        form = EventForm(request.POST, instance=event)
+
+        form = EventForm(
+            request.POST,
+            instance=event,
+        )
+
         if form.is_valid():
-            form.save()
-            ensure_event_needs(event)
-            messages.success(request, "تم تعديل المناسبة بنجاح.")
-            return redirect("events:event_list")
+
+            try:
+
+                event = save_event_update(
+                    actor=request.user,
+                    form=form,
+                )
+
+            except (
+                ValidationError,
+                BookingBusyError,
+            ) as error:
+
+                _add_event_save_error(
+                    form,
+                    error,
+                )
+
+            else:
+
+                messages.success(
+                    request,
+                    "تم تعديل المناسبة بنجاح.",
+                )
+
+                return redirect(
+                    "events:event_list"
+                )
+
     else:
-        form = EventForm(instance=event)
-    return render(request, "events/event_form.html", {"form": form})
+
+        form = EventForm(
+            instance=event
+        )
+
+    return render(
+        request,
+        "events/event_form.html",
+        {
+            "form": form,
+        },
+    )
 
 
 @customer_required
 def event_delete(request, pk):
-    event = get_object_or_404(Event, pk=pk, owner=request.user)
+
+    event = get_object_or_404(
+        Event,
+        pk=pk,
+        owner=request.user,
+    )
+
     if request.method == "POST":
-        from django.db.models import ProtectedError
 
         try:
-            event.delete()
+
+            delete_event(
+                actor=request.user,
+                event_id=event.pk,
+            )
+
         except ProtectedError:
-            messages.error(request, "لا يمكن حذف هذه المناسبة لأن لها طلبات حجز.")
-            return redirect("events:event_detail", pk=event.pk)
-        messages.success(request, "تم حذف المناسبة.")
-        return redirect("events:event_list")
-    return render(request, "events/event_confirm_delete.html", {"event": event})
+
+            messages.error(
+                request,
+                DELETE_BLOCKED_MESSAGE,
+            )
+
+            return redirect(
+                "events:event_detail",
+                pk=event.pk,
+            )
+
+        except (
+            ValidationError,
+            BookingBusyError,
+        ) as error:
+
+            if isinstance(
+                error,
+                ValidationError,
+            ):
+
+                error_message = " ".join(
+                    error.messages
+                )
+
+            else:
+
+                error_message = str(
+                    error
+                )
+
+            messages.error(
+                request,
+                error_message,
+            )
+
+            return redirect(
+                "events:event_detail",
+                pk=event.pk,
+            )
+
+        messages.success(
+            request,
+            "تم حذف المناسبة.",
+        )
+
+        return redirect(
+            "events:event_list"
+        )
+
+    return render(
+        request,
+        "events/event_confirm_delete.html",
+        {
+            "event": event,
+        },
+    )

@@ -1,0 +1,740 @@
+
+/* ==========================================
+   YEMNAK - PROVIDER DECISION MODAL
+========================================== */
+
+.provider-decision-modal {
+
+    --decision-surface: #ffffff;
+    --decision-soft: #f5f7f6;
+    --decision-border: #e1e7e3;
+    --decision-text: #18342b;
+    --decision-muted: #687971;
+
+    --decision-accent: #16845b;
+    --decision-accent-soft: rgba(22, 132, 91, 0.09);
+    --decision-button-bg: #153d33;
+
+    width: min(540px, calc(100% - 28px));
+    max-height: calc(100dvh - 36px);
+
+    margin: auto;
+    padding: 0;
+
+    border: 1px solid var(--decision-border);
+    border-radius: 20px;
+
+    background: var(--decision-surface);
+    color: var(--decision-text);
+
+    font-family: inherit;
+    text-align: start;
+    direction: rtl;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.24);
+
+}
+
+.provider-decision-modal [hidden] {
+
+    display: none !important;
+
+}
+
+.provider-decision-modal::backdrop {
+
+    background: rgba(5, 18, 13, 0.65);
+    backdrop-filter: blur(4px);
+
+}
+
+
+/* ==========================================
+   DARK MODE
+========================================== */
+
+html[data-theme="dark"] .provider-decision-modal {
+
+    --decision-surface: #1a2922;
+    --decision-soft: #21342a;
+    --decision-border: rgba(180, 200, 188, 0.18);
+    --decision-text: #e7eee9;
+    --decision-muted: #a5b5ab;
+
+    --decision-accent: #5dd3a3;
+    --decision-accent-soft: rgba(93, 211, 163, 0.10);
+    --decision-button-bg: #176347;
+
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+
+}
+
+
+/* ==========================================
+   DECISION THEMES
+========================================== */
+
+.provider-decision-modal.decision-danger {
+
+    --decision-accent: #c24141;
+    --decision-accent-soft: rgba(194, 65, 65, 0.08);
+    --decision-button-bg: #b33232;
+
+}
+
+.provider-decision-modal.decision-warning {
+
+    --decision-accent: #a77c31;
+    --decision-accent-soft: rgba(167, 124, 49, 0.10);
+    --decision-button-bg: #896322;
+
+}
+
+html[data-theme="dark"] .provider-decision-modal.decision-danger {
+
+    --decision-accent: #f38a8a;
+    --decision-accent-soft: rgba(243, 138, 138, 0.09);
+    --decision-button-bg: #b33232;
+
+}
+
+html[data-theme="dark"] .provider-decision-modal.decision-warning {
+
+    --decision-accent: #dfb66a;
+    --decision-accent-soft: rgba(223, 182, 106, 0.10);
+    --decision-button-bg: #896322;
+
+}
+
+
+/* ==========================================
+   MODAL HEADER
+========================================== */
+
+.provider-decision-modal .decision-modal-header {
+
+    display: flex;
+    align-items: center;
+
+    gap: 14px;
+    padding: 22px;
+
+    border-bottom: 1px solid var(--decision-border);
+
+}
+
+.provider-decision-modal .decision-modal-icon {
+
+    display: grid;
+    place-items: center;
+
+    flex: 0 0 52px;
+
+    width: 52px;
+    height: 52px;
+
+    border-radius: 15px;
+
+    background: var(--decision-accent-soft);
+    color: var(--decision-accent);
+
+    font-size: 26px;
+
+}
+
+.provider-decision-modal .decision-modal-heading {
+
+    flex: 1;
+    min-width: 0;
+
+}
+
+.provider-decision-modal .decision-modal-heading h2 {
+
+    margin: 0 0 5px;
+
+    color: var(--decision-text);
+
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.6;
+
+}
+
+.provider-decision-modal .decision-modal-heading p {
+
+    margin: 0;
+
+    color: var(--decision-muted);
+
+    font-size: 12px;
+
+}
+
+.provider-decision-modal .decision-modal-close {
+
+    display: grid;
+    place-items: center;
+
+    flex: 0 0 34px;
+
+    width: 34px;
+    height: 34px;
+
+    border: 1px solid var(--decision-border);
+    border-radius: 9px;
+
+    background: transparent;
+    color: var(--decision-muted);
+
+    cursor: pointer;
+
+}
+
+.provider-decision-modal .decision-modal-close:hover {
+
+    color: var(--decision-text);
+    background: var(--decision-soft);
+
+}
+
+
+/* ==========================================
+   MODAL BODY
+========================================== */
+
+.provider-decision-modal .decision-modal-body {
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 18px;
+    padding: 22px;
+
+}
+
+
+/* ==========================================
+   PROVIDER SUMMARY
+========================================== */
+
+.provider-decision-modal .decision-provider-summary {
+
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+    padding: 14px;
+
+    border: 1px solid var(--decision-border);
+    border-radius: 12px;
+
+    background: var(--decision-soft);
+
+}
+
+.provider-decision-modal .decision-provider-avatar {
+
+    display: grid;
+    place-items: center;
+
+    flex: 0 0 46px;
+
+    width: 46px;
+    height: 46px;
+
+    border-radius: 12px;
+
+    background: #153d33;
+    color: #dfb66a;
+
+    font-size: 22px;
+    font-weight: 700;
+
+    overflow: hidden;
+
+}
+
+.provider-decision-modal .decision-provider-avatar img {
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+}
+
+.provider-decision-modal .decision-provider-summary > div:last-child {
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 5px;
+    min-width: 0;
+
+}
+
+.provider-decision-modal .decision-provider-summary strong {
+
+    color: var(--decision-text);
+
+    font-size: 15px;
+
+    overflow-wrap: anywhere;
+
+}
+
+.provider-decision-modal .decision-provider-summary small {
+
+    color: var(--decision-muted);
+
+    font-size: 12px;
+
+}
+
+
+/* ==========================================
+   DECISION NOTICE
+========================================== */
+
+.provider-decision-modal .decision-modal-notice {
+
+    display: flex;
+    align-items: flex-start;
+
+    gap: 12px;
+    padding: 15px;
+
+    border: 1px solid var(--decision-border);
+    border-inline-start: 3px solid var(--decision-accent);
+    border-radius: 11px;
+
+    background: var(--decision-accent-soft);
+
+}
+
+.provider-decision-modal .decision-modal-notice > i {
+
+    flex-shrink: 0;
+
+    margin-top: 2px;
+
+    color: var(--decision-accent);
+
+    font-size: 19px;
+
+}
+
+.provider-decision-modal .decision-modal-notice p {
+
+    margin: 0;
+
+    color: var(--decision-text);
+
+    font-size: 13px;
+    line-height: 1.9;
+
+}
+
+
+/* ==========================================
+   REASON FIELD
+========================================== */
+
+.provider-decision-modal .decision-reason-group {
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 9px;
+
+}
+
+.provider-decision-modal .decision-reason-group label {
+
+    color: var(--decision-text);
+
+    font-size: 14px;
+    font-weight: 600;
+
+}
+
+.provider-decision-modal .decision-required {
+
+    color: #c24141;
+
+}
+
+html[data-theme="dark"] .provider-decision-modal .decision-required {
+
+    color: #f38a8a;
+
+}
+
+.provider-decision-modal textarea {
+
+    display: block;
+
+    width: 100%;
+    min-height: 115px;
+
+    box-sizing: border-box;
+
+    padding: 12px;
+
+    border: 1px solid var(--decision-border);
+    border-radius: 10px;
+
+    background: var(--decision-soft);
+    color: var(--decision-text);
+
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.8;
+
+    resize: vertical;
+
+}
+
+.provider-decision-modal textarea::placeholder {
+
+    color: var(--decision-muted);
+
+    opacity: 0.85;
+
+}
+
+.provider-decision-modal textarea:focus {
+
+    border-color: var(--decision-accent);
+
+    outline: 2px solid var(--decision-accent-soft);
+
+}
+
+.provider-decision-modal .decision-reason-footer {
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+
+    color: var(--decision-muted);
+
+    font-size: 12px;
+
+}
+
+.provider-decision-modal .decision-reason-footer .is-limit {
+
+    color: var(--decision-accent);
+
+    font-weight: 700;
+
+}
+
+
+/* ==========================================
+   CONFIRMATION CHECKBOX
+========================================== */
+
+.provider-decision-modal .decision-confirmation {
+
+    display: flex;
+    align-items: flex-start;
+
+    gap: 10px;
+    padding: 14px;
+
+    border: 1px solid var(--decision-border);
+    border-radius: 10px;
+
+    background: var(--decision-soft);
+
+    color: var(--decision-text);
+
+    font-size: 13px;
+    line-height: 1.8;
+
+    cursor: pointer;
+
+}
+
+.provider-decision-modal .decision-confirmation input {
+
+    width: 17px;
+    height: 17px;
+
+    flex: 0 0 17px;
+
+    margin: 3px 0 0;
+
+    accent-color: var(--decision-accent);
+
+    cursor: pointer;
+
+}
+
+
+/* ==========================================
+   MODAL FOOTER
+========================================== */
+
+.provider-decision-modal .decision-modal-footer {
+
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+
+    gap: 10px;
+    padding: 18px 22px;
+
+    border-top: 1px solid var(--decision-border);
+
+}
+
+.provider-decision-modal .decision-submit-button {
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+    min-height: 43px;
+
+    padding: 10px 18px;
+
+    border: 1px solid transparent;
+    border-radius: 9px;
+
+    background: var(--decision-button-bg);
+    color: #ffffff;
+
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        filter 160ms ease,
+        opacity 160ms ease;
+
+}
+
+.provider-decision-modal .decision-submit-button:hover:not(:disabled) {
+
+    filter: brightness(1.10);
+
+}
+
+.provider-decision-modal button:disabled {
+
+    cursor: not-allowed;
+
+    opacity: 0.45;
+
+}
+
+.provider-decision-modal .decision-submit-button:focus-visible,
+.provider-decision-modal .decision-modal-close:focus-visible,
+.provider-decision-modal .decision-confirmation input:focus-visible {
+
+    outline: 2px solid var(--decision-accent);
+    outline-offset: 3px;
+
+}
+
+
+/* ==========================================
+   SUBMISSION LOADING STATE
+========================================== */
+
+.provider-decision-modal.is-submitting .decision-submit-button {
+
+    cursor: wait;
+
+    opacity: 0.8;
+
+}
+
+.provider-decision-modal .decision-spinner {
+
+    display: inline-block;
+
+    animation: decision-spin 850ms linear infinite;
+
+}
+
+@keyframes decision-spin {
+
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+
+}
+
+
+/* ==========================================
+   REVIEW PAGE TRIGGER BUTTONS
+========================================== */
+
+.approval-review-page .review-decision-button {
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+
+    gap: 7px;
+    padding: 10px 12px;
+
+    border: 1px solid var(--review-border);
+    border-radius: 9px;
+
+    background: var(--review-surface);
+    color: var(--review-text);
+
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+}
+
+.approval-review-page .review-decision-button.success {
+
+    background: var(--review-green-soft);
+    color: var(--review-green);
+
+}
+
+.approval-review-page .review-decision-button.danger {
+
+    background: var(--review-red-soft);
+    color: var(--review-red);
+
+}
+
+.approval-review-page .review-decision-button.warning {
+
+    background: var(--review-gold-soft);
+    color: var(--review-gold);
+
+}
+
+.approval-review-page .review-decision-button:hover:not(:disabled) {
+
+    border-color: currentColor;
+
+}
+
+.approval-review-page .review-decision-button:disabled {
+
+    opacity: 0.4;
+
+    cursor: not-allowed;
+
+}
+
+.approval-review-page .review-decision-button:focus-visible {
+
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+
+}
+
+
+/* ==========================================
+   MOBILE RESPONSIVE
+========================================== */
+
+@media (max-width: 600px) {
+
+    .provider-decision-modal {
+
+        border-radius: 15px;
+
+    }
+
+    .provider-decision-modal .decision-modal-header {
+
+        gap: 10px;
+        padding: 16px;
+
+    }
+
+    .provider-decision-modal .decision-modal-icon {
+
+        flex-basis: 42px;
+
+        width: 42px;
+        height: 42px;
+
+        font-size: 21px;
+
+    }
+
+    .provider-decision-modal .decision-modal-heading h2 {
+
+        font-size: 16px;
+
+    }
+
+    .provider-decision-modal .decision-modal-body {
+
+        gap: 14px;
+        padding: 16px;
+
+    }
+
+    .provider-decision-modal .decision-modal-footer {
+
+        padding: 15px 16px;
+
+    }
+
+    .provider-decision-modal .decision-modal-footer > button {
+
+        flex: 1;
+
+    }
+
+    .provider-decision-modal .decision-reason-footer {
+
+        flex-wrap: wrap;
+
+    }
+
+}
+
+
+/* ==========================================
+   REDUCED MOTION
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .provider-decision-modal .decision-spinner {
+
+        animation: none;
+
+    }
+
+    .provider-decision-modal .decision-submit-button {
+
+        transition: none;
+
+    }
+
+}
