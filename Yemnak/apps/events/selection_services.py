@@ -12,12 +12,7 @@ from .models import EventService
 
 
 def _check_owner(actor, event):
-    if (
-        not actor.is_authenticated
-        or actor.is_staff
-        or actor.is_superuser
-        or getattr(actor, "role", None) != "customer"
-    ):
+    if not getattr(actor, "is_customer", False):
         raise PermissionDenied
     if event.owner_id != actor.pk:
         raise Http404("المناسبة غير موجودة.")
