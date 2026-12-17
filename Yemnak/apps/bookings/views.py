@@ -12,7 +12,7 @@ from apps.events.models import Event
 from .exceptions import BookingError, PriceChangedError
 from .models import Booking
 from .selectors import get_booking_for_actor, get_customer_bookings
-from .services import submit_event_bookings
+from .services import cancel_booking, submit_event_bookings
 
 
 @customer_required
@@ -95,3 +95,35 @@ def booking_detail(request, pk):
     }
 
     return render(request, "bookings/detail.html", context)
+
+
+
+
+
+
+
+
+@customer_required
+@require_POST
+def booking_cancel(request, pk):
+    reason = request.POST.get("reason", "").strip()
+
+    if not reason:
+        messages.error(request, "اكتب سبب الإلغاء.")
+        return redirect("bookings:detail", pk=pk)
+
+    try:
+        cancel_booking(
+            actor=request.user,
+            booking_id=pk,
+            reason=reason,
+        )
+    except BookingError as error:
+        messages.error(request, error.message)
+    except ValidationError as error:
+        for message in error.messages:
+            messages.error(request, message)
+    else:
+        messages.success(request, "تم إلغاء الحجز.")
+
+    return redirect("bookings:detail", pk=pk)
