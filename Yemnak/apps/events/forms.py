@@ -1,7 +1,24 @@
 from django import forms
 from django.utils import timezone
 
+from apps.bookings.selectors import has_open_event_bookings
+
 from .models import Event
+
+PROTECTED_FIELDS = ("date", "city", "location", "venue_choice", "guests_count")
+PROTECTED_MESSAGE = (
+    "لا يمكن تعديل التاريخ أو المدينة أو الموقع أو اختيار المكان أو عدد الضيوف "
+    "لأن لهذه المناسبة طلبات حجز نشطة."
+)
+
+
+class EventEditGuardMixin:
+    def clean(self):
+        cleaned = super().clean()
+        if self.instance.pk and has_open_event_bookings(event=self.instance):
+            if any(name in self.changed_data for name in PROTECTED_FIELDS):
+                raise forms.ValidationError(PROTECTED_MESSAGE)
+        return cleaned
 
 
 class EventValidationMixin:
@@ -26,7 +43,7 @@ class EventValidationMixin:
         return budget
 
 
-class EventForm(EventValidationMixin, forms.ModelForm):
+class EventForm(EventEditGuardMixin, EventValidationMixin, forms.ModelForm):
     class Meta:
         model = Event
         fields = ["title", "event_type", "date", "location", "guests_count", "budget", "notes"]

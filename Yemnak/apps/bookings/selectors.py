@@ -79,3 +79,10 @@ def has_active_event_booking(*, event, service):
     return Booking.objects.filter(
         event=event, service=service, status__in=ACTIVE_STATUSES
     ).exists()
+
+
+
+
+
+def has_open_event_bookings(*, event):
+    return Booking.objects.filter(event=event, status__in=OPEN_STATUSES).exists()
