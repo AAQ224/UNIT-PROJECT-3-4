@@ -190,3 +190,127 @@
 .pv-service-card h3 { font-size: 16px; margin-bottom: 4px; }
 
 .pv-service-cover { width: 100%; height: 140px; object-fit: cover; border-radius: var(--radius-sm); margin-bottom: 8px; }
+
+/* Provider calendar */
+.cal-banner { display: flex; gap: .75rem; align-items: flex-start; padding: .9rem 1rem; margin-bottom: 1rem; border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--border)); background: color-mix(in srgb, var(--danger) 10%, var(--surface)); border-radius: 12px; }
+.cal-banner i { color: var(--danger); font-size: 1.2rem; }
+.cal-banner strong { display: block; }
+.cal-banner p { margin: 0; color: var(--text-muted); font-size: .85rem; }
+.cal-toolbar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.cal-nav { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.cal-month { min-width: 7rem; text-align: center; }
+.cal-legend { display: flex; flex-wrap: wrap; gap: .9rem; justify-content: center; font-size: .85rem; color: var(--text-muted); margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.cal-legend span::before { content: ""; display: inline-block; width: .65rem; height: .65rem; border-radius: 50%; margin-inline-end: .35rem; vertical-align: middle; }
+.cal-legend .l-available::before { background: var(--success); }
+.cal-legend .l-booked::before { background: #3b82f6; }
+.cal-legend .l-blocked::before { background: var(--danger); }
+.cal-legend .l-past::before { background: var(--text-muted); }
+.cal-legend .l-ineligible::before { background: var(--warning); }
+.cal-legend .l-pending::before { background: var(--accent); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.cal-head { text-align: center; font-weight: 600; font-size: .8rem; color: var(--text-muted); padding: .4rem 0; }
+.cal-cell { min-height: 5.2rem; border: 1px solid var(--border); border-radius: 10px; padding: .4rem; background: var(--surface); display: flex; flex-direction: column; gap: .2rem; font-size: .8rem; text-decoration: none; color: inherit; overflow: hidden; }
+a.cal-cell:hover { border-color: var(--accent); }
+.cal-out { visibility: hidden; }
+.cal-available { border-color: color-mix(in srgb, var(--success) 50%, var(--border)); background: color-mix(in srgb, var(--success) 9%, var(--surface)); }
+.cal-booked { border-color: #3b82f6; background: color-mix(in srgb, #3b82f6 20%, var(--surface)); }
+.cal-blocked { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 14%, var(--surface)); }
+.cal-past { background: var(--surface-secondary); color: var(--text-muted); }
+.cal-ineligible { border-color: color-mix(in srgb, var(--warning) 50%, var(--border)); background: color-mix(in srgb, var(--warning) 9%, var(--surface)); }
+.cal-selected { outline: 2px solid var(--accent); outline-offset: 1px; }
+.cal-today .cal-day { align-self: flex-start; padding: 0 .4rem; border-radius: 999px; background: var(--accent); color: #111; }
+.cal-day { font-weight: 700; }
+.cal-tag { font-size: .72rem; font-weight: 600; }
+.cal-who { font-size: .68rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-pending { font-size: .68rem; color: var(--accent); font-weight: 600; }
+.cal-panel-head { display: flex; align-items: center; gap: .6rem; margin-bottom: .5rem; }
+.cal-panel-head h2 { margin: 0; font-size: 1.05rem; }
+.cal-state { font-size: .75rem; padding: .1rem .6rem; border-radius: 999px; border: 1px solid var(--border); }
+.cal-state-available { color: var(--success); }
+.cal-state-booked { color: #3b82f6; }
+.cal-state-blocked { color: var(--danger); }
+.cal-state-ineligible { color: var(--warning); }
+.cal-bookings { list-style: none; margin: .5rem 0; padding: 0; }
+.cal-bookings li { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .45rem 0; border-bottom: 1px solid var(--border); }
+.cal-toggle { margin-top: .75rem; }
+@media (max-width: 640px) { .cal-cell { min-height: 4rem; padding: .25rem; } .cal-tag, .cal-pending, .cal-who { font-size: .62rem; } }
+
+/* Provider bookings */
+.bk-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.bk-tab { padding: .35rem .8rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); text-decoration: none; font-size: .9rem; }
+.bk-tab span { color: var(--text-muted); margin-inline-start: .25rem; }
+.bk-tab.is-active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.bk-tab.is-active span { color: #fff; }
+.bk-list { display: grid; gap: .75rem; }
+.bk-row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+.bk-main h3 { margin: 0 0 .25rem; }
+.bk-meta { display: flex; flex-wrap: wrap; gap: 1rem; margin: .5rem 0 0; font-size: .9rem; color: var(--text-muted); }
+.bk-side { display: flex; align-items: center; gap: .75rem; }
+.bk-status-pending { color: var(--warning); border-color: var(--warning); }
+.bk-status-confirmed, .bk-status-completed { color: var(--success); border-color: var(--success); }
+.bk-status-rejected, .bk-status-cancelled { color: var(--danger); border-color: var(--danger); }
+.bk-pages { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1rem; }
+.bk-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+.bk-dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .75rem 1.5rem; margin: 1rem 0; }
+.bk-dl dt { font-size: .8rem; color: var(--text-muted); }
+.bk-dl dd { margin: 0; font-weight: 600; }
+.bk-note { margin: .5rem 0 0; padding: .6rem .8rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-secondary); }
+.bk-actions { margin-bottom: 1rem; }
+.bk-reject { display: grid; gap: .5rem; }
+
+/* Provider bookings */
+.bk-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.bk-tab { padding: .35rem .8rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); text-decoration: none; font-size: .9rem; }
+.bk-tab span { color: var(--text-muted); margin-inline-start: .25rem; }
+.bk-tab.is-active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.bk-tab.is-active span { color: #fff; }
+.bk-list { display: grid; gap: .75rem; }
+.bk-row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+.bk-main h3 { margin: 0 0 .25rem; }
+.bk-meta { display: flex; flex-wrap: wrap; gap: 1rem; margin: .5rem 0 0; font-size: .9rem; color: var(--text-muted); }
+.bk-side { display: flex; align-items: center; gap: .75rem; }
+.bk-status-pending { color: var(--warning); border-color: var(--warning); }
+.bk-status-confirmed, .bk-status-completed { color: var(--success); border-color: var(--success); }
+.bk-status-rejected, .bk-status-cancelled { color: var(--danger); border-color: var(--danger); }
+.bk-pages { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1rem; }
+.bk-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+.bk-dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .75rem 1.5rem; margin: 1rem 0; }
+.bk-dl dt { font-size: .8rem; color: var(--text-muted); }
+.bk-dl dd { margin: 0; font-weight: 600; }
+.bk-note { margin: .5rem 0 0; padding: .6rem .8rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-secondary); }
+.bk-actions { margin-bottom: 1rem; }
+.bk-reject { display: grid; gap: .5rem; }
+
+/* Provider bookings */
+.bk-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.bk-tab { padding: .35rem .8rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); text-decoration: none; font-size: .9rem; }
+.bk-tab span { color: var(--text-muted); margin-inline-start: .25rem; }
+.bk-tab.is-active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.bk-tab.is-active span { color: #fff; }
+.bk-list { display: grid; gap: .75rem; }
+.bk-row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+.bk-main h3 { margin: 0 0 .25rem; }
+.bk-meta { display: flex; flex-wrap: wrap; gap: 1rem; margin: .5rem 0 0; font-size: .9rem; color: var(--text-muted); }
+.bk-side { display: flex; align-items: center; gap: .75rem; }
+.bk-status-pending { color: var(--warning); border-color: var(--warning); }
+.bk-status-confirmed, .bk-status-completed { color: var(--success); border-color: var(--success); }
+.bk-status-rejected, .bk-status-cancelled { color: var(--danger); border-color: var(--danger); }
+.bk-pages { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1rem; }
+.bk-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+.bk-dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .75rem 1.5rem; margin: 1rem 0; }
+.bk-dl dt { font-size: .8rem; color: var(--text-muted); }
+.bk-dl dd { margin: 0; font-weight: 600; }
+.bk-note { margin: .5rem 0 0; padding: .6rem .8rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-secondary); }
+.bk-actions { margin-bottom: 1rem; }
+.bk-reject { display: grid; gap: .5rem; }
+
+.bk-mini { list-style: none; margin: 0 0 12px; padding: 0; }
+.bk-mini li { padding: 8px 0; border-bottom: 1px solid var(--border); }
+.bk-table-wrap { overflow-x: auto; }
+.bk-table { width: 100%; border-collapse: collapse; }
+.bk-table th, .bk-table td { padding: 10px 12px; text-align: right; border-bottom: 1px solid var(--border); }
+.bk-table th { color: var(--text-muted); font-weight: 600; }
+
+.lp { margin-top: 12px; }
+.lp-map { height: 320px; border-radius: 12px; border: 1px solid var(--border); isolation: isolate; direction: ltr; }
+.lp-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 8px; }

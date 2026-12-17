@@ -34,7 +34,7 @@
     <article class="pv-card pv-stat">
         <i class="bi {{ stat.icon }}" aria-hidden="true"></i>
         <span class="pv-stat-label">{{ stat.label }}</span>
-        <strong class="pv-stat-value">{% if stat.value is None %}—{% else %}{{ stat.value }}{% endif %}</strong>
+        <strong class="pv-stat-value">{% if stat.value is None %}—{% elif stat.money %}{{ stat.value|floatformat:"2u" }} ر.س{% else %}{{ stat.value }}{% endif %}</strong>
     </article>
     {% endfor %}
 </section>
@@ -42,11 +42,28 @@
 <div class="pv-grid">
     <section class="pv-card">
         <h2>طلبات الحجز الواردة</h2>
-        {% include "providers/partials/empty_state.html" with icon="bi-inbox" title="لا توجد طلبات بعد" text="ستظهر هنا طلبات العملاء على خدماتك." %}
+        {% if recent_requests %}
+        <ul class="bk-mini">
+            {% for b in recent_requests %}
+            <li><a href="{% url 'providers:booking_detail' b.pk %}">{{ b.service_name }}</a> <span class="pv-muted">· {{ b.event_date|date:"Y-m-d" }}</span></li>
+            {% endfor %}
+        </ul>
+        <a href="{% url 'providers:bookings' %}?status=pending" class="btn btn-outline">عرض كل الطلبات</a>
+        {% else %}
+        <div class="pv-empty"><i class="bi bi-inbox" aria-hidden="true"></i><h3>لا توجد طلبات بعد</h3><p>ستظهر هنا طلبات العملاء على خدماتك.</p></div>
+        {% endif %}
     </section>
     <section class="pv-card">
         <h2>الفعاليات القادمة</h2>
-        {% include "providers/partials/empty_state.html" with icon="bi-calendar-event" title="لا توجد فعاليات قادمة" text="الحجوزات المؤكدة ستظهر هنا." %}
+        {% if upcoming %}
+        <ul class="bk-mini">
+            {% for b in upcoming %}
+            <li><a href="{% url 'providers:booking_detail' b.pk %}">{{ b.service_name }}</a> <span class="pv-muted">· {{ b.event_date|date:"Y-m-d" }} · {{ b.event_city }}</span></li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="pv-empty"><i class="bi bi-calendar-event" aria-hidden="true"></i><h3>لا توجد فعاليات قادمة</h3><p>الحجوزات المؤكدة ستظهر هنا.</p></div>
+        {% endif %}
     </section>
     <section class="pv-card">
         <h2>إجراءات سريعة</h2>

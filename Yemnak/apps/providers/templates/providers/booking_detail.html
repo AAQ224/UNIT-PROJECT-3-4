@@ -1,0 +1,67 @@
+{% extends "providers/provider_base.html" %}
+
+{% block title %}&#x62A;&#x641;&#x627;&#x635;&#x64A;&#x644; &#x627;&#x644;&#x62D;&#x62C;&#x632; | &#x64A;&#x645;&#x646;&#x627;&#x643;{% endblock %}
+
+{% block provider_content %}
+<header class="pv-header pv-header-row">
+    <h1>&#x62A;&#x641;&#x627;&#x635;&#x64A;&#x644; &#x627;&#x644;&#x62D;&#x62C;&#x632;</h1>
+    <a href="{% url 'providers:bookings' %}" class="btn btn-outline"><i class="bi bi-arrow-right"></i> &#x631;&#x62C;&#x648;&#x639;</a>
+</header>
+
+<section class="pv-card">
+    <div class="bk-head">
+        <h2>{{ booking.service_name }}</h2>
+        <span class="pv-badge pv-badge-muted bk-status-{{ booking.status }}">{{ booking.get_status_display }}</span>
+    </div>
+
+    <dl class="bk-dl">
+        <div><dt>&#x627;&#x644;&#x645;&#x646;&#x627;&#x633;&#x628;&#x629;</dt><dd>{{ booking.event.title }}</dd></div>
+        <div><dt>&#x627;&#x644;&#x639;&#x645;&#x64A;&#x644;</dt><dd>{{ booking.event.owner.get_full_name|default:booking.event.owner.username }}</dd></div>
+        <div><dt>&#x62A;&#x627;&#x631;&#x64A;&#x62E; &#x627;&#x644;&#x645;&#x646;&#x627;&#x633;&#x628;&#x629;</dt><dd>{{ booking.event_date|date:"Y-m-d" }}</dd></div>
+        <div><dt>&#x627;&#x644;&#x645;&#x62F;&#x64A;&#x646;&#x629;</dt><dd>{{ booking.event_city }}</dd></div>
+        <div><dt>&#x639;&#x62F;&#x62F; &#x627;&#x644;&#x636;&#x64A;&#x648;&#x641;</dt><dd>{{ booking.guests_count }}</dd></div>
+        {% if booking.venue_name %}<div><dt>&#x627;&#x644;&#x645;&#x643;&#x627;&#x646;</dt><dd>{{ booking.venue_name }}</dd></div>{% endif %}
+        {% if booking.venue_location %}<div><dt>&#x645;&#x648;&#x642;&#x639; &#x627;&#x644;&#x645;&#x646;&#x627;&#x633;&#x628;&#x629;</dt><dd>{{ booking.venue_location }}</dd></div>{% endif %}
+        <div><dt>&#x633;&#x639;&#x631; &#x627;&#x644;&#x648;&#x62D;&#x62F;&#x629;</dt><dd>{{ booking.unit_price|floatformat:"2u" }} &#x631;.&#x633;</dd></div>
+        <div><dt>&#x627;&#x644;&#x643;&#x645;&#x64A;&#x629;</dt><dd>{{ booking.quantity }}</dd></div>
+        <div><dt>&#x627;&#x644;&#x625;&#x62C;&#x645;&#x627;&#x644;&#x64A;</dt><dd><strong>{{ booking.total_price|floatformat:"2u" }} &#x631;.&#x633;</strong></dd></div>
+        <div><dt>&#x62A;&#x627;&#x631;&#x64A;&#x62E; &#x627;&#x644;&#x637;&#x644;&#x628;</dt><dd>{{ booking.created_at|date:"Y-m-d H:i" }}</dd></div>
+    </dl>
+
+    {% if booking.rejection_reason %}
+    <p class="bk-note"><strong>&#x633;&#x628;&#x628; &#x627;&#x644;&#x631;&#x641;&#x636;:</strong> {{ booking.rejection_reason }}</p>
+    {% endif %}
+    {% if booking.cancellation_reason %}
+    <p class="bk-note"><strong>&#x633;&#x628;&#x628; &#x627;&#x644;&#x625;&#x644;&#x63A;&#x627;&#x621;:</strong> {{ booking.cancellation_reason }}</p>
+    {% endif %}
+    {% if booking.cancellation_terms %}
+    <p class="bk-note"><strong>&#x634;&#x631;&#x648;&#x637; &#x627;&#x644;&#x625;&#x644;&#x63A;&#x627;&#x621;:</strong> {{ booking.cancellation_terms }}</p>
+    {% endif %}
+</section>
+
+{% if booking.status == "pending" %}
+<section class="pv-card">
+    <h3>&#x627;&#x644;&#x625;&#x62C;&#x631;&#x627;&#x621;&#x627;&#x62A;</h3>
+    <div class="bk-actions">
+        <form method="post" action="{% url 'providers:booking_confirm' booking.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-gold">&#x62A;&#x623;&#x643;&#x64A;&#x62F; &#x627;&#x644;&#x62D;&#x62C;&#x632;</button>
+        </form>
+    </div>
+    <form method="post" action="{% url 'providers:booking_reject' booking.pk %}" class="pv-form bk-reject">
+        {% csrf_token %}
+        <label for="reject-reason">&#x633;&#x628;&#x628; &#x627;&#x644;&#x631;&#x641;&#x636;</label>
+        <textarea id="reject-reason" name="reason" rows="3" class="pv-input" required maxlength="500"></textarea>
+        <button type="submit" class="btn btn-outline">&#x631;&#x641;&#x636; &#x627;&#x644;&#x62D;&#x62C;&#x632;</button>
+    </form>
+</section>
+{% elif booking.status == "confirmed" and can_complete %}
+<section class="pv-card">
+    <h3>&#x627;&#x644;&#x625;&#x62C;&#x631;&#x627;&#x621;&#x627;&#x62A;</h3>
+    <form method="post" action="{% url 'providers:booking_complete' booking.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-gold">&#x62A;&#x645; &#x62A;&#x646;&#x641;&#x64A;&#x630; &#x627;&#x644;&#x62E;&#x62F;&#x645;&#x629; (&#x625;&#x643;&#x645;&#x627;&#x644; &#x627;&#x644;&#x62D;&#x62C;&#x632;)</button>
+    </form>
+</section>
+{% endif %}
+{% endblock %}
