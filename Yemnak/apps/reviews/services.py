@@ -226,10 +226,10 @@ def _moderate_review(*, actor, review_id, reason, make_visible):
 
         action = "استعادة" if make_visible else "إخفاء"
 
-        LogEntry.objects.log_action(
+        LogEntry.objects.create(
             user_id=actor.pk,
-            content_type_id=ContentType.objects.get_for_model(Review).pk,
-            object_id=review.pk,
+            content_type=ContentType.objects.get_for_model(Review),
+            object_id=str(review.pk),
             object_repr=f"تقييم #{review.pk}",
             action_flag=CHANGE,
             change_message=(
