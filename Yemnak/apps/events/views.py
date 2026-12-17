@@ -23,6 +23,7 @@ from .forms import EventForm
 from .journey_forms import JourneyDetailsForm, JourneyLocationForm
 from .models import Event, EventNeed, EventService, NEEDS_BY_EVENT_TYPE
 from .needs import ensure_event_needs
+from .need_services import save_event_needs
 from .selection_services import (
     add_event_service,
     get_event_cost_summary,
@@ -194,44 +195,84 @@ def journey_needs(request, pk):
         for value, label in EventNeed.STATUS_CHOICES
     ]
 
+    needs = list(
+        event.needs.filter(category__in=categories)
+    )
+    removals = []
+
     if request.method == "POST":
 
         ensure_event_needs(event)
 
-        needs = event.needs.filter(
-            category__in=categories
+        needs = list(
+            event.needs.filter(category__in=categories)
         )
+
+        statuses = {
+            need.pk: request.POST.get(f"need_{need.pk}")
+            for need in needs
+        }
+
+        try:
+
+            result = save_event_needs(
+                actor=request.user,
+                event_id=event.pk,
+                statuses=statuses,
+                categories=categories,
+                confirm_removal=(
+                    request.POST.get("confirm_removal") == "on"
+                ),
+            )
+
+        except (
+            ValidationError,
+            BookingBusyError,
+        ) as error:
+
+            if isinstance(error, ValidationError):
+
+                for message in error.messages:
+                    messages.error(request, message)
+
+            else:
+
+                messages.error(request, str(error))
+
+            return redirect(
+                "events:journey_needs",
+                pk=event.pk,
+            )
+
+        if result.saved:
+
+            messages.success(
+                request,
+                "تم حفظ احتياجات المناسبة.",
+            )
+
+            return redirect(
+                "events:journey_services",
+                pk=event.pk,
+            )
+
+        removals = result.removals
 
         for need in needs:
 
-            status = request.POST.get(
-                f"need_{need.pk}"
-            )
+            if statuses.get(need.pk) in valid_statuses:
+                need.status = statuses[need.pk]
 
-            if status in valid_statuses:
-
-                need.status = status
-
-                need.save()
-
-        messages.success(
+        messages.warning(
             request,
-            "تم حفظ احتياجات المناسبة.",
+            "تغيير هذي الاحتياجات يزيل خدمات مختارة. أكّد الإزالة للمتابعة.",
         )
-
-        return redirect(
-            "events:journey_services",
-            pk=event.pk,
-        )
-
-    needs = event.needs.filter(
-        category__in=categories
-    )
 
     context = {
         "event": event,
         "needs": needs,
         "statuses": EventNeed.STATUS_CHOICES,
+        "removals": removals,
     }
 
     return render(
