@@ -2,7 +2,7 @@ from django.urls import path
 
 from apps.services import provider_views as service_views
 
-from . import calendar_views, verification_views, views
+from . import booking_views, calendar_views, verification_views, views
 
 app_name = "providers"
 
@@ -28,7 +28,11 @@ urlpatterns = [
         service_views.service_image_cover,
         name="service_image_cover",
     ),
-    path("bookings/", views.bookings, name="bookings"),
+    path("bookings/", booking_views.bookings, name="bookings"),
+    path("bookings/<int:pk>/", booking_views.booking_detail, name="booking_detail"),
+    path("bookings/<int:pk>/confirm/", booking_views.booking_confirm, name="booking_confirm"),
+    path("bookings/<int:pk>/reject/", booking_views.booking_reject, name="booking_reject"),
+    path("bookings/<int:pk>/complete/", booking_views.booking_complete, name="booking_complete"),
     path("calendar/", calendar_views.calendar, name="calendar"),
     path("analytics/", views.analytics, name="analytics"),
     path("<int:pk>/", views.public_profile, name="public_profile"),

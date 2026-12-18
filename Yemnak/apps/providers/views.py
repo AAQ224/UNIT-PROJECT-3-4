@@ -96,10 +96,5 @@ def public_profile(request, pk):
 
 
 @provider_required
-def bookings(request):
-    return render(request, "providers/bookings.html")
-
-
-@provider_required
 def analytics(request):
     return render(request, "providers/analytics.html")

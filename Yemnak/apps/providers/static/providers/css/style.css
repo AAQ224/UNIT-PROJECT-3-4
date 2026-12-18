@@ -214,3 +214,72 @@
 .cal-form { margin-top: auto; }
 .cal-btn { width: 100%; border: 1px solid var(--border); background: transparent; border-radius: 6px; font-size: .75rem; padding: .15rem 0; cursor: pointer; color: inherit; }
 @media (max-width: 640px) { .cal-cell { min-height: 4.2rem; padding: .2rem; } .cal-tag, .cal-pending { font-size: .65rem; } }
+
+/* Provider bookings */
+.bk-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.bk-tab { padding: .35rem .8rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); text-decoration: none; font-size: .9rem; }
+.bk-tab span { color: var(--text-muted); margin-inline-start: .25rem; }
+.bk-tab.is-active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.bk-tab.is-active span { color: #fff; }
+.bk-list { display: grid; gap: .75rem; }
+.bk-row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+.bk-main h3 { margin: 0 0 .25rem; }
+.bk-meta { display: flex; flex-wrap: wrap; gap: 1rem; margin: .5rem 0 0; font-size: .9rem; color: var(--text-muted); }
+.bk-side { display: flex; align-items: center; gap: .75rem; }
+.bk-status-pending { color: var(--warning); border-color: var(--warning); }
+.bk-status-confirmed, .bk-status-completed { color: var(--success); border-color: var(--success); }
+.bk-status-rejected, .bk-status-cancelled { color: var(--danger); border-color: var(--danger); }
+.bk-pages { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1rem; }
+.bk-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+.bk-dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .75rem 1.5rem; margin: 1rem 0; }
+.bk-dl dt { font-size: .8rem; color: var(--text-muted); }
+.bk-dl dd { margin: 0; font-weight: 600; }
+.bk-note { margin: .5rem 0 0; padding: .6rem .8rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-secondary); }
+.bk-actions { margin-bottom: 1rem; }
+.bk-reject { display: grid; gap: .5rem; }
+
+/* Provider bookings */
+.bk-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.bk-tab { padding: .35rem .8rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); text-decoration: none; font-size: .9rem; }
+.bk-tab span { color: var(--text-muted); margin-inline-start: .25rem; }
+.bk-tab.is-active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.bk-tab.is-active span { color: #fff; }
+.bk-list { display: grid; gap: .75rem; }
+.bk-row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+.bk-main h3 { margin: 0 0 .25rem; }
+.bk-meta { display: flex; flex-wrap: wrap; gap: 1rem; margin: .5rem 0 0; font-size: .9rem; color: var(--text-muted); }
+.bk-side { display: flex; align-items: center; gap: .75rem; }
+.bk-status-pending { color: var(--warning); border-color: var(--warning); }
+.bk-status-confirmed, .bk-status-completed { color: var(--success); border-color: var(--success); }
+.bk-status-rejected, .bk-status-cancelled { color: var(--danger); border-color: var(--danger); }
+.bk-pages { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1rem; }
+.bk-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+.bk-dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .75rem 1.5rem; margin: 1rem 0; }
+.bk-dl dt { font-size: .8rem; color: var(--text-muted); }
+.bk-dl dd { margin: 0; font-weight: 600; }
+.bk-note { margin: .5rem 0 0; padding: .6rem .8rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-secondary); }
+.bk-actions { margin-bottom: 1rem; }
+.bk-reject { display: grid; gap: .5rem; }
+
+/* Provider bookings */
+.bk-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.bk-tab { padding: .35rem .8rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); text-decoration: none; font-size: .9rem; }
+.bk-tab span { color: var(--text-muted); margin-inline-start: .25rem; }
+.bk-tab.is-active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.bk-tab.is-active span { color: #fff; }
+.bk-list { display: grid; gap: .75rem; }
+.bk-row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+.bk-main h3 { margin: 0 0 .25rem; }
+.bk-meta { display: flex; flex-wrap: wrap; gap: 1rem; margin: .5rem 0 0; font-size: .9rem; color: var(--text-muted); }
+.bk-side { display: flex; align-items: center; gap: .75rem; }
+.bk-status-pending { color: var(--warning); border-color: var(--warning); }
+.bk-status-confirmed, .bk-status-completed { color: var(--success); border-color: var(--success); }
+.bk-status-rejected, .bk-status-cancelled { color: var(--danger); border-color: var(--danger); }
+.bk-pages { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1rem; }
+.bk-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+.bk-dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .75rem 1.5rem; margin: 1rem 0; }
+.bk-dl dt { font-size: .8rem; color: var(--text-muted); }
+.bk-dl dd { margin: 0; font-weight: 600; }
+.bk-note { margin: .5rem 0 0; padding: .6rem .8rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-secondary); }
+.bk-actions { margin-bottom: 1rem; }
+.bk-reject { display: grid; gap: .5rem; }
