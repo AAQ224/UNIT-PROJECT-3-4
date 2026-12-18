@@ -72,3 +72,6 @@
 
 .sv-map { height: 280px; border-radius: 12px; border: 1px solid var(--border); margin: 12px 0; isolation: isolate; direction: ltr; }
 .sv-location .btn { margin-top: 4px; }
+.sv-distance { margin: 8px 0 0; font-weight: 600; }
+.sv-distance:empty { display: none; }
+.sv-privacy { margin: 4px 0 0; font-size: .8rem; }

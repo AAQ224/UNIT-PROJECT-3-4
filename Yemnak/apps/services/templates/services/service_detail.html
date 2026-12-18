@@ -72,6 +72,17 @@
         <div class="sv-map" data-service-map data-lat="{{ location.lat }}" data-lng="{{ location.lng }}" role="img" aria-label="خريطة موقع الخدمة"></div>
         {% endif %}
         <a class="btn btn-gold" href="{{ location.maps_url }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-map"></i> فتح في خرائط قوقل</a>
+        {% if location.has_point %}
+        <button type="button" class="btn btn-outline" data-my-location
+            data-unit-km="كم" data-unit-m="م"
+            data-msg-loading="جاري تحديد موقعك..."
+            data-msg-result="المسافة بينك وبين الموقع: {d} (خط مستقيم وليست مسافة الطريق)."
+            data-msg-denied="لم يتم السماح بتحديد الموقع. فعّل الإذن من إعدادات المتصفح ثم أعد المحاولة."
+            data-msg-error="تعذر تحديد موقعك الآن. حاول مرة أخرى."
+            data-msg-unsupported="متصفحك لا يدعم تحديد الموقع."><i class="bi bi-crosshair"></i> موقعي</button>
+        <p class="sv-distance" data-distance role="status" aria-live="polite"></p>
+        <p class="pv-muted sv-privacy">لا نحفظ موقعك، ويُستخدم فقط لحساب المسافة في هذه الصفحة.</p>
+        {% endif %}
     </section>
     {% endif %}
 
