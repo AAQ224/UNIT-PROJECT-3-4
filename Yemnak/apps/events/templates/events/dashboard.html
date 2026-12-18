@@ -27,10 +27,24 @@
                 <strong>{{ upcoming_count }}</strong>
             </div>
             <div class="detail-item">
-                <i class="bi bi-wallet2"></i>
-                <span>مجموع الميزانيات</span>
-                <strong>{{ total_budget|floatformat:0 }} ر.س</strong>
+                <i class="bi bi-check2-circle"></i>
+                <span>المناسبات السابقة</span>
+                <strong>{{ past_count }}</strong>
             </div>
+        </div>
+
+        <div class="detail-notes">
+            <h2>حجوزاتي حسب الحالة</h2>
+            <div class="detail-grid">
+                {% for row in status_rows %}
+                    <div class="detail-item">
+                        <span>{{ row.label }}</span>
+                        <strong>{{ row.count }}</strong>
+                        <small>{{ row.total|floatformat:0 }} ر.س</small>
+                    </div>
+                {% endfor %}
+            </div>
+            <p>المبالغ هي أسعار الحجوزات فقط، وما فيه دفع إلكتروني داخل المنصة.</p>
         </div>
 
         <div class="detail-notes">
@@ -38,11 +52,61 @@
             {% if next_event %}
                 <p>
                     <a href="{% url 'events:event_detail' next_event.pk %}">{{ next_event.title }}</a>
-                    في {{ next_event.date|date:"j F Y" }} - {{ next_event.location }}
+                    في {{ next_event.date|date:"j F Y" }} - {{ next_event.city }}
                 </p>
+                <ul>
+                    <li>القاعة: {{ next_event_status.venue_text }}</li>
+                    <li>الخدمات المختارة: {{ next_event_status.selected_count }}</li>
+                    <li>حجوزات بانتظار الرد: {{ next_event_status.pending_count }}</li>
+                    <li>حجوزات مؤكدة: {{ next_event_status.confirmed_count }}</li>
+                </ul>
             {% else %}
                 <p>ما عندك مناسبات قادمة.</p>
             {% endif %}
+        </div>
+
+        <div class="detail-notes">
+            <h2>مناسباتي القادمة</h2>
+            <ul>
+                {% for event in upcoming_events %}
+                    <li>
+                        <a href="{% url 'events:event_detail' event.pk %}">{{ event.title }}</a>
+                        - {{ event.date|date:"j F Y" }}
+                    </li>
+                {% empty %}
+                    <li>ما عندك مناسبات قادمة.</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="detail-notes">
+            <h2>مناسباتي السابقة</h2>
+            <ul>
+                {% for event in past_events %}
+                    <li>
+                        <a href="{% url 'events:event_detail' event.pk %}">{{ event.title }}</a>
+                        - {{ event.date|date:"j F Y" }}
+                    </li>
+                {% empty %}
+                    <li>ما عندك مناسبات سابقة.</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="detail-notes">
+            <h2>آخر الطلبات</h2>
+            <ul>
+                {% for booking in latest_bookings %}
+                    <li>
+                        <a href="{% url 'bookings:detail' booking.pk %}">{{ booking.service_name }}</a>
+                        - {{ booking.event.title }}
+                        - {{ booking.get_status_display }}
+                        - {{ booking.total_price|floatformat:0 }} ر.س
+                    </li>
+                {% empty %}
+                    <li>ما عندك طلبات حجز للحين.</li>
+                {% endfor %}
+            </ul>
         </div>
 
         <div class="event-actions">

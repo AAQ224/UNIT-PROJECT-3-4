@@ -13,6 +13,7 @@ from apps.bookings.exceptions import BookingBusyError, BookingError
 from apps.bookings.review_token import build_review_payload, sign_review_payload
 from apps.services.availability import get_available_services
 from apps.services.models import Service
+from apps.events.dashboard_services import get_customer_dashboard
 
 from .category_mapping import get_category_slugs_for_need
 from .event_services import (
@@ -457,26 +458,7 @@ def journey_review(request, pk):
 
 @customer_required
 def dashboard(request):
-
-    today = timezone.localdate()
-
-    events = request.user.events.all()
-
-    upcoming = events.filter(
-        date__gte=today
-    )
-
-    context = {
-        "total_count": events.count(),
-        "upcoming_count": upcoming.count(),
-        "total_budget": (
-            events.aggregate(
-                total=Sum("budget")
-            )["total"]
-            or 0
-        ),
-        "next_event": upcoming.first(),
-    }
+    context = get_customer_dashboard(request.user)
 
     return render(
         request,
