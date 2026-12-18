@@ -1,0 +1,354 @@
+
+{% load humanize %}
+
+<!-- PRICING REPORT -->
+
+<section class="admin-panel sr-panel"
+         id="service-pricing">
+
+    <div class="admin-panel-header">
+        <div>
+            <h2>
+                <i class="bi bi-cash-stack"></i>
+                التسعير
+            </h2>
+
+            <p>
+                مراجعة السعر وقواعد احتساب تكلفة الخدمة.
+            </p>
+        </div>
+
+        {% if pricing_report.is_valid %}
+            <span class="admin-status green">
+                <i class="bi bi-check-circle"></i>
+                سليم
+            </span>
+        {% else %}
+            <span class="admin-status red">
+                <i class="bi bi-exclamation-circle"></i>
+                غير صالح
+            </span>
+        {% endif %}
+    </div>
+
+    <div class="service-panel-body">
+
+        <div class="sr-highlight">
+
+            <div class="sr-highlight-icon">
+                <i class="bi bi-wallet2"></i>
+            </div>
+
+            <div>
+                <span>السعر الأساسي</span>
+
+                <strong>
+                    <bdi>{{ pricing_report.formatted_price }}</bdi>
+                    {{ pricing_report.currency_label }}
+                </strong>
+
+                <small>
+                    {{ pricing_report.pricing_unit_label }}
+                </small>
+            </div>
+
+        </div>
+
+        <div class="sr-note">
+
+            <i class="bi bi-calculator"></i>
+
+            <div>
+                <strong>قاعدة التسعير</strong>
+
+                <p>{{ pricing_report.pricing_rule }}</p>
+            </div>
+
+        </div>
+
+        {% if pricing_report.errors %}
+
+            <div class="service-notice danger">
+
+                <i class="bi bi-exclamation-triangle"></i>
+
+                <div>
+                    <strong>مشكلات التسعير</strong>
+
+                    <ul>
+                        {% for error in pricing_report.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+            </div>
+
+        {% endif %}
+
+        <div class="sr-section-title">
+
+            <strong>أمثلة احتساب التكلفة</strong>
+
+            <span>بالريال السعودي</span>
+
+        </div>
+
+        {% if pricing_report.examples %}
+
+            <div class="sr-table-wrap">
+
+                <table class="sr-table">
+
+                    <thead>
+                        <tr>
+                            <th>الكمية</th>
+                            <th>الإجمالي</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for example in pricing_report.examples %}
+
+                            <tr>
+                                <td>
+                                    {{ example.quantity|intcomma }}
+                                </td>
+
+                                <td>
+                                    <strong>
+                                        <bdi>
+                                            {{ example.formatted_total }}
+                                        </bdi>
+                                        ر.س
+                                    </strong>
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="sr-note">
+
+                <i class="bi bi-info-circle"></i>
+
+                <p>
+                    لا توجد أمثلة تسعير متاحة
+                    وفق بيانات الخدمة الحالية.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+        <p class="sr-footnote">
+            الأمثلة للتوضيح فقط، ولا تمثل حجوزات
+            فعلية أو عمليات دفع.
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- CAPACITY REPORT -->
+
+<section class="admin-panel sr-panel"
+         id="service-capacity">
+
+    <div class="admin-panel-header">
+
+        <div>
+            <h2>
+                <i class="bi bi-people"></i>
+                السعة الاستيعابية
+            </h2>
+
+            <p>
+                مراجعة حدود الخدمة ومتطلبات السعة.
+            </p>
+        </div>
+
+        {% if capacity_report.is_valid %}
+
+            <span class="admin-status green">
+                <i class="bi bi-check-circle"></i>
+                سليمة
+            </span>
+
+        {% else %}
+
+            <span class="admin-status red">
+                <i class="bi bi-exclamation-circle"></i>
+                غير صالحة
+            </span>
+
+        {% endif %}
+
+    </div>
+
+    <div class="service-panel-body">
+
+        <div class="sr-highlight">
+
+            <div class="sr-highlight-icon">
+                <i class="bi bi-people-fill"></i>
+            </div>
+
+            <div>
+
+                <span>السعة الفعلية</span>
+
+                <strong>
+
+                    {% if capacity_report.has_capacity %}
+
+                        <bdi>
+                            {{ capacity_report.effective_capacity|intcomma }}
+                        </bdi>
+
+                        شخص
+
+                    {% else %}
+
+                        غير محددة
+
+                    {% endif %}
+
+                </strong>
+
+                <small>
+                    {{ capacity_report.source_label }}
+                </small>
+
+            </div>
+
+        </div>
+
+        <div class="sr-data-list">
+
+            <div class="sr-data-row">
+
+                <span>السعة المسجلة</span>
+
+                <strong>
+
+                    {% if capacity_report.recorded_capacity is not None %}
+
+                        {{ capacity_report.recorded_capacity|intcomma }}
+
+                    {% else %}
+
+                        —
+
+                    {% endif %}
+
+                </strong>
+
+            </div>
+
+            <div class="sr-data-row">
+
+                <span>الحد الأقصى للضيوف</span>
+
+                <strong>
+
+                    {% if capacity_report.max_guests is not None %}
+
+                        {{ capacity_report.max_guests|intcomma }}
+
+                    {% else %}
+
+                        —
+
+                    {% endif %}
+
+                </strong>
+
+            </div>
+
+            <div class="sr-data-row">
+
+                <span>متطلبات النشر</span>
+
+                {% if capacity_report.is_required_for_publication %}
+
+                    <span class="admin-status gold">
+                        إلزامية
+                    </span>
+
+                {% else %}
+
+                    <span class="admin-status green">
+                        اختيارية
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+            <div class="sr-data-row">
+
+                <span>الحد الأعلى المسموح</span>
+
+                <strong>
+                    {{ capacity_report.max_allowed_capacity|intcomma }}
+                </strong>
+
+            </div>
+
+        </div>
+
+        {% if capacity_report.meets_publication_requirements %}
+
+            <div class="service-notice success">
+
+                <i class="bi bi-check-circle-fill"></i>
+
+                <div>
+
+                    <strong>
+                        مستوفية لمتطلبات السعة
+                    </strong>
+
+                    <p>
+                        لا توجد مشكلات في السعة تمنع النشر.
+                    </p>
+
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <div class="service-notice danger">
+
+                <i class="bi bi-exclamation-triangle"></i>
+
+                <div>
+
+                    <strong>متطلبات السعة غير مستوفاة</strong>
+
+                    <ul>
+                        {% for error in capacity_report.publication_errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>

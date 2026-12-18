@@ -1,0 +1,195 @@
+
+<section class="admin-panel service-panel-wide sr-panel"
+         id="service-location">
+
+    <div class="admin-panel-header">
+
+        <div>
+            <h2>
+                <i class="bi bi-geo-alt"></i>
+                الموقع والتغطية
+            </h2>
+
+            <p>موقع تقديم الخدمة ونطاق التغطية الجغرافي.</p>
+        </div>
+
+        {% if location_report.is_valid %}
+
+            <span class="admin-status green">
+                <i class="bi bi-check-circle"></i>
+                بيانات سليمة
+            </span>
+
+        {% else %}
+
+            <span class="admin-status red">
+                <i class="bi bi-exclamation-circle"></i>
+                بيانات غير صالحة
+            </span>
+
+        {% endif %}
+
+    </div>
+
+    <div class="service-panel-body">
+
+        <div class="sr-location-layout">
+
+            <div class="sr-location-main">
+
+                <div class="sr-highlight">
+
+                    <div class="sr-highlight-icon">
+                        <i class="bi bi-geo-alt-fill"></i>
+                    </div>
+
+                    <div>
+
+                        <span>موقع الخدمة</span>
+
+                        <strong>
+
+                            {% if location_report.has_city %}
+                                {{ location_report.city }}
+                            {% else %}
+                                غير محددة
+                            {% endif %}
+
+                        </strong>
+
+                        <small>
+
+                            {% if location_report.has_address %}
+                                {{ location_report.address }}
+                            {% else %}
+                                لم يسجل عنوان
+                            {% endif %}
+
+                        </small>
+
+                    </div>
+
+                </div>
+
+                {% if location_report.maps_url %}
+
+                    <a class="admin-btn secondary sr-map-button"
+                       href="{{ location_report.maps_url }}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+
+                        <i class="bi bi-map"></i>
+                        عرض الموقع في Google Maps
+                        <i class="bi bi-box-arrow-up-left"></i>
+
+                    </a>
+
+                {% endif %}
+
+                <p class="sr-footnote">
+                    يتم عرض الموقع وفق الإحداثيات المسجلة
+                    من مزود الخدمة.
+                </p>
+
+            </div>
+
+            <div class="sr-data-list">
+
+                <div class="sr-data-row">
+
+                    <span>نطاق التغطية</span>
+
+                    <strong>
+
+                        {% if location_report.has_coverage_radius %}
+                            {{ location_report.coverage_radius_km }} كم
+                        {% else %}
+                            غير محدد
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+                <div class="sr-data-row">
+
+                    <span>خط العرض</span>
+
+                    <strong>
+                        <bdi>
+                            {{ location_report.formatted_latitude }}
+                        </bdi>
+                    </strong>
+
+                </div>
+
+                <div class="sr-data-row">
+
+                    <span>خط الطول</span>
+
+                    <strong>
+                        <bdi>
+                            {{ location_report.formatted_longitude }}
+                        </bdi>
+                    </strong>
+
+                </div>
+
+                <div class="sr-data-row">
+
+                    <span>حالة الإحداثيات</span>
+
+                    {% if location_report.has_coordinates %}
+
+                        <span class="admin-status green">
+                            <i class="bi bi-check-circle"></i>
+                            صالحة
+                        </span>
+
+                    {% elif location_report.latitude is not None or location_report.longitude is not None %}
+
+                        <span class="admin-status red">
+                            غير صالحة أو غير مكتملة
+                        </span>
+
+                    {% else %}
+
+                        <span class="admin-status gold">
+                            غير مسجلة
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% if location_report.errors %}
+
+            <div class="service-notice danger">
+
+                <i class="bi bi-exclamation-triangle"></i>
+
+                <div>
+
+                    <strong>مشكلات بيانات الموقع</strong>
+
+                    <ul>
+
+                        {% for error in location_report.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+
+                    </ul>
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>

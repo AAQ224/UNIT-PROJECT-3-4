@@ -1,10 +1,54 @@
 {% extends "providers/provider_base.html" %}
 
-{% block title %}طلبات الحجز | يمناك{% endblock %}
+{% block title %}&#x637;&#x644;&#x628;&#x627;&#x62A; &#x627;&#x644;&#x62D;&#x62C;&#x632; | &#x64A;&#x645;&#x646;&#x627;&#x643;{% endblock %}
 
 {% block provider_content %}
-<header class="pv-header"><h1>طلبات الحجز</h1></header>
-<section class="pv-card">
-    {% include "providers/partials/empty_state.html" with icon="bi-inbox" title="لا توجد طلبات حجز" text="ستظهر هنا الطلبات الجديدة والمؤكدة والمكتملة." %}
+<header class="pv-header"><h1>&#x637;&#x644;&#x628;&#x627;&#x62A; &#x627;&#x644;&#x62D;&#x62C;&#x632;</h1></header>
+
+<nav class="bk-tabs" aria-label="&#x62A;&#x635;&#x641;&#x64A;&#x629; &#x62D;&#x633;&#x628; &#x627;&#x644;&#x62D;&#x627;&#x644;&#x629;">
+    <a class="bk-tab{% if not status %} is-active{% endif %}" href="{% url 'providers:bookings' %}">&#x627;&#x644;&#x643;&#x644; <span>{{ total }}</span></a>
+    {% for tab in tabs %}
+    <a class="bk-tab{% if tab.value == status %} is-active{% endif %}" href="?status={{ tab.value }}">{{ tab.label }} <span>{{ tab.count }}</span></a>
+    {% endfor %}
+</nav>
+
+{% if page.object_list %}
+<section class="bk-list">
+    {% for booking in page.object_list %}
+    <article class="pv-card bk-row">
+        <div class="bk-main">
+            <h3>{{ booking.service_name }}</h3>
+            <p class="pv-muted">{{ booking.event.title }} &#xB7; {{ booking.event.owner.get_full_name|default:booking.event.owner.username }}</p>
+            <p class="bk-meta">
+                <span><i class="bi bi-calendar-event"></i> {{ booking.event_date|date:"Y-m-d" }}</span>
+                <span><i class="bi bi-geo-alt"></i> {{ booking.event_city }}</span>
+                <span><i class="bi bi-people"></i> {{ booking.guests_count }}</span>
+                <span><i class="bi bi-cash"></i> {{ booking.total_price|floatformat:"2u" }} &#x631;.&#x633;</span>
+            </p>
+        </div>
+        <div class="bk-side">
+            <span class="pv-badge pv-badge-muted bk-status-{{ booking.status }}">{{ booking.get_status_display }}</span>
+            <a href="{% url 'providers:booking_detail' booking.pk %}" class="btn btn-outline">&#x627;&#x644;&#x62A;&#x641;&#x627;&#x635;&#x64A;&#x644;</a>
+        </div>
+    </article>
+    {% endfor %}
 </section>
+
+{% if page.has_other_pages %}
+<nav class="bk-pages">
+    {% if page.has_previous %}<a class="btn btn-outline" href="?{% if status %}status={{ status }}&{% endif %}page={{ page.previous_page_number }}">&#x627;&#x644;&#x633;&#x627;&#x628;&#x642;</a>{% endif %}
+    <span>{{ page.number }} / {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a class="btn btn-outline" href="?{% if status %}status={{ status }}&{% endif %}page={{ page.next_page_number }}">&#x627;&#x644;&#x62A;&#x627;&#x644;&#x64A;</a>{% endif %}
+</nav>
+{% endif %}
+
+{% else %}
+<section class="pv-card">
+    <div class="pv-empty">
+        <i class="bi bi-inbox" aria-hidden="true"></i>
+        <h3>&#x644;&#x627; &#x62A;&#x648;&#x62C;&#x62F; &#x637;&#x644;&#x628;&#x627;&#x62A; &#x62D;&#x62C;&#x632;</h3>
+        <p>&#x633;&#x62A;&#x638;&#x647;&#x631; &#x647;&#x646;&#x627; &#x627;&#x644;&#x637;&#x644;&#x628;&#x627;&#x62A; &#x627;&#x644;&#x62C;&#x62F;&#x64A;&#x62F;&#x629; &#x648;&#x627;&#x644;&#x645;&#x624;&#x643;&#x62F;&#x629; &#x648;&#x627;&#x644;&#x645;&#x643;&#x62A;&#x645;&#x644;&#x629;.</p>
+    </div>
+</section>
+{% endif %}
 {% endblock %}

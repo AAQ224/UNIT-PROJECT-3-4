@@ -1,0 +1,635 @@
+
+/* ==========================================
+   YEMNAK - SERVICE MODERATION
+========================================== */
+
+.sm-panel {
+    --sm-gold: #b79a60;
+    --sm-green: var(--sr-green, #16845b);
+    --sm-red: var(--sr-red, #dc5252);
+    --sm-blue: #3976c9;
+    --sm-border: var(--sr-border, rgba(128, 128, 128, .18));
+    --sm-surface: var(--sr-surface, rgba(128, 128, 128, .045));
+
+    width: 100%;
+    min-width: 0;
+    margin-top: var(--sc-gap, 14px);
+    box-sizing: border-box;
+}
+
+.sm-panel *,
+.sm-panel *::before,
+.sm-panel *::after {
+    box-sizing: border-box;
+}
+
+.sm-body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.sm-success {
+    color: var(--sm-green);
+}
+
+.sm-danger {
+    color: var(--sm-red);
+}
+
+
+/* ==========================================
+   SERVICE STATES
+========================================== */
+
+.sm-state-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.sm-state-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 12px;
+    background: var(--sm-surface);
+    border: 1px solid var(--sm-border);
+    border-radius: 10px;
+}
+
+.sm-state-card > i {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    background: rgba(183, 154, 96, .12);
+    color: var(--sm-gold);
+    border-radius: 9px;
+    font-size: 19px;
+}
+
+.sm-state-card > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.sm-state-card span {
+    font-size: 12px;
+    opacity: .75;
+}
+
+.sm-state-card strong {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+
+/* ==========================================
+   SECTION HEADINGS
+========================================== */
+
+.sm-subheading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.sm-subheading h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 14px;
+}
+
+.sm-subheading h3 i {
+    color: var(--sm-gold);
+}
+
+.sm-subheading > span {
+    font-size: 11px;
+}
+
+
+/* ==========================================
+   BOOKING STATISTICS
+========================================== */
+
+.sm-booking-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.sm-booking-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
+    padding: 12px 7px;
+    border: 1px solid var(--sm-border);
+    border-radius: 9px;
+    background: var(--sm-surface);
+    text-align: center;
+}
+
+.sm-booking-stat > i {
+    color: var(--sm-stat-color, var(--sm-gold));
+    font-size: 17px;
+}
+
+.sm-booking-stat > strong {
+    color: var(--sm-stat-color, inherit);
+    font-size: 21px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.sm-booking-stat > span {
+    font-size: 11px;
+    opacity: .85;
+}
+
+.sm-booking-stat.pending {
+    --sm-stat-color: var(--sm-gold);
+}
+
+.sm-booking-stat.confirmed {
+    --sm-stat-color: var(--sm-blue);
+}
+
+.sm-booking-stat.completed {
+    --sm-stat-color: var(--sm-green);
+}
+
+.sm-booking-stat.rejected {
+    --sm-stat-color: var(--sm-red);
+}
+
+.sm-booking-stat.cancelled {
+    --sm-stat-color: #8492a6;
+}
+
+
+/* ==========================================
+   LAST MODERATION DECISION
+========================================== */
+
+.sm-decision {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid var(--sm-border);
+    border-radius: 10px;
+}
+
+.sm-decision-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.sm-decision-grid > div,
+.sm-decision-reason {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.sm-decision-grid span,
+.sm-decision-reason > span {
+    opacity: .7;
+    font-size: 12px;
+}
+
+.sm-decision-grid strong {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.sm-decision-reason {
+    padding-top: 12px;
+    border-top: 1px solid var(--sm-border);
+}
+
+.sm-decision-reason p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.sm-no-decision {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 13px;
+    font-size: 12px;
+    line-height: 1.7;
+    background: var(--sm-surface);
+    border: 1px solid var(--sm-border);
+    border-radius: 9px;
+}
+
+.sm-no-decision i {
+    color: var(--sm-gold);
+    flex-shrink: 0;
+    font-size: 17px;
+}
+
+
+/* ==========================================
+   ADMIN ACTION
+========================================== */
+
+.sm-action-area {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--sm-border);
+}
+
+.sm-action-information {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+}
+
+.sm-action-information > i {
+    color: var(--sm-gold);
+    flex-shrink: 0;
+    font-size: 21px;
+}
+
+.sm-action-information strong {
+    font-size: 13px;
+}
+
+.sm-action-information p {
+    margin: 5px 0 0;
+    font-size: 12px;
+    opacity: .8;
+    line-height: 1.75;
+}
+
+.sm-panel .sm-action-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-shrink: 0;
+    padding: 10px 16px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+}
+
+.sm-panel .sm-suspend {
+    color: var(--sm-red);
+    background: rgba(220, 82, 82, .09);
+    border: 1px solid rgba(220, 82, 82, .45);
+}
+
+.sm-panel .sm-suspend:not(:disabled):hover {
+    background: #c44242;
+    border-color: #c44242;
+    color: #fff;
+}
+
+.sm-panel .sm-reactivate {
+    color: var(--sm-green);
+    background: rgba(22, 132, 91, .09);
+    border: 1px solid rgba(22, 132, 91, .45);
+}
+
+.sm-panel .sm-reactivate:not(:disabled):hover {
+    background: #16845b;
+    border-color: #16845b;
+    color: #fff;
+}
+
+.sm-panel .sm-action-button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+
+/* ==========================================
+   NATIVE CONFIRMATION DIALOG
+========================================== */
+
+.sm-panel .sm-dialog {
+    position: fixed;
+    inset: 0;
+    width: min(540px, calc(100% - 24px));
+    max-height: calc(100dvh - 32px);
+    min-width: 0;
+    margin: auto;
+    padding: 0;
+    overflow-y: auto;
+    border: 1px solid var(--sm-border);
+    border-radius: 16px;
+    color: inherit;
+    direction: rtl;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, .25);
+}
+
+.sm-panel .sm-dialog:not([open]) {
+    display: none;
+}
+
+.sm-panel .sm-dialog::backdrop {
+    background: rgba(0, 0, 0, .62);
+    backdrop-filter: blur(3px);
+}
+
+.sm-dialog-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px;
+    border-bottom: 1px solid var(--sm-border);
+}
+
+.sm-dialog-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 11px;
+    font-size: 23px;
+}
+
+.sm-dialog-icon.danger {
+    background: rgba(220, 82, 82, .12);
+    color: var(--sm-red);
+}
+
+.sm-dialog-icon.success {
+    background: rgba(22, 132, 91, .12);
+    color: var(--sm-green);
+}
+
+.sm-dialog-heading {
+    flex: 1;
+    min-width: 0;
+}
+
+.sm-dialog-heading h2 {
+    margin: 0 0 5px;
+    font-size: 17px;
+}
+
+.sm-dialog-heading p {
+    margin: 0;
+    font-size: 12px;
+    opacity: .7;
+    overflow-wrap: anywhere;
+}
+
+.sm-dialog-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 31px;
+    height: 31px;
+    flex-shrink: 0;
+    border: 1px solid var(--sm-border);
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.sm-dialog-close:hover {
+    color: var(--sm-red);
+    background: var(--sm-surface);
+}
+
+.sm-dialog-body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px;
+}
+
+
+/* ==========================================
+   DIALOG NOTICES
+========================================== */
+
+.sm-dialog-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 11px;
+    border-radius: 9px;
+    border: 1px solid var(--sm-border);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.sm-dialog-notice > i {
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.sm-dialog-notice.danger {
+    background: rgba(220, 82, 82, .07);
+    border-color: rgba(220, 82, 82, .2);
+}
+
+.sm-dialog-notice.danger > i {
+    color: var(--sm-red);
+}
+
+.sm-dialog-notice.success {
+    background: rgba(22, 132, 91, .07);
+    border-color: rgba(22, 132, 91, .2);
+}
+
+.sm-dialog-notice.success > i {
+    color: var(--sm-green);
+}
+
+.sm-dialog-notice.warning {
+    background: rgba(183, 154, 96, .09);
+    border-color: rgba(183, 154, 96, .2);
+}
+
+.sm-dialog-notice.warning > i {
+    color: var(--sm-gold);
+}
+
+
+/* ==========================================
+   FORM FIELDS
+========================================== */
+
+.sm-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sm-form-group > label {
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.sm-form-group textarea {
+    width: 100%;
+    min-height: 110px;
+    padding: 11px;
+    border: 1px solid var(--sm-border);
+    border-radius: 9px;
+    background: var(--sm-surface);
+    color: inherit;
+    resize: vertical;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.sm-form-group textarea:focus {
+    outline: none;
+    border-color: var(--sm-gold);
+}
+
+.sm-form-help {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 11px;
+    opacity: .75;
+}
+
+.sm-confirmation {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 12px;
+    border: 1px solid var(--sm-border);
+    border-radius: 9px;
+    font-size: 12px;
+    line-height: 1.8;
+    cursor: pointer;
+    background: var(--sm-surface);
+}
+
+.sm-confirmation input {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    margin: 3px 0 0;
+    accent-color: var(--sm-gold);
+}
+
+.sm-audit-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    margin: 0;
+    font-size: 11px;
+    opacity: .75;
+    line-height: 1.8;
+}
+
+.sm-audit-note i {
+    color: var(--sm-gold);
+}
+
+.sm-dialog-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 9px;
+    padding: 14px 18px;
+    border-top: 1px solid var(--sm-border);
+}
+
+.sm-panel button:focus-visible,
+.sm-panel input:focus-visible {
+    outline: 2px solid var(--sm-gold);
+    outline-offset: 3px;
+}
+
+
+/* ==========================================
+   RESPONSIVE LAYOUT
+========================================== */
+
+@media (max-width: 1000px) {
+
+    .sm-booking-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 640px) {
+
+    .sm-state-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sm-decision-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sm-action-area {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .sm-action-area > button {
+        width: 100%;
+    }
+
+    .sm-dialog-header,
+    .sm-dialog-body {
+        padding: 14px;
+    }
+
+    .sm-dialog-footer {
+        padding: 12px 14px;
+    }
+
+    .sm-dialog-footer button {
+        flex: 1;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .sm-panel button {
+        transition: none;
+    }
+
+}

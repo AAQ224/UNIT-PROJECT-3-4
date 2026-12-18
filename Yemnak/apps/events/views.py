@@ -6,10 +6,11 @@ from django.db.models import ProtectedError, Q, Sum
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.dateparse import parse_date
 
 from apps.accounts.decorators import customer_required
-from apps.bookings.exceptions import BookingBusyError
-from apps.bookings.review_token import build_review_payload, make_review_token
+from apps.bookings.exceptions import BookingBusyError, BookingError
+from apps.bookings.review_token import build_review_payload, sign_review_payload
 from apps.services.availability import get_available_services
 from apps.services.models import Service
 
@@ -223,6 +224,11 @@ def journey_needs(request, pk):
                 confirm_removal=(
                     request.POST.get("confirm_removal") == "on"
                 ),
+                confirmed_selection_ids=[
+                    value
+                    for value in request.POST.getlist("removal_ids")
+                    if value.isdigit()
+                ],
             )
 
         except (
@@ -263,10 +269,18 @@ def journey_needs(request, pk):
             if statuses.get(need.pk) in valid_statuses:
                 need.status = statuses[need.pk]
 
-        messages.warning(
-            request,
-            "تغيير هذي الاحتياجات يزيل خدمات مختارة. أكّد الإزالة للمتابعة.",
-        )
+        if result.stale_confirmation:
+            messages.warning(
+                request,
+                "تغيّرت الخدمات المتأثرة بعد المراجعة. "
+                "راجع القائمة الجديدة ثم أكّد الإزالة من جديد.",
+            )
+        else:
+            messages.warning(
+                request,
+                "تغيير هذي الاحتياجات يزيل خدمات مختارة. "
+                "أكّد الإزالة للمتابعة.",
+            )
 
     context = {
         "event": event,
@@ -383,6 +397,7 @@ def journey_services(request, pk):
 def journey_review(request, pk):
     event = get_object_or_404(Event, pk=pk, owner=request.user)
     submission_id = uuid.uuid4()
+    services_url = "events:journey_services"
 
     try:
         payload = build_review_payload(
@@ -393,30 +408,37 @@ def journey_review(request, pk):
         if not payload["items"]:
             raise ValidationError("اختر خدمة وحدة على الأقل قبل المراجعة.")
 
-        review_token = make_review_token(
-            actor=request.user,
-            event=event,
-            submission_id=submission_id,
-        )
+        review_token = sign_review_payload(payload)
         acknowledged_token = ""
         if payload["is_over_budget"]:
-            acknowledged_token = make_review_token(
-                actor=request.user,
-                event=event,
-                submission_id=submission_id,
-                over_budget_acknowledged=True,
+            acknowledged_token = sign_review_payload(
+                {**payload, "over_budget_acknowledged": True}
             )
     except ValidationError as error:
         for message in error.messages:
             messages.error(request, message)
-        return redirect("events:journey_services", pk=event.pk)
+        return redirect(services_url, pk=event.pk)
+    except BookingError as error:
+        messages.error(request, error.message)
+        return redirect(services_url, pk=event.pk)
 
     services = Service.objects.filter(
         pk__in=[item["service_id"] for item in payload["items"]]
     ).select_related("provider")
     services_by_id = {service.pk: service for service in services}
+
+    if len(services_by_id) != len(payload["items"]):
+        messages.error(request, "بعض الخدمات لم تعد متاحة، راجع اختياراتك.")
+        return redirect(services_url, pk=event.pk)
+
     items = [
-        {**item, "service": services_by_id[item["service_id"]]}
+        {
+            **item,
+            "service": services_by_id[item["service_id"]],
+            "pricing_unit_label": Service.PricingUnit(
+                item["pricing_unit"]
+            ).label,
+        }
         for item in payload["items"]
     ]
 
@@ -424,6 +446,7 @@ def journey_review(request, pk):
         "event": event,
         "items": items,
         "payload": payload,
+        "review_date": parse_date(payload["date"]),
         "submission_id": submission_id,
         "review_token": review_token,
         "acknowledged_token": acknowledged_token,

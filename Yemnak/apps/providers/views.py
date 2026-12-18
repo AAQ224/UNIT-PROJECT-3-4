@@ -4,6 +4,12 @@ from django.shortcuts import get_object_or_404, redirect, render
 from apps.accounts.decorators import provider_required
 from apps.services.models import Service
 
+from .dashboard_stats import (
+    booking_totals,
+    recent_pending,
+    service_performance,
+    upcoming_confirmed,
+)
 from .forms import BusinessProfileForm
 from .models import ProviderProfile
 from .verification import material_snapshot, save_profile
@@ -26,18 +32,26 @@ def dashboard(request):
         if profile
         else None
     )
+    totals = booking_totals(request.user)
     stats = [
         {"label": "الخدمات النشطة", "icon": "bi-briefcase", "value": active_services},
-        {"label": "طلبات جديدة", "icon": "bi-inbox", "value": None},
-        {"label": "حجوزات مؤكدة", "icon": "bi-check2-circle", "value": None},
-        {"label": "حجوزات مكتملة", "icon": "bi-trophy", "value": None},
-        {"label": "القيمة التقديرية للحجوزات", "icon": "bi-cash-stack", "value": None},
+        {"label": "طلبات جديدة", "icon": "bi-inbox", "value": totals["pending"]},
+        {"label": "حجوزات مؤكدة", "icon": "bi-check2-circle", "value": totals["confirmed"]},
+        {"label": "حجوزات مكتملة", "icon": "bi-trophy", "value": totals["completed"]},
+        {
+            "label": "القيمة التقديرية للحجوزات",
+            "icon": "bi-cash-stack",
+            "value": totals["value"],
+            "money": True,
+        },
         {"label": "تقييم العملاء", "icon": "bi-star", "value": None},
     ]
     context = {
         "stats": stats,
         "profile": profile,
         "completion": profile.completion_percent if profile else 0,
+        "recent_requests": recent_pending(request.user),
+        "upcoming": upcoming_confirmed(request.user),
     }
     return render(request, "providers/dashboard.html", context)
 
@@ -96,15 +110,6 @@ def public_profile(request, pk):
 
 
 @provider_required
-def bookings(request):
-    return render(request, "providers/bookings.html")
-
-
-@provider_required
-def calendar(request):
-    return render(request, "providers/calendar.html")
-
-
-@provider_required
 def analytics(request):
-    return render(request, "providers/analytics.html")
+    rows = service_performance(request.user)
+    return render(request, "providers/analytics.html", {"rows": rows})

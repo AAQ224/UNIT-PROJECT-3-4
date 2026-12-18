@@ -3,6 +3,7 @@ from datetime import date
 from django.shortcuts import get_object_or_404, render
 
 from .availability import is_service_available
+from .maps import location_context
 from .models import Service
 from .provider_views import build_detail_rows
 
@@ -36,5 +37,6 @@ def service_detail(request, pk):
         "detail_rows": build_detail_rows(service),
         "availability": availability,
         "date_value": date_value,
+        "location": location_context(service),
     }
     return render(request, "services/service_detail.html", context)

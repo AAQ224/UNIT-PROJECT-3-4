@@ -65,7 +65,9 @@ class PublicServiceDetailTests(TestCase):
         self.assertEqual(self.client.get(detail_url(999999)).status_code, 404)
 
     def test_private_location_is_not_exposed(self):
+        # Non-venue categories keep their exact place private.
         service = self.make(
+            category="photography", details={},
             address="حي سري 123", city="الرياض",
             latitude=Decimal("24.713600"), longitude=Decimal("46.675300"),
         )

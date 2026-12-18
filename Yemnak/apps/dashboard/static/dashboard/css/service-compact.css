@@ -1,0 +1,1342 @@
+
+/* ==========================================
+   YEMNAK - COMPACT SERVICE DETAILS
+========================================== */
+
+.service-detail-page {
+    --sc-gap: 14px;
+    --sc-padding: 16px;
+    --sc-radius: 13px;
+
+    min-width: 0;
+}
+
+
+/* ==========================================
+   PAGE HEADING
+========================================== */
+
+.service-detail-page .admin-page-heading {
+    margin-bottom: 16px;
+}
+
+.service-detail-page .admin-page-heading h1 {
+    font-size: 26px;
+    margin-block: 6px;
+}
+
+.service-detail-page .admin-page-heading p {
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+
+/* ==========================================
+   SERVICE PROFILE
+========================================== */
+
+.service-detail-page > .admin-panel {
+    margin-bottom: var(--sc-gap);
+}
+
+.service-detail-page .admin-user-profile {
+    padding: 16px 18px;
+    gap: 14px;
+}
+
+.service-detail-page .service-profile-cover,
+.service-detail-page .service-profile-placeholder {
+    width: 72px;
+    height: 72px;
+    border-radius: 14px;
+}
+
+.service-detail-page .service-profile-placeholder {
+    font-size: 29px;
+}
+
+.service-detail-page .admin-user-identity h2 {
+    font-size: 19px;
+    margin-block: 3px;
+}
+
+.service-detail-page .admin-user-identity p {
+    margin-block: 5px;
+    font-size: 12px;
+}
+
+.service-detail-page .admin-user-badges {
+    gap: 6px;
+}
+
+.service-detail-page .service-profile-grid {
+    padding: 12px 18px;
+    gap: 10px;
+}
+
+.service-detail-page .admin-detail-item {
+    padding-block: 9px;
+}
+
+.service-detail-page .admin-detail-item > span {
+    font-size: 12px;
+}
+
+.service-detail-page .admin-detail-item > strong {
+    font-size: 13px;
+}
+
+
+/* ==========================================
+   COMPACT SUMMARY CARDS
+========================================== */
+
+.service-detail-page .admin-stats-grid {
+    gap: var(--sc-gap);
+    margin-bottom: var(--sc-gap);
+}
+
+.service-detail-page .admin-stat-card {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 15px;
+    min-height: 0;
+    height: auto;
+    border-radius: var(--sc-radius);
+}
+
+.service-detail-page .admin-stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    margin: 0;
+    border-radius: 10px;
+    font-size: 19px;
+}
+
+.service-detail-page .admin-stat-card > div:last-child {
+    min-width: 0;
+}
+
+.service-detail-page .admin-stat-card span {
+    font-size: 12px;
+}
+
+.service-detail-page .admin-stat-card h3 {
+    margin-block: 4px;
+    font-size: 20px;
+    overflow-wrap: anywhere;
+}
+
+.service-detail-page .admin-stat-card small {
+    font-size: 11px;
+}
+
+
+/* ==========================================
+   PAGE GRID
+========================================== */
+
+.service-detail-page .service-detail-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: var(--sc-gap);
+
+    align-items: start;
+}
+
+.service-detail-page .service-detail-grid > .admin-panel,
+.service-detail-page .sc-column > .admin-panel {
+    min-width: 0;
+    margin: 0;
+    align-self: stretch;
+    width: 100%;
+    box-sizing: border-box;
+    height: auto;
+}
+
+.service-detail-page .service-panel-wide {
+    grid-column: 1 / -1;
+}
+
+.service-detail-page .sc-column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sc-gap);
+    min-width: 0;
+}
+
+.service-detail-page .admin-panel {
+    border-radius: var(--sc-radius);
+}
+
+.service-detail-page .admin-panel-header {
+    padding: 14px var(--sc-padding);
+    gap: 10px;
+}
+
+.service-detail-page .admin-panel-header h2 {
+    margin-block: 0 5px;
+    font-size: 16px;
+}
+
+.service-detail-page .admin-panel-header p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.65;
+}
+
+.service-detail-page .service-panel-body {
+    padding: var(--sc-padding);
+}
+
+.service-detail-page .sr-panel .service-panel-body {
+    gap: 12px;
+}
+
+
+/* ==========================================
+   INTERNAL NAVIGATION
+========================================== */
+
+.service-detail-page .sr-section-nav {
+    padding: 7px;
+    gap: 5px;
+    margin-bottom: var(--sc-gap);
+    border-radius: 10px;
+}
+
+.service-detail-page .sr-section-nav a {
+    padding: 8px 10px;
+    font-size: 12px;
+}
+
+
+/* ==========================================
+   BASIC INFORMATION
+========================================== */
+
+.service-detail-page .service-content-section {
+    margin-top: 14px;
+}
+
+.service-detail-page .service-description {
+    font-size: 13px;
+    line-height: 1.8;
+    margin-top: 7px;
+}
+
+.service-detail-page .service-muted {
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+
+/* ==========================================
+   COMPACT NOTICES
+========================================== */
+
+.service-detail-page .service-notice {
+    padding: 12px;
+    gap: 10px;
+    margin-bottom: 12px;
+    border-radius: 10px;
+}
+
+.service-detail-page .service-notice:last-child {
+    margin-bottom: 0;
+}
+
+.service-detail-page .service-notice > i {
+    font-size: 18px;
+}
+
+.service-detail-page .service-notice strong {
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+.service-detail-page .service-notice p {
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.service-detail-page .service-notice ul {
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.service-detail-page .service-info-note {
+    padding: 10px 12px;
+    margin-top: 12px;
+    font-size: 11px;
+    line-height: 1.75;
+    border-radius: 9px;
+}
+
+.service-detail-page .service-info-note > i {
+    font-size: 15px;
+}
+
+
+/* ==========================================
+   COLLAPSIBLE VISIBILITY CONDITIONS
+========================================== */
+
+.sc-visibility-details {
+    border: 1px solid var(--sd-border);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.sc-visibility-details > summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+    list-style: none;
+    background: var(--sd-muted-bg);
+}
+
+.sc-visibility-details > summary::-webkit-details-marker {
+    display: none;
+}
+
+.sc-visibility-details > summary::after {
+    content: "+";
+    color: var(--sd-gold);
+    font-size: 18px;
+}
+
+.sc-visibility-details[open] > summary::after {
+    content: "−";
+}
+
+.sc-visibility-details[open] > summary {
+    border-bottom: 1px solid var(--sd-border);
+}
+
+.sc-visibility-details .service-condition-list {
+    padding: 4px 12px;
+}
+
+.service-detail-page .service-condition-row {
+    padding: 9px 0;
+    gap: 8px;
+}
+
+.service-detail-page .service-condition-label {
+    font-size: 12px;
+    gap: 7px;
+}
+
+.service-detail-page .sr-visibility-progress {
+    padding: 12px;
+    margin: 12px 0;
+}
+
+
+/* ==========================================
+   DYNAMIC FIELD STATISTICS
+========================================== */
+
+.service-detail-page .service-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.service-detail-page .service-metric {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    align-items: center;
+    gap: 5px 8px;
+    padding: 10px;
+    border-radius: 9px;
+}
+
+.service-detail-page .service-metric > i {
+    font-size: 16px;
+}
+
+.service-detail-page .service-metric strong {
+    font-size: 19px;
+}
+
+.service-detail-page .service-metric span {
+    grid-column: 1 / -1;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.service-detail-page .service-completion {
+    margin-bottom: 14px;
+}
+
+.service-detail-page .service-progress {
+    height: 7px;
+}
+
+
+/* ==========================================
+   DYNAMIC FIELD COMPACT ROWS
+========================================== */
+
+.service-detail-page .service-dynamic-field-grid {
+    grid-template-columns: 1fr;
+    gap: 7px;
+}
+
+.service-detail-page .service-dynamic-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 7px 12px;
+    padding: 11px;
+    border-radius: 9px;
+}
+
+.service-detail-page .service-dynamic-field-header {
+    grid-column: 1 / -1;
+    gap: 7px;
+}
+
+.service-detail-page .service-dynamic-field-identity {
+    gap: 3px;
+}
+
+.service-detail-page .service-dynamic-field-identity strong {
+    font-size: 13px;
+}
+
+.service-detail-page .service-field-code {
+    font-size: 10px;
+}
+
+.service-detail-page .service-field-value {
+    padding: 3px 0;
+    font-size: 14px;
+    min-width: 0;
+}
+
+.service-detail-page .service-field-value.empty {
+    font-size: 12px;
+}
+
+.service-detail-page .service-field-meta {
+    padding: 0;
+    border: 0;
+    justify-content: flex-end;
+    gap: 5px;
+}
+
+.service-detail-page .service-field-help,
+.service-detail-page .service-field-errors {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 11px;
+}
+
+.service-detail-page .service-unknown-fields {
+    margin-top: 14px;
+}
+
+.service-detail-page .service-unknown-field {
+    padding: 10px;
+    margin-top: 7px;
+}
+
+
+/* ==========================================
+   PROVIDER AND CATEGORY
+========================================== */
+
+.service-detail-page .service-related-card {
+    padding: 12px;
+    margin-bottom: 12px;
+    gap: 10px;
+    border-radius: 10px;
+}
+
+.service-detail-page .service-related-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    font-size: 19px;
+}
+
+.service-detail-page .service-related-info {
+    gap: 5px;
+}
+
+.service-detail-page .service-related-info strong {
+    font-size: 14px;
+}
+
+
+/* ==========================================
+   GALLERY
+========================================== */
+
+.service-detail-page .service-gallery-summary {
+    margin-bottom: 12px;
+    gap: 7px;
+}
+
+.service-detail-page .service-gallery-main {
+    margin-bottom: 10px;
+    border-radius: 11px;
+}
+
+.service-detail-page .service-gallery-main img {
+    height: clamp(180px, 20vw, 280px);
+}
+
+.service-detail-page .service-gallery-main-footer {
+    padding: 9px;
+    font-size: 12px;
+}
+
+.service-detail-page .service-gallery-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.service-detail-page .service-gallery-item {
+    border-radius: 9px;
+}
+
+.service-detail-page .service-gallery-item-info {
+    padding: 8px;
+    font-size: 11px;
+    gap: 4px;
+}
+
+.service-detail-page .service-gallery-zoom {
+    width: 25px;
+    height: 25px;
+    font-size: 12px;
+    bottom: 6px;
+    left: 6px;
+}
+
+
+/* ==========================================
+   EMPTY STATES
+========================================== */
+
+.service-detail-page .service-empty-state {
+    min-height: 90px;
+    padding: 16px;
+    gap: 7px;
+    margin-top: 8px;
+    border-radius: 10px;
+}
+
+.service-detail-page .service-empty-state > i {
+    font-size: 24px;
+}
+
+.service-detail-page .service-empty-state strong {
+    font-size: 13px;
+}
+
+.service-detail-page .service-empty-state p {
+    font-size: 11px;
+}
+
+
+/* ==========================================
+   FEATURES AND TERMS
+========================================== */
+
+.service-detail-page .service-feature-list {
+    gap: 7px;
+}
+
+.service-detail-page .service-feature-list li {
+    padding: 7px 10px;
+    font-size: 12px;
+    border-radius: 8px;
+}
+
+.service-detail-page .service-terms-item {
+    padding-block: 10px;
+}
+
+.service-detail-page .service-terms-item h3 {
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+
+/* ==========================================
+   PRICING AND CAPACITY
+========================================== */
+
+.service-detail-page .sr-highlight {
+    padding: 12px;
+    gap: 10px;
+}
+
+.service-detail-page .sr-highlight-icon {
+    width: 42px;
+    height: 42px;
+    font-size: 20px;
+}
+
+.service-detail-page .sr-highlight strong {
+    font-size: 22px;
+}
+
+.service-detail-page .sr-highlight small {
+    font-size: 11px;
+}
+
+.service-detail-page .sr-data-row {
+    padding: 9px 11px;
+    font-size: 12px;
+}
+
+.service-detail-page .sr-data-row strong {
+    font-size: 12px;
+}
+
+.service-detail-page .sr-note {
+    padding: 10px;
+    font-size: 11px;
+}
+
+.service-detail-page .sr-table th,
+.service-detail-page .sr-table td {
+    padding: 9px 12px;
+}
+
+
+/* ==========================================
+   LOCATION
+========================================== */
+
+.service-detail-page #service-location {
+    grid-column: auto;
+}
+
+.service-detail-page .sr-location-layout {
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+
+
+/* ==========================================
+   CALENDAR AND MONTH SUMMARY
+========================================== */
+
+.service-detail-page #service-availability {
+    grid-column: 1 / -1;
+}
+
+/*
+   Use available width instead of centering
+   both cards in a narrow fixed-width container.
+*/
+
+.service-detail-page .sr-compact-layout {
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 1fr);
+
+    justify-content: stretch;
+    align-items: start;
+    gap: 12px;
+}
+
+.service-detail-page .sr-calendar,
+.service-detail-page .sr-month-summary {
+    padding: 12px;
+    border-radius: 10px;
+}
+
+.service-detail-page .sr-calendar-table {
+    width: 100%;
+    max-width: 390px;
+    margin-inline: auto;
+    border-spacing: 4px;
+}
+
+.service-detail-page .sr-calendar-toolbar {
+    max-width: 390px;
+    margin-inline: auto;
+    margin-bottom: 8px;
+}
+
+.service-detail-page .sr-calendar-table th {
+    padding-block: 4px;
+}
+
+.service-detail-page .sr-calendar-day {
+    height: 36px;
+}
+
+.service-detail-page .sr-day-number {
+    font-size: 13px;
+}
+
+.service-detail-page .sr-calendar-legend {
+    padding-top: 8px;
+    margin-top: 6px;
+    gap: 8px 12px;
+}
+
+.service-detail-page .sr-selected-day {
+    min-height: 0;
+    padding: 9px 12px;
+    margin-top: 10px;
+}
+
+.service-detail-page .sr-summary-heading {
+    padding-bottom: 8px;
+    margin-bottom: 3px;
+}
+
+.service-detail-page .sr-summary-row {
+    padding: 7px 0;
+}
+
+.service-detail-page .sr-summary-row strong {
+    font-size: 16px;
+}
+
+.service-detail-page .sr-summary-total {
+    padding: 8px 0;
+}
+
+.service-detail-page .sr-summary-extra {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 7px;
+}
+
+.service-detail-page .sr-summary-extra > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 5px;
+    padding: 7px 3px;
+}
+
+.service-detail-page .sr-summary-extra strong {
+    margin: 0;
+    font-size: 17px;
+}
+
+.service-detail-page .sr-summary-extra span {
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.service-detail-page .sr-month-summary > .sr-footnote {
+    margin-top: 8px;
+}
+
+
+/* ==========================================
+   ADMIN OVERSIGHT
+========================================== */
+
+.service-detail-page .service-admin-readonly {
+    margin-top: var(--sc-gap);
+}
+
+
+/* ==========================================
+   ACCESSIBILITY
+========================================== */
+
+.sc-visibility-details > summary:focus-visible {
+    outline: 2px solid var(--sd-gold);
+    outline-offset: -2px;
+}
+
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 1200px) {
+
+    .service-detail-page .admin-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .service-detail-page .service-gallery-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 1000px) {
+
+    .service-detail-page .service-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .service-detail-page .sc-column {
+        gap: 12px;
+    }
+
+    .service-detail-page .sr-location-layout {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 760px) {
+
+    .service-detail-page {
+        --sc-gap: 11px;
+        --sc-padding: 12px;
+    }
+
+    .service-detail-page .sr-compact-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .service-detail-page .sr-location-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .service-detail-page .admin-user-profile {
+        flex-wrap: wrap;
+        padding: 13px;
+    }
+
+    .service-detail-page .service-profile-grid {
+        padding: 12px;
+    }
+
+    .service-detail-page .service-detail-actions {
+        gap: 7px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .service-detail-page .admin-stat-card {
+        padding: 10px;
+        gap: 8px;
+    }
+
+    .service-detail-page .admin-stat-icon {
+        width: 31px;
+        height: 31px;
+        font-size: 15px;
+    }
+
+    .service-detail-page .admin-stat-card h3 {
+        font-size: 16px;
+    }
+
+    .service-detail-page .admin-stat-card span {
+        font-size: 11px;
+    }
+
+    .service-detail-page .admin-stat-card small {
+        font-size: 10px;
+    }
+
+    .service-detail-page .service-dynamic-field {
+        grid-template-columns: 1fr;
+    }
+
+    .service-detail-page .service-field-meta {
+        justify-content: flex-start;
+    }
+
+    .service-detail-page .sr-calendar-day {
+        height: 32px;
+    }
+
+    .service-detail-page .sr-day-number {
+        font-size: 12px;
+    }
+
+    .service-detail-page .service-profile-cover,
+    .service-detail-page .service-profile-placeholder {
+        width: 58px;
+        height: 58px;
+    }
+
+    .service-detail-page .admin-panel-header h2 {
+        font-size: 14px;
+    }
+
+}
+
+/* ==========================================
+   COMPACT REPORT DISTRIBUTION
+========================================== */
+
+.service-detail-page .sc-pricing-grid,
+.service-detail-page .sc-location-calendar-grid {
+    display: grid;
+    gap: var(--sc-gap);
+    margin-top: var(--sc-gap);
+    align-items: start;
+    min-width: 0;
+}
+
+
+/* Pricing and capacity share one row */
+
+.service-detail-page .sc-pricing-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+
+/* Location and calendar share another row */
+
+.service-detail-page .sc-location-calendar-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+
+.service-detail-page .sc-pricing-grid > .admin-panel,
+.service-detail-page .sc-location-calendar-grid > .admin-panel {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.service-detail-page .sc-location-calendar-grid #service-location,
+.service-detail-page .sc-location-calendar-grid #service-availability {
+    grid-column: auto;
+}
+
+
+/* Keep the location report narrow and readable */
+
+.service-detail-page .sc-location-calendar-grid .sr-location-layout {
+    grid-template-columns: 1fr;
+}
+
+
+/* Calendar uses the space beside location */
+
+.service-detail-page .sc-location-calendar-grid .sr-compact-layout {
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: stretch;
+    gap: 12px;
+}
+
+.service-detail-page .sc-location-calendar-grid .sr-calendar {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.service-detail-page .sc-location-calendar-grid .sr-calendar-table {
+    max-width: 380px;
+    margin-inline: auto;
+}
+
+.service-detail-page .sc-location-calendar-grid .sr-calendar-toolbar {
+    max-width: 380px;
+    margin-inline: auto;
+}
+
+.service-detail-page .sc-location-calendar-grid .sr-selected-day {
+    max-width: 380px;
+    margin-inline: auto;
+    box-sizing: border-box;
+}
+
+
+/* Compact monthly statistics */
+
+.service-detail-page .sc-location-calendar-grid .sr-month-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px;
+}
+
+.service-detail-page .sc-location-calendar-grid .sr-summary-heading {
+    grid-column: 1 / -1;
+    padding-bottom: 8px;
+    margin: 0;
+}
+
+.service-detail-page .sc-location-calendar-grid .sr-summary-row {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 5px;
+    min-width: 0;
+    padding: 8px 5px;
+    border: 1px solid var(--sr-border);
+    background: var(--sr-surface);
+    border-radius: 8px;
+}
+
+.service-detail-page .sc-location-calendar-grid .sr-summary-row > span {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    font-size: 11px;
+}
+
+.service-detail-page .sc-location-calendar-grid .sr-summary-row strong {
+    font-size: 19px;
+}
+
+.service-detail-page .sc-location-calendar-grid .sr-summary-total {
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    text-align: center;
+    padding: 8px 5px;
+    border: 1px solid var(--sr-border);
+    background: var(--sr-surface);
+    border-radius: 8px;
+}
+
+.service-detail-page .sc-location-calendar-grid .sr-summary-total span {
+    font-size: 11px;
+}
+
+.service-detail-page .sc-location-calendar-grid .sr-summary-extra,
+.service-detail-page .sc-location-calendar-grid .sr-month-summary > .sr-footnote {
+    grid-column: 1 / -1;
+}
+
+.service-detail-page .sc-location-calendar-grid .sr-month-summary > .sr-footnote {
+    margin: 0;
+}
+
+
+/* Reduce redundant space around calendar notices */
+
+.service-detail-page #service-availability .service-notice {
+    margin-bottom: 0;
+}
+
+
+/* Administrative section remains full width */
+
+.service-detail-page .service-admin-readonly {
+    width: 100%;
+    margin-top: var(--sc-gap);
+}
+
+
+/* Tablet and mobile */
+
+@media (max-width: 1100px) {
+
+    .service-detail-page .sc-location-calendar-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .service-detail-page .sc-location-calendar-grid .sr-location-layout {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 760px) {
+
+    .service-detail-page .sc-pricing-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .service-detail-page .sc-location-calendar-grid .sr-location-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .service-detail-page .sc-location-calendar-grid .sr-month-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .service-detail-page .sc-location-calendar-grid .sr-summary-row > span {
+        font-size: 10px;
+    }
+
+}
+
+/* ==========================================
+   FINAL LOCATION CALENDAR LAYOUT
+========================================== */
+
+.service-detail-page .sc-location-calendar-grid {
+    display: block;
+    min-width: 0;
+}
+
+.service-detail-page .sc-availability-group {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+}
+
+.service-detail-page .sc-availability-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sc-gap);
+    min-width: 0;
+}
+
+
+/* Location and calendar: equal columns */
+
+.service-detail-page .sc-availability-top {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--sc-gap);
+}
+
+.service-detail-page .sc-availability-top > .admin-panel {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    box-sizing: border-box;
+    margin: 0;
+    align-self: start;
+}
+
+.service-detail-page .sc-availability-top #service-location {
+    grid-column: auto;
+}
+
+.service-detail-page .sc-availability-top .sr-location-layout {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+
+/* Compact calendar without excessive width */
+
+.service-detail-page .sc-calendar-panel .service-panel-body {
+    gap: 10px;
+}
+
+.service-detail-page .sc-calendar-panel .service-notice {
+    margin: 0;
+    padding: 10px 12px;
+}
+
+.service-detail-page .sc-calendar-panel .sr-calendar {
+    width: 100%;
+    min-width: 0;
+    padding: 10px;
+    border: 0;
+    box-sizing: border-box;
+}
+
+.service-detail-page .sc-calendar-panel .sr-calendar-table {
+    width: 100%;
+    max-width: 380px;
+    margin-inline: auto;
+    border-spacing: 4px;
+}
+
+.service-detail-page .sc-calendar-panel .sr-calendar-toolbar {
+    max-width: 380px;
+    margin-inline: auto;
+}
+
+.service-detail-page .sc-calendar-panel .sr-calendar-day {
+    height: 36px;
+}
+
+.service-detail-page .sc-calendar-panel .sr-selected-day {
+    width: 100%;
+    max-width: 380px;
+    margin-inline: auto;
+    padding: 9px 12px;
+    min-height: 0;
+    box-sizing: border-box;
+}
+
+
+/* Monthly summary occupies its own full-width row */
+
+.service-detail-page .sc-availability-content > .sr-month-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+    padding: 14px;
+    margin: 0;
+    box-sizing: border-box;
+    border-radius: var(--sc-radius);
+}
+
+.service-detail-page .sc-availability-content .sr-summary-heading {
+    grid-column: 1 / -1;
+}
+
+.service-detail-page .sc-availability-content .sr-summary-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 5px;
+    padding: 9px;
+    min-width: 0;
+    border: 1px solid var(--sr-border);
+    border-radius: 8px;
+    background: var(--sr-surface);
+}
+
+.service-detail-page .sc-availability-content .sr-summary-row strong {
+    font-size: 20px;
+}
+
+.service-detail-page .sc-availability-content .sr-summary-total {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 9px;
+}
+
+.service-detail-page .sc-availability-content .sr-summary-extra {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.service-detail-page .sc-availability-content .sr-month-summary > .sr-footnote {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+
+/* Loading state */
+
+.service-detail-page .sc-availability-content[aria-busy="true"] {
+    opacity: .65;
+    cursor: progress;
+}
+
+
+/* Responsive layout */
+
+@media (max-width: 1000px) {
+
+    .service-detail-page .sc-availability-top {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .service-detail-page .sc-availability-top .sr-location-layout {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 760px) {
+
+    .service-detail-page .sc-availability-top .sr-location-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .service-detail-page .sc-availability-content > .sr-month-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 10px;
+    }
+
+    .service-detail-page .sc-calendar-panel .sr-calendar-day {
+        height: 32px;
+    }
+
+    .service-detail-page .sc-calendar-panel .sr-calendar {
+        padding: 4px;
+    }
+
+}
+
+/* ==========================================
+   FINAL PANEL HEIGHT ALIGNMENT
+========================================== */
+
+@media (min-width: 1001px) {
+
+    /* Independent columns with aligned endings */
+
+    .service-detail-page .service-detail-grid {
+        align-items: stretch;
+    }
+
+    .service-detail-page .service-detail-grid > .sc-column {
+        align-self: stretch;
+    }
+
+    /* Extend the service features panel */
+
+    .service-detail-page .sc-column:first-child > .admin-panel {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Align pricing with capacity */
+
+    .service-detail-page .sc-pricing-grid {
+        align-items: stretch;
+    }
+
+    .service-detail-page .sc-pricing-grid > .admin-panel {
+        align-self: stretch;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Align location with calendar */
+
+    .service-detail-page .sc-availability-top {
+        align-items: stretch;
+    }
+
+    .service-detail-page .sc-availability-top > .admin-panel {
+        align-self: stretch;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Allow panel bodies to fill available height */
+
+    .service-detail-page .sc-pricing-grid > .admin-panel > .service-panel-body,
+    .service-detail-page .sc-availability-top > .admin-panel > .service-panel-body {
+        flex-grow: 1;
+    }
+
+}

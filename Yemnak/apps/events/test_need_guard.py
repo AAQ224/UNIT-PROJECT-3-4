@@ -1,7 +1,13 @@
+from decimal import Decimal
+
+from decimal import Decimal
+
 from django.test import TestCase
 from django.urls import reverse
 
 from apps.bookings.tests import BookingTestMixin
+from apps.services.models import Category, Service
+from apps.services.models import Category, Service
 
 from .models import EventNeed, EventService
 from .needs import ensure_event_needs
@@ -14,11 +20,18 @@ class NeedGuardTests(BookingTestMixin, TestCase):
         self.url = reverse("events:journey_needs", args=[self.event.pk])
         self.client.login(username=self.customer.username, password="Pass12345!")
 
-    def post(self, status, confirm=False, need=None):
+    def post(self, status, confirm=False, need=None, removal_ids=None):
         need = need or self.need
         data = {f"need_{need.pk}": status}
         if confirm:
             data["confirm_removal"] = "on"
+            if removal_ids is None:
+                removal_ids = list(
+                    EventService.objects.filter(
+                        event=self.event, service=self.service
+                    ).values_list("pk", flat=True)
+                )
+            data["removal_ids"] = removal_ids
         return self.client.post(self.url, data)
 
     def selection_exists(self):
@@ -43,6 +56,48 @@ class NeedGuardTests(BookingTestMixin, TestCase):
         self.need.refresh_from_db()
         self.assertEqual(self.need.status, "skipped")
         self.assertFalse(self.selection_exists())
+
+
+    def test_confirmation_without_shown_selection_is_rejected(self):
+        response = self.post("skipped", confirm=True, removal_ids=[])
+        self.assertEqual(response.status_code, 200)
+        self.need.refresh_from_db()
+        self.assertNotEqual(self.need.status, "skipped")
+        self.assertTrue(self.selection_exists())
+
+    def test_confirmation_is_rejected_when_selections_changed(self):
+        shown = list(
+            EventService.objects.filter(
+                event=self.event, service=self.service
+            ).values_list("pk", flat=True)
+        )
+        second = Service.objects.create(
+            provider=self.provider,
+            category=Category.objects.get(slug="photography"),
+            name="تصوير ثاني",
+            description="وصف",
+            base_price=Decimal("500.00"),
+            pricing_unit=Service.PricingUnit.PER_EVENT,
+            details={},
+            status=Service.Status.PUBLISHED,
+        )
+        EventService.objects.create(
+            event=self.event, service=second, quantity=1
+        )
+
+        response = self.post("skipped", confirm=True, removal_ids=shown)
+
+        self.assertEqual(response.status_code, 200)
+        self.need.refresh_from_db()
+        self.assertNotEqual(self.need.status, "skipped")
+        self.assertEqual(
+            EventService.objects.filter(event=self.event).count(), 2
+        )
+        messages = [str(message) for message in response.context["messages"]]
+        self.assertTrue(any("تغيّرت" in message for message in messages))
+
+
+
 
     def test_prepared_also_requires_confirmation(self):
         response = self.post("prepared")

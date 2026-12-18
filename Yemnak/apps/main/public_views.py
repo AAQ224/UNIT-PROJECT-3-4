@@ -2,7 +2,7 @@ from django.core.paginator import Paginator
 from django.db.models import Prefetch, Q
 from django.shortcuts import render
 
-from apps.events.category_mapping import VENUE_SLUGS
+
 from apps.services.availability import get_available_services
 from apps.services.models import Service, ServiceImage
 
@@ -34,8 +34,17 @@ def _filter_services(services, data):
     if data.get("max_price") is not None:
         services = services.filter(base_price__lte=data["max_price"])
     if data.get("guests"):
-        services = services.exclude(
-            category__slug__in=VENUE_SLUGS, capacity__lt=data["guests"]
+        guests = data["guests"]
+        too_small = services.filter(
+            capacity__gte=1, capacity__lt=guests
+        ).values("pk")
+        legacy_too_small = services.filter(
+            Q(capacity__isnull=True) | Q(capacity__lt=1),
+            details__max_guests__gte=1,
+            details__max_guests__lt=guests,
+        ).values("pk")
+        services = services.exclude(pk__in=too_small).exclude(
+            pk__in=legacy_too_small
         )
     if data.get("date"):
         services = get_available_services(queryset=services, date=data["date"])

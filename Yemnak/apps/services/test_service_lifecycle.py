@@ -100,10 +100,17 @@ class ServiceLifecycleTests(TempMediaMixin, TestCase):
         image = ServiceImage.objects.create(service=self.service, image=png("d.png"))
         path = image.image.name
         self.assertTrue(default_storage.exists(path))
-        response = self.client.post(url("service_delete", self.pk))
-        self.assertRedirects(response, reverse("providers:services"))
-        self.assertFalse(Service.objects.filter(pk=self.pk).exists())
-        self.assertFalse(ServiceImage.objects.filter(pk=image.pk).exists())
+
+        with self.captureOnCommitCallbacks(execute=True) as callbacks:
+            response = self.client.post(url("service_delete", self.pk))
+            self.assertRedirects(response, reverse("providers:services"))
+            self.assertFalse(Service.objects.filter(pk=self.pk).exists())
+            self.assertFalse(ServiceImage.objects.filter(pk=image.pk).exists())
+
+            # Physical files must survive until the transaction commits.
+            self.assertTrue(default_storage.exists(path))
+
+        self.assertGreaterEqual(len(callbacks), 1)
         self.assertFalse(default_storage.exists(path))
 
     def test_delete_is_blocked_when_service_has_bookings(self):
@@ -174,10 +181,29 @@ class ServiceImageManagementTests(TempMediaMixin, TestCase):
 
     def test_delete_non_cover_image(self):
         path = self.second.image.name
-        self.client.post(url("service_image_delete", self.service.pk, self.second.pk))
-        self.assertFalse(ServiceImage.objects.filter(pk=self.second.pk).exists())
+        self.assertTrue(default_storage.exists(path))
+
+        with self.captureOnCommitCallbacks(execute=True) as callbacks:
+            response = self.client.post(
+                url("service_image_delete", self.service.pk, self.second.pk)
+            )
+
+            self.assertRedirects(
+                response,
+                url("service_edit", self.service.pk),
+            )
+
+            self.assertFalse(
+                ServiceImage.objects.filter(pk=self.second.pk).exists()
+            )
+
+            # Storage deletion must wait until the transaction commits.
+            self.assertTrue(default_storage.exists(path))
+
+        self.assertGreaterEqual(len(callbacks), 1)
         self.assertFalse(default_storage.exists(path))
         self.assertEqual(self.covers(), [self.first.pk])
+        self.assertTrue(default_storage.exists(self.first.image.name))
 
     def test_deleting_the_cover_promotes_another_image(self):
         self.client.post(url("service_image_delete", self.service.pk, self.first.pk))

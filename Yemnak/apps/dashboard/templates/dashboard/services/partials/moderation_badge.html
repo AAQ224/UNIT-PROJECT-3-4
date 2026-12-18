@@ -1,0 +1,32 @@
+
+{% if service.is_administratively_suspended %}
+
+    <span class="admin-status red">
+
+        <i class="bi bi-shield-exclamation"></i>
+
+        موقوفة إدارياً
+
+    </span>
+
+{% elif service.is_administratively_active %}
+
+    <span class="admin-status green">
+
+        <i class="bi bi-shield-check"></i>
+
+        نشطة رقابياً
+
+    </span>
+
+{% else %}
+
+    <span class="admin-status red">
+
+        <i class="bi bi-exclamation-circle"></i>
+
+        حالة رقابية غير معروفة
+
+    </span>
+
+{% endif %}
