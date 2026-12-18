@@ -1,6 +1,7 @@
 from django.urls import path
 
 from apps.services import provider_views as service_views
+from apps.services import link_views as service_link_views
 
 from . import booking_views, calendar_views, verification_views, views
 
@@ -13,6 +14,7 @@ urlpatterns = [
     path("profile/submit/", verification_views.profile_submit, name="profile_submit"),
     path("services/", service_views.service_list, name="services"),
     path("services/create/", service_views.service_create, name="service_create"),
+    path("services/resolve-location/", service_link_views.resolve_location, name="service_resolve_location"),
     path("services/<int:pk>/edit/", service_views.service_edit, name="service_edit"),
     path("services/<int:pk>/preview/", service_views.service_preview, name="service_preview"),
     path("services/<int:pk>/archive/", service_views.service_archive, name="service_archive"),

@@ -7,6 +7,7 @@ from django.db.models import Q
 
 from apps.providers.forms import CITIES
 
+from .maps_links import MapsLinkError, coordinates_from_link
 from .models import MAX_IMAGES_PER_SERVICE, Category, Service, ServiceImage
 from .pricing import MAX_CAPACITY, CAPACITY_REQUIRED_SLUGS, resolve_capacity
 from .validators import MAX_FEATURE_LENGTH, MAX_FEATURES
@@ -145,6 +146,14 @@ class ServiceForm(forms.Form):
         choices=[("", "اختر المدينة")] + [(c, c) for c in CITIES],
     )
     address = forms.CharField(label="موقع الخدمة", required=False, max_length=255)
+    maps_link = forms.URLField(
+        label="\u0631\u0627\u0628\u0637 \u0627\u0644\u0645\u0648\u0642\u0639 \u0645\u0646 \u0642\u0648\u0642\u0644 \u0645\u0627\u0628", required=False, max_length=500,
+        help_text=(
+            "\u0627\u0644\u0635\u0642 \u0631\u0627\u0628\u0637 \u0627\u0644\u0645\u0648\u0642\u0639 \u0645\u0646 \u062a\u0637\u0628\u064a\u0642 \u0642\u0648\u0642\u0644 \u0645\u0627\u0628 (\u0645\u0634\u0627\u0631\u0643\u0629 \u062b\u0645 \u0646\u0633\u062e \u0627\u0644\u0631\u0627\u0628\u0637). "
+            "\u0625\u0630\u0627 \u0644\u0635\u0642\u062a\u0647 \u064a\u062d\u0644 \u0645\u062d\u0644 \u0627\u0644\u0646\u0642\u0637\u0629 \u0627\u0644\u0645\u062d\u062f\u062f\u0629 \u0639\u0644\u0649 \u0627\u0644\u062e\u0631\u064a\u0637\u0629."
+        ),
+        widget=forms.URLInput(attrs={"dir": "ltr", "placeholder": "https://maps.app.goo.gl/..."}),
+    )
     latitude = forms.DecimalField(
         label="\u062e\u0637 \u0627\u0644\u0639\u0631\u0636", required=False,
         min_value=Decimal("-90"), max_value=Decimal("90"),
@@ -311,6 +320,17 @@ class ServiceForm(forms.Form):
                 clash = clash.exclude(pk=self.instance.pk)
             if clash.exists():
                 self.add_error("name", "لديك خدمة بنفس هذا الاسم.")
+
+        link = cleaned.get("maps_link")
+        if link and "maps_link" not in self._errors:
+            try:
+                point = coordinates_from_link(link)
+            except MapsLinkError as error:
+                self.add_error("maps_link", error.message)
+            else:
+                cleaned["latitude"], cleaned["longitude"] = point
+                self._errors.pop("latitude", None)
+                self._errors.pop("longitude", None)
 
         lat, lng = cleaned.get("latitude"), cleaned.get("longitude")
         if "latitude" not in self._errors and "longitude" not in self._errors:

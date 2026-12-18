@@ -69,3 +69,6 @@
 
 .sv-availability { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 10px; }
 .sv-availability .pv-field { margin-bottom: 0; }
+
+.sv-map { height: 280px; border-radius: 12px; border: 1px solid var(--border); margin: 12px 0; isolation: isolate; direction: ltr; }
+.sv-location .btn { margin-top: 4px; }
