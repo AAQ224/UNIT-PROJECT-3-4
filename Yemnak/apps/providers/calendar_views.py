@@ -6,11 +6,19 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 
 from apps.accounts.decorators import provider_required
-from apps.services.availability import set_service_availability
+from apps.bookings.models import Booking
+from apps.services.availability import set_service_availability, today_in_riyadh
 from apps.services.models import Service, ServiceAvailability
 
 from .calendar_grid import (
+    AVAILABLE,
+    BLOCKED,
+    BOOKED,
+    INELIGIBLE,
+    PAST,
     build_month,
+    day_bookings,
+    is_eligible,
     month_label,
     month_value,
     parse_month,
@@ -25,6 +33,21 @@ MSG_OPENED = "\u062a\u0645 \u0641\u062a\u062d \u0627\u0644\u064a\u0648\u0645."
 MSG_BAD_DATE = "\u062a\u0627\u0631\u064a\u062e \u063a\u064a\u0631 \u0635\u0627\u0644\u062d."
 MSG_NO_SERVICE = "\u0627\u0644\u062e\u062f\u0645\u0629 \u063a\u064a\u0631 \u0645\u0648\u062c\u0648\u062f\u0629."
 
+STATE_LABELS = {
+    AVAILABLE: "متاح",
+    BOOKED: "محجوز",
+    BLOCKED: "محظور",
+    PAST: "سابق",
+    INELIGIBLE: "غير مؤهل",
+}
+STATE_NOTES = {
+    AVAILABLE: "هذا اليوم متاح للحجز.",
+    BOOKED: "هذا اليوم محجوز.",
+    BLOCKED: "هذا اليوم محظور يدوياً.",
+    PAST: "يوم سابق.",
+    INELIGIBLE: "الخدمة غير مؤهلة للحجز.",
+}
+
 
 def _owned_services(user):
     profile = ProviderProfile.objects.filter(user=user).first()
@@ -37,8 +60,48 @@ def _owned_services(user):
     )
 
 
-def _calendar_url(service, month):
-    return f"{reverse('providers:calendar')}?service={service.pk}&month={month}"
+def _calendar_url(service, month, day=None):
+    url = f"{reverse('providers:calendar')}?service={service.pk}&month={month}"
+    if day is not None:
+        url += f"&day={day.isoformat()}"
+    return url
+
+
+def _selected_day(raw, first, today):
+    try:
+        day = date.fromisoformat(raw)
+    except (TypeError, ValueError):
+        day = None
+    if day is None or (day.year, day.month) != (first.year, first.month):
+        same_month = (today.year, today.month) == (first.year, first.month)
+        day = today if same_month else first
+    return day
+
+
+def _find_cell(rows, day):
+    for row in rows:
+        for cell in row:
+            if cell["date"] == day and cell["in_month"]:
+                return cell
+    return None
+
+
+def _selected_panel(service, rows, day):
+    cell = _find_cell(rows, day)
+    state = cell["state"] if cell else AVAILABLE
+    bookings = day_bookings(service=service, day=day)
+    pending = sum(1 for b in bookings if b.status == Booking.Status.PENDING)
+    can_toggle = state in (AVAILABLE, BLOCKED, INELIGIBLE)
+    return {
+        "iso": day.isoformat(),
+        "state": state,
+        "label": STATE_LABELS[state],
+        "note": STATE_NOTES[state],
+        "bookings": bookings,
+        "pending": pending,
+        "can_toggle": can_toggle,
+        "next_state": State.AVAILABLE if state == BLOCKED else State.BLOCKED,
+    }
 
 
 @provider_required
@@ -55,16 +118,29 @@ def calendar(request):
     if service is None:
         service = services.first()
 
+    today = today_in_riyadh()
     first = parse_month(request.GET.get("month"))
     context = {
         "services": services,
         "service": service,
-        "rows": build_month(service=service, first=first) if service else [],
+        "rows": [],
         "month_label": month_label(first),
         "month_value": month_value(first),
         "prev_month": month_value(shift_month(first, -1)),
         "next_month": month_value(shift_month(first, 1)),
+        "today_month": month_value(today.replace(day=1)),
+        "today_iso": today.isoformat(),
     }
+    if service is not None:
+        rows = build_month(service=service, first=first)
+        selected_day = _selected_day(request.GET.get("day"), first, today)
+        context.update({
+            "rows": rows,
+            "eligible": is_eligible(service),
+            "selected": _selected_panel(service, rows, selected_day),
+            "selected_iso": selected_day.isoformat(),
+            "preview_url": reverse("providers:service_preview", args=[service.pk]),
+        })
     return render(request, "providers/calendar.html", context)
 
 
@@ -93,4 +169,4 @@ def _handle_post(request, services):
         messages.success(
             request, MSG_BLOCKED if state == State.BLOCKED else MSG_OPENED
         )
-    return redirect(_calendar_url(service, month_value(day.replace(day=1))))
+    return redirect(_calendar_url(service, month_value(day.replace(day=1)), day))

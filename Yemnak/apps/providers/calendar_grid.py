@@ -1,12 +1,15 @@
 import calendar as pycal
-from collections import Counter
+from collections import defaultdict
 from datetime import date
 
 from apps.bookings.models import Booking
 from apps.bookings.selectors import BLOCKING_STATUSES
 from apps.services.availability import blocked_dates, today_in_riyadh
+from apps.services.models import Service
 
-PAST, BOOKED, BLOCKED, AVAILABLE = "past", "booked", "blocked", "available"
+PAST, BOOKED, BLOCKED, INELIGIBLE, AVAILABLE = (
+    "past", "booked", "blocked", "ineligible", "available",
+)
 
 MONTH_NAMES = (
     "\u064a\u0646\u0627\u064a\u0631", "\u0641\u0628\u0631\u0627\u064a\u0631", "\u0645\u0627\u0631\u0633", "\u0623\u0628\u0631\u064a\u0644", "\u0645\u0627\u064a\u0648", "\u064a\u0648\u0646\u064a\u0648",
@@ -42,31 +45,48 @@ def shift_month(first, delta):
     return date(index // 12, index % 12 + 1, 1)
 
 
+def is_eligible(service):
+    """True when customers can currently see and book this service."""
+    return Service.objects.public().filter(pk=service.pk).exists()
+
+
+def customer_name(booking):
+    owner = booking.event.owner
+    return owner.get_full_name() or owner.get_username()
+
+
 def build_month(*, service, first, today=None):
     """Weeks (Sunday first) of day cells with their calendar state for one service."""
     today = today or today_in_riyadh()
     weeks = pycal.Calendar(firstweekday=6).monthdatescalendar(first.year, first.month)
     start, end = weeks[0][0], weeks[-1][-1]
 
+    eligible = is_eligible(service)
     blocked = blocked_dates(service=service, start=start, end=end)
-    bookings = Booking.objects.filter(service=service, event_date__range=(start, end))
-    booked = set(
-        bookings.filter(status__in=BLOCKING_STATUSES).values_list("event_date", flat=True)
+    by_day = defaultdict(list)
+    queryset = (
+        Booking.objects.filter(service=service, event_date__range=(start, end))
+        .select_related("event__owner")
+        .order_by("created_at")
     )
-    pending = Counter(
-        bookings.filter(status=Booking.Status.PENDING).values_list("event_date", flat=True)
-    )
+    for booking in queryset:
+        by_day[booking.event_date].append(booking)
 
     rows = []
     for week in weeks:
         row = []
         for day in week:
-            if day in booked:
+            day_bookings = by_day.get(day, [])
+            blocking = [b for b in day_bookings if b.status in BLOCKING_STATUSES]
+            pending = sum(1 for b in day_bookings if b.status == Booking.Status.PENDING)
+            if blocking:
                 state = BOOKED
             elif day < today:
                 state = PAST
             elif day in blocked:
                 state = BLOCKED
+            elif not eligible:
+                state = INELIGIBLE
             else:
                 state = AVAILABLE
             row.append({
@@ -75,8 +95,21 @@ def build_month(*, service, first, today=None):
                 "number": day.day,
                 "in_month": day.month == first.month,
                 "state": state,
-                "pending": pending.get(day, 0),
+                "pending": pending,
+                "who": customer_name(blocking[0]) if blocking else "",
                 "is_today": day == today,
             })
         rows.append(row)
     return rows
+
+
+def day_bookings(*, service, day):
+    """All booking requests of one service on one day, with customer names."""
+    items = list(
+        Booking.objects.filter(service=service, event_date=day)
+        .select_related("event__owner")
+        .order_by("created_at")
+    )
+    for item in items:
+        item.who = customer_name(item)
+    return items

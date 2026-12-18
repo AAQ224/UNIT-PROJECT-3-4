@@ -89,7 +89,7 @@ class CalendarTests(BookingTestMixin, TestCase):
         response = self.post(self.day, State.BLOCKED)
         self.assertRedirects(
             response,
-            f"{self.url}?service={self.service.pk}&month={self.month}",
+            f"{self.url}?service={self.service.pk}&month={self.month}&day={self.day.isoformat()}",
             fetch_redirect_response=False,
         )
         self.assertEqual(self.state_row().state, State.BLOCKED)

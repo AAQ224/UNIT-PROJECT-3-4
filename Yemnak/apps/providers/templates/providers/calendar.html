@@ -1,79 +1,127 @@
 {% extends "providers/provider_base.html" %}
 
-{% block title %}&#x62A;&#x642;&#x648;&#x64A;&#x645; &#x627;&#x644;&#x62D;&#x62C;&#x648;&#x632;&#x627;&#x62A; | &#x64A;&#x645;&#x646;&#x627;&#x643;{% endblock %}
+{% block title %}تقويم التوفر والحجوزات | يمناك{% endblock %}
 
 {% block provider_content %}
-<header class="pv-header"><h1>&#x62A;&#x642;&#x648;&#x64A;&#x645; &#x627;&#x644;&#x62D;&#x62C;&#x648;&#x632;&#x627;&#x62A;</h1></header>
+<header class="pv-header pv-header-row">
+    <div>
+        <h1><i class="bi bi-calendar3" aria-hidden="true"></i> تقويم التوفر والحجوزات</h1>
+        <p class="pv-muted">مراجعة توفر الخدمة والحجوزات الشهرية.</p>
+    </div>
+    {% if service %}<a href="{{ preview_url }}" class="btn btn-outline"><i class="bi bi-eye"></i> معاينة الخدمة</a>{% endif %}
+</header>
 
 {% if not service %}
 <section class="pv-card">
     <div class="pv-empty">
         <i class="bi bi-calendar3" aria-hidden="true"></i>
-        <h3>&#x644;&#x627; &#x62A;&#x648;&#x62C;&#x62F; &#x62E;&#x62F;&#x645;&#x627;&#x62A; &#x628;&#x639;&#x62F;</h3>
-        <p>&#x623;&#x636;&#x641; &#x62E;&#x62F;&#x645;&#x629; &#x623;&#x648;&#x644;&#x627;&#x64B; &#x644;&#x62A;&#x62A;&#x645;&#x643;&#x646; &#x645;&#x646; &#x625;&#x62F;&#x627;&#x631;&#x629; &#x62A;&#x642;&#x648;&#x64A;&#x645;&#x647;&#x627;.</p>
-        <a href="{% url 'providers:service_create' %}" class="btn btn-gold">&#x625;&#x636;&#x627;&#x641;&#x629; &#x62E;&#x62F;&#x645;&#x629;</a>
+        <h3>لا توجد خدمات بعد</h3>
+        <p>أضف خدمة أولاً لتتمكن من إدارة تقويمها.</p>
+        <a href="{% url 'providers:service_create' %}" class="btn btn-gold">إضافة خدمة</a>
     </div>
 </section>
 {% else %}
+
+{% if not eligible %}
+<div class="cal-banner" role="status">
+    <i class="bi bi-eye-slash" aria-hidden="true"></i>
+    <div>
+        <strong>الخدمة غير مؤهلة للحجز حالياً</strong>
+        <p>تبقى الحجوزات والحظر اليدوي ظاهرة للمراجعة.</p>
+    </div>
+</div>
+{% endif %}
+
 <section class="pv-card">
     <div class="cal-toolbar">
         <form method="get" class="cal-nav">
             <input type="hidden" name="month" value="{{ month_value }}">
-            <select name="service" class="pv-input" aria-label="&#x627;&#x644;&#x62E;&#x62F;&#x645;&#x629;">
+            <select name="service" class="pv-input" aria-label="الخدمة">
                 {% for item in services %}
                 <option value="{{ item.pk }}" {% if item.pk == service.pk %}selected{% endif %}>{{ item.name }}</option>
                 {% endfor %}
             </select>
-            <button type="submit" class="btn btn-outline">&#x639;&#x631;&#x636;</button>
+            <button type="submit" class="btn btn-outline">عرض</button>
         </form>
         <div class="cal-nav">
-            <a class="btn btn-outline" href="?service={{ service.pk }}&month={{ prev_month }}" aria-label="&#x627;&#x644;&#x634;&#x647;&#x631; &#x627;&#x644;&#x633;&#x627;&#x628;&#x642;"><i class="bi bi-chevron-right"></i></a>
-            <strong>{{ month_label }}</strong>
-            <a class="btn btn-outline" href="?service={{ service.pk }}&month={{ next_month }}" aria-label="&#x627;&#x644;&#x634;&#x647;&#x631; &#x627;&#x644;&#x62A;&#x627;&#x644;&#x64A;"><i class="bi bi-chevron-left"></i></a>
+            <a class="btn btn-outline" href="?service={{ service.pk }}&month={{ prev_month }}" aria-label="الشهر السابق"><i class="bi bi-chevron-right"></i></a>
+            <strong class="cal-month">{{ month_label }}</strong>
+            <a class="btn btn-outline" href="?service={{ service.pk }}&month={{ next_month }}" aria-label="الشهر التالي"><i class="bi bi-chevron-left"></i></a>
+            <a class="btn btn-outline" href="?service={{ service.pk }}&month={{ today_month }}&day={{ today_iso }}"><i class="bi bi-calendar-check"></i> اليوم</a>
         </div>
-    </div>
-
-    <div class="cal-legend">
-        <span class="l-available">&#x645;&#x62A;&#x627;&#x62D;</span>
-        <span class="l-blocked">&#x645;&#x62D;&#x638;&#x648;&#x631;</span>
-        <span class="l-booked">&#x645;&#x62D;&#x62C;&#x648;&#x632;</span>
-        <span class="l-past">&#x645;&#x646;&#x62A;&#x647;&#x64A;</span>
     </div>
 
     <div class="cal-grid">
-        <div class="cal-head">&#x627;&#x644;&#x623;&#x62D;&#x62F;</div>
-        <div class="cal-head">&#x627;&#x644;&#x627;&#x62B;&#x646;&#x64A;&#x646;</div>
-        <div class="cal-head">&#x627;&#x644;&#x62B;&#x644;&#x627;&#x62B;&#x627;&#x621;</div>
-        <div class="cal-head">&#x627;&#x644;&#x623;&#x631;&#x628;&#x639;&#x627;&#x621;</div>
-        <div class="cal-head">&#x627;&#x644;&#x62E;&#x645;&#x64A;&#x633;</div>
-        <div class="cal-head">&#x627;&#x644;&#x62C;&#x645;&#x639;&#x629;</div>
-        <div class="cal-head">&#x627;&#x644;&#x633;&#x628;&#x62A;</div>
+        <div class="cal-head">الأحد</div>
+        <div class="cal-head">الاثنين</div>
+        <div class="cal-head">الثلاثاء</div>
+        <div class="cal-head">الأربعاء</div>
+        <div class="cal-head">الخميس</div>
+        <div class="cal-head">الجمعة</div>
+        <div class="cal-head">السبت</div>
         {% for row in rows %}{% for cell in row %}
-        <div class="cal-cell cal-{{ cell.state }}{% if not cell.in_month %} cal-out{% endif %}{% if cell.is_today %} cal-today{% endif %}">
+        {% if cell.in_month %}
+        <a href="?service={{ service.pk }}&month={{ month_value }}&day={{ cell.iso }}" class="cal-cell cal-{{ cell.state }}{% if cell.is_today %} cal-today{% endif %}{% if cell.iso == selected_iso %} cal-selected{% endif %}"{% if cell.iso == selected_iso %} aria-current="date"{% endif %}>
             <span class="cal-day">{{ cell.number }}</span>
             {% if cell.state == "booked" %}
-                <span class="cal-tag">&#x645;&#x62D;&#x62C;&#x648;&#x632;</span>
+                <span class="cal-tag">محجوز</span>
+                {% if cell.who %}<span class="cal-who">{{ cell.who }}</span>{% endif %}
             {% elif cell.state == "blocked" %}
-                <span class="cal-tag">&#x645;&#x62D;&#x638;&#x648;&#x631;</span>
+                <span class="cal-tag">محظور</span>
             {% endif %}
-            {% if cell.pending %}<span class="cal-pending">{{ cell.pending }} &#x628;&#x627;&#x646;&#x62A;&#x638;&#x627;&#x631;</span>{% endif %}
-            {% if cell.in_month and cell.state == "available" or cell.in_month and cell.state == "blocked" %}
-            <form method="post" class="cal-form">
-                {% csrf_token %}
-                <input type="hidden" name="service" value="{{ service.pk }}">
-                <input type="hidden" name="date" value="{{ cell.iso }}">
-                {% if cell.state == "blocked" %}
-                <input type="hidden" name="state" value="available">
-                <button type="submit" class="cal-btn">&#x641;&#x62A;&#x62D;</button>
-                {% else %}
-                <input type="hidden" name="state" value="blocked">
-                <button type="submit" class="cal-btn">&#x62D;&#x638;&#x631;</button>
-                {% endif %}
-            </form>
-            {% endif %}
-        </div>
+            {% if cell.pending %}<span class="cal-pending">{{ cell.pending }} معلق</span>{% endif %}
+        </a>
+        {% else %}
+        <div class="cal-cell cal-out" aria-hidden="true"></div>
+        {% endif %}
         {% endfor %}{% endfor %}
     </div>
+
+    <div class="cal-legend">
+        <span class="l-available">متاح</span>
+        <span class="l-booked">محجوز</span>
+        <span class="l-blocked">محظور</span>
+        <span class="l-past">سابق</span>
+        <span class="l-ineligible">غير مؤهل</span>
+        <span class="l-pending">معلق</span>
+    </div>
+</section>
+
+<section class="pv-card cal-panel">
+    <header class="cal-panel-head">
+        <i class="bi bi-calendar-event" aria-hidden="true"></i>
+        <h2>{{ selected.iso }}</h2>
+        <span class="cal-state cal-state-{{ selected.state }}">{{ selected.label }}</span>
+    </header>
+    <p>{{ selected.note }}</p>
+
+    {% if selected.bookings %}
+    <ul class="cal-bookings">
+        {% for booking in selected.bookings %}
+        <li>
+            <a href="{% url 'providers:booking_detail' booking.pk %}">{{ booking.who }}</a>
+            <span class="pv-muted">· {{ booking.total_price|floatformat:"2u" }} ر.س</span>
+            <span class="pv-badge pv-badge-muted bk-status-{{ booking.status }}">{{ booking.get_status_display }}</span>
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    <p class="pv-muted">{% if selected.pending %}{{ selected.pending }} طلبات معلقة{% else %}لا توجد طلبات معلقة{% endif %}</p>
+
+    {% if selected.can_toggle %}
+    <form method="post" class="cal-toggle">
+        {% csrf_token %}
+        <input type="hidden" name="service" value="{{ service.pk }}">
+        <input type="hidden" name="date" value="{{ selected.iso }}">
+        <input type="hidden" name="state" value="{{ selected.next_state }}">
+        {% if selected.state == "blocked" %}
+        <button type="submit" class="btn btn-outline"><i class="bi bi-unlock"></i> فتح هذا اليوم</button>
+        {% else %}
+        <button type="submit" class="btn btn-gold"><i class="bi bi-slash-circle"></i> حظر هذا اليوم</button>
+        {% endif %}
+    </form>
+    {% endif %}
 </section>
 {% endif %}
 {% endblock %}
