@@ -5,6 +5,25 @@
 {% block provider_content %}
 <header class="pv-header"><h1>الإحصائيات</h1></header>
 <section class="pv-card">
-    {% include "providers/partials/empty_state.html" with icon="bi-bar-chart" title="لا توجد بيانات كافية" text="ستظهر هنا الخدمات الأكثر طلباً وأداء حجوزاتك." %}
+    {% if rows %}
+    <h2>أداء الخدمات</h2>
+    <div class="bk-table-wrap">
+    <table class="bk-table">
+        <thead><tr><th>الخدمة</th><th>إجمالي الطلبات</th><th>مؤكد / مكتمل</th><th>القيمة التقديرية</th></tr></thead>
+        <tbody>
+        {% for row in rows %}
+        <tr>
+            <td>{{ row.service_name }}</td>
+            <td>{{ row.total }}</td>
+            <td>{{ row.confirmed }}</td>
+            <td>{{ row.value|default:0|floatformat:"2u" }} ر.س</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+    <div class="pv-empty"><i class="bi bi-bar-chart" aria-hidden="true"></i><h3>لا توجد بيانات كافية</h3><p>ستظهر هنا الخدمات الأكثر طلباً وأداء حجوزاتك.</p></div>
+    {% endif %}
 </section>
 {% endblock %}

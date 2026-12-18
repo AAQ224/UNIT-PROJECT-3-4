@@ -283,3 +283,10 @@
 .bk-note { margin: .5rem 0 0; padding: .6rem .8rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-secondary); }
 .bk-actions { margin-bottom: 1rem; }
 .bk-reject { display: grid; gap: .5rem; }
+
+.bk-mini { list-style: none; margin: 0 0 12px; padding: 0; }
+.bk-mini li { padding: 8px 0; border-bottom: 1px solid var(--border); }
+.bk-table-wrap { overflow-x: auto; }
+.bk-table { width: 100%; border-collapse: collapse; }
+.bk-table th, .bk-table td { padding: 10px 12px; text-align: right; border-bottom: 1px solid var(--border); }
+.bk-table th { color: var(--text-muted); font-weight: 600; }
