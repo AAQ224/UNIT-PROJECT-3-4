@@ -1,10 +1,79 @@
 {% extends "providers/provider_base.html" %}
 
-{% block title %}تقويم الحجوزات | يمناك{% endblock %}
+{% block title %}&#x62A;&#x642;&#x648;&#x64A;&#x645; &#x627;&#x644;&#x62D;&#x62C;&#x648;&#x632;&#x627;&#x62A; | &#x64A;&#x645;&#x646;&#x627;&#x643;{% endblock %}
 
 {% block provider_content %}
-<header class="pv-header"><h1>تقويم الحجوزات</h1></header>
+<header class="pv-header"><h1>&#x62A;&#x642;&#x648;&#x64A;&#x645; &#x627;&#x644;&#x62D;&#x62C;&#x648;&#x632;&#x627;&#x62A;</h1></header>
+
+{% if not service %}
 <section class="pv-card">
-    {% include "providers/partials/empty_state.html" with icon="bi-calendar3" title="التقويم فارغ" text="ستظهر هنا التواريخ المتاحة والمحجوزة والمحظورة." %}
+    <div class="pv-empty">
+        <i class="bi bi-calendar3" aria-hidden="true"></i>
+        <h3>&#x644;&#x627; &#x62A;&#x648;&#x62C;&#x62F; &#x62E;&#x62F;&#x645;&#x627;&#x62A; &#x628;&#x639;&#x62F;</h3>
+        <p>&#x623;&#x636;&#x641; &#x62E;&#x62F;&#x645;&#x629; &#x623;&#x648;&#x644;&#x627;&#x64B; &#x644;&#x62A;&#x62A;&#x645;&#x643;&#x646; &#x645;&#x646; &#x625;&#x62F;&#x627;&#x631;&#x629; &#x62A;&#x642;&#x648;&#x64A;&#x645;&#x647;&#x627;.</p>
+        <a href="{% url 'providers:service_create' %}" class="btn btn-gold">&#x625;&#x636;&#x627;&#x641;&#x629; &#x62E;&#x62F;&#x645;&#x629;</a>
+    </div>
 </section>
+{% else %}
+<section class="pv-card">
+    <div class="cal-toolbar">
+        <form method="get" class="cal-nav">
+            <input type="hidden" name="month" value="{{ month_value }}">
+            <select name="service" class="pv-input" aria-label="&#x627;&#x644;&#x62E;&#x62F;&#x645;&#x629;">
+                {% for item in services %}
+                <option value="{{ item.pk }}" {% if item.pk == service.pk %}selected{% endif %}>{{ item.name }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-outline">&#x639;&#x631;&#x636;</button>
+        </form>
+        <div class="cal-nav">
+            <a class="btn btn-outline" href="?service={{ service.pk }}&month={{ prev_month }}" aria-label="&#x627;&#x644;&#x634;&#x647;&#x631; &#x627;&#x644;&#x633;&#x627;&#x628;&#x642;"><i class="bi bi-chevron-right"></i></a>
+            <strong>{{ month_label }}</strong>
+            <a class="btn btn-outline" href="?service={{ service.pk }}&month={{ next_month }}" aria-label="&#x627;&#x644;&#x634;&#x647;&#x631; &#x627;&#x644;&#x62A;&#x627;&#x644;&#x64A;"><i class="bi bi-chevron-left"></i></a>
+        </div>
+    </div>
+
+    <div class="cal-legend">
+        <span class="l-available">&#x645;&#x62A;&#x627;&#x62D;</span>
+        <span class="l-blocked">&#x645;&#x62D;&#x638;&#x648;&#x631;</span>
+        <span class="l-booked">&#x645;&#x62D;&#x62C;&#x648;&#x632;</span>
+        <span class="l-past">&#x645;&#x646;&#x62A;&#x647;&#x64A;</span>
+    </div>
+
+    <div class="cal-grid">
+        <div class="cal-head">&#x627;&#x644;&#x623;&#x62D;&#x62F;</div>
+        <div class="cal-head">&#x627;&#x644;&#x627;&#x62B;&#x646;&#x64A;&#x646;</div>
+        <div class="cal-head">&#x627;&#x644;&#x62B;&#x644;&#x627;&#x62B;&#x627;&#x621;</div>
+        <div class="cal-head">&#x627;&#x644;&#x623;&#x631;&#x628;&#x639;&#x627;&#x621;</div>
+        <div class="cal-head">&#x627;&#x644;&#x62E;&#x645;&#x64A;&#x633;</div>
+        <div class="cal-head">&#x627;&#x644;&#x62C;&#x645;&#x639;&#x629;</div>
+        <div class="cal-head">&#x627;&#x644;&#x633;&#x628;&#x62A;</div>
+        {% for row in rows %}{% for cell in row %}
+        <div class="cal-cell cal-{{ cell.state }}{% if not cell.in_month %} cal-out{% endif %}{% if cell.is_today %} cal-today{% endif %}">
+            <span class="cal-day">{{ cell.number }}</span>
+            {% if cell.state == "booked" %}
+                <span class="cal-tag">&#x645;&#x62D;&#x62C;&#x648;&#x632;</span>
+            {% elif cell.state == "blocked" %}
+                <span class="cal-tag">&#x645;&#x62D;&#x638;&#x648;&#x631;</span>
+            {% endif %}
+            {% if cell.pending %}<span class="cal-pending">{{ cell.pending }} &#x628;&#x627;&#x646;&#x62A;&#x638;&#x627;&#x631;</span>{% endif %}
+            {% if cell.in_month and cell.state == "available" or cell.in_month and cell.state == "blocked" %}
+            <form method="post" class="cal-form">
+                {% csrf_token %}
+                <input type="hidden" name="service" value="{{ service.pk }}">
+                <input type="hidden" name="date" value="{{ cell.iso }}">
+                {% if cell.state == "blocked" %}
+                <input type="hidden" name="state" value="available">
+                <button type="submit" class="cal-btn">&#x641;&#x62A;&#x62D;</button>
+                {% else %}
+                <input type="hidden" name="state" value="blocked">
+                <button type="submit" class="cal-btn">&#x62D;&#x638;&#x631;</button>
+                {% endif %}
+            </form>
+            {% endif %}
+        </div>
+        {% endfor %}{% endfor %}
+    </div>
+</section>
+{% endif %}
 {% endblock %}

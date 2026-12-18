@@ -101,10 +101,5 @@ def bookings(request):
 
 
 @provider_required
-def calendar(request):
-    return render(request, "providers/calendar.html")
-
-
-@provider_required
 def analytics(request):
     return render(request, "providers/analytics.html")
