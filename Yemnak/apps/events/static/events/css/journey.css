@@ -166,3 +166,97 @@ ul.journey-selected {
 .journey-inline input[type="number"] {
     width: 80px;
 }
+
+
+
+.journey-summary ol {
+    margin: 0;
+    padding-inline-start: 22px;
+    color: var(--text-muted);
+}
+
+.journey-summary li {
+    margin-bottom: 6px;
+}
+
+
+
+.booking-list {
+    display: grid;
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.booking-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    padding: 24px;
+}
+
+.booking-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.booking-card-head h3 {
+    margin: 0;
+    color: var(--text);
+}
+
+.booking-card-provider {
+    margin: 6px 0 16px;
+    color: var(--text-muted);
+}
+
+.booking-card-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin: 0 0 20px;
+}
+
+.booking-card-info dt {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.booking-card-info dd {
+    margin: 2px 0 0;
+    color: var(--text);
+    font-weight: 600;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    background: var(--surface-secondary);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+}
+
+.status-badge.status-pending {
+    color: var(--warning);
+    border-color: var(--warning);
+}
+
+.status-badge.status-accepted,
+.status-badge.status-confirmed,
+.status-badge.status-completed {
+    color: var(--success);
+    border-color: var(--success);
+}
+
+.status-badge.status-rejected,
+.status-badge.status-cancelled,
+.status-badge.status-canceled {
+    color: var(--danger);
+    border-color: var(--danger);
+}
