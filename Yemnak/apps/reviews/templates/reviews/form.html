@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<section class="review-form">
+    <h1>{{ page_title }}</h1>
+
+    <p>الخدمة: {{ booking.service_name }}</p>
+    <p>المزود: {{ booking.provider_name }}</p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        <div>
+            {{ form.rating.label_tag }}
+            {{ form.rating }}
+            {{ form.rating.errors }}
+        </div>
+
+        <div>
+            {{ form.comment.label_tag }}
+            {{ form.comment }}
+            {{ form.comment.errors }}
+        </div>
+
+        <button type="submit">حفظ التقييم</button>
+        <a href="{% url 'bookings:detail' booking.pk %}">رجوع</a>
+    </form>
+</section>
+{% endblock %}
