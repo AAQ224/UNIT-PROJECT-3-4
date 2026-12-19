@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}حجز {{ service.name }} | يمناك{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'providers/css/style.css' %}">
+<link rel="stylesheet" href="{% static 'services/css/public-calendar.css' %}">
+{% endblock %}
+{% block content %}
+<div class="container pv-public">
+    <section class="pv-card svb-form">
+        <a href="{% url 'services:detail' service.pk %}?date={{ day|date:'Y-m-d' }}#availability-calendar">العودة للخدمة</a>
+        <h1>حجز {{ service.name }}</h1>
+        <p>{{ day|date:"Y-m-d" }} · {{ service.provider.business_name }}</p>
+        <p>{{ service.base_price|floatformat:2 }} ر.س · {{ service.get_pricing_unit_display }}</p>
+        <form method="post" id="direct-form">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% if has_events or form.event.errors %}
+            <div class="pv-field">
+                {{ form.event.label_tag }} {{ form.event }} {{ form.event.errors }}
+                <p class="pv-muted">يمكنك استخدام مناسبة موجودة بموقع خاص أو قاعة مؤكدة في التاريخ نفسه.</p>
+            </div>
+            {% endif %}
+            <div id="direct-new">
+                <h2>بيانات المناسبة</h2>
+                <div class="svb-fields">
+                    {% for field in form %}
+                        {% if field.name == "title" or field.name == "event_type" or field.name == "city" or field.name == "guests_count" %}
+                        <div class="pv-field">{{ field.label_tag }} {{ field }} {{ field.errors }}</div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                {% if form.venue_choice %}
+                <h2>موقع المناسبة</h2>
+                <fieldset class="pv-field">
+                    <legend>{{ form.venue_choice.label }}</legend>
+                    {{ form.venue_choice }} {{ form.venue_choice.errors }}
+                </fieldset>
+                <div id="direct-private">
+                    <div class="pv-field">{{ form.location_maps_url.label_tag }} {{ form.location_maps_url }} {{ form.location_maps_url.errors }}</div>
+                    <div class="pv-field">{{ form.location.label_tag }} {{ form.location }} {{ form.location.errors }}</div>
+                    <p class="pv-muted">يُشارك الموقع مع مزودي الحجوزات المرتبطة بالمناسبة.</p>
+                </div>
+                {% else %}
+                <p class="pv-muted">موقع المناسبة هو موقع القاعة أو الشاليه المختار.</p>
+                {% endif %}
+            </div>
+            {% if form.quantity %}
+            <div class="pv-field">{{ form.quantity.label_tag }} {{ form.quantity }} {{ form.quantity.errors }}</div>
+            {% endif %}
+            <button type="submit" class="btn btn-primary">متابعة</button>
+            <p class="pv-muted">لن يُرسل أي طلب للمزود حتى تؤكد الإرسال في صفحة المراجعة.</p>
+        </form>
+    </section>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'services/js/direct-location.js' %}" defer></script>
+{% endblock %}

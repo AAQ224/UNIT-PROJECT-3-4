@@ -14,20 +14,9 @@
 
         {% if featured_services %}
 
-            <div class="home-card-grid">
+            <div class="ym-home-cards">
                 {% for service in featured_services %}
-                    <a class="home-card reveal" href="{% url 'services:detail' service.pk %}">
-                        <span class="home-card-tag">{{ service.category.name }}</span>
-                        <h3>{{ service.name }}</h3>
-                        <p>
-                            {{ service.provider.business_name }}
-                            {% if service.city %} - {{ service.city }}{% endif %}
-                        </p>
-                        <strong>
-                            {{ service.base_price|floatformat:0 }} ر.س
-                            {{ service.get_pricing_unit_display }}
-                        </strong>
-                    </a>
+                    {% include "main/partials/home_service_card.html" with service=service only %}
                 {% endfor %}
             </div>
 

@@ -5,7 +5,7 @@ from apps.bookings.selectors import has_open_event_bookings
 
 from .models import Event
 
-PROTECTED_FIELDS = ("date", "city", "location", "venue_choice", "guests_count")
+PROTECTED_FIELDS = ("date", "city", "location", "location_maps_url", "venue_choice", "guests_count")
 PROTECTED_MESSAGE = (
     "لا يمكن تعديل التاريخ أو المدينة أو الموقع أو اختيار المكان أو عدد الضيوف "
     "لأن لهذه المناسبة طلبات حجز نشطة."
@@ -44,9 +44,14 @@ class EventValidationMixin:
 
 
 class EventForm(EventEditGuardMixin, EventValidationMixin, forms.ModelForm):
+    def clean_location_maps_url(self):
+        if "location_maps_url" not in self.data and self.instance.pk:
+            return "" if self.cleaned_data.get("location") != self.initial.get("location") else self.initial.get("location_maps_url", "")
+        return self.cleaned_data.get("location_maps_url", "")
+
     class Meta:
         model = Event
-        fields = ["title", "event_type", "date", "location", "guests_count", "budget", "notes"]
+        fields = ["title", "event_type", "date", "location", "location_maps_url", "guests_count", "budget", "notes"]
         labels = {
             "title": "اسم المناسبة",
             "event_type": "نوع المناسبة",

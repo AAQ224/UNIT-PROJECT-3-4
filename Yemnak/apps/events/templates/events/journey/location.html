@@ -57,6 +57,18 @@
 
             </div>
 
+            <div class="form-group">
+                <label for="{{ form.location_maps_url.id_for_label }}">رابط خرائط قوقل للموقع الخاص</label>
+                {{ form.location_maps_url }}
+                {% for error in form.location_maps_url.errors %}
+                    <p class="field-error">{{ error }}</p>
+                {% endfor %}
+                <p class="field-help">يُشارك الرابط مع المزودين المرتبطين بحجوزات المناسبة.</p>
+            </div>
+            {% for error in form.non_field_errors %}
+                <p class="field-error">{{ error }}</p>
+            {% endfor %}
+
             <div class="journey-actions">
 
                 <button type="submit" class="btn btn-primary">

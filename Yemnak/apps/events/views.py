@@ -401,10 +401,18 @@ def journey_review(request, pk):
     services_url = "events:journey_services"
 
     try:
+        direct_service = request.GET.get("direct_service")
+        service_ids = None
+        if direct_service is not None:
+            service_id = _to_int(direct_service)
+            if service_id is None:
+                raise ValidationError("الخدمة غير موجودة.")
+            service_ids = [service_id]
         payload = build_review_payload(
             actor=request.user,
             event=event,
             submission_id=submission_id,
+            service_ids=service_ids,
         )
         if not payload["items"]:
             raise ValidationError("اختر خدمة وحدة على الأقل قبل المراجعة.")

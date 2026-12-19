@@ -58,3 +58,168 @@ class CustomerDashboardViewTests(BookingTestMixin, TestCase):
         response = self.client.get(reverse("events:dashboard"))
 
         self.assertEqual(response.status_code, 302)
+
+
+
+class CustomerDashboardImprovementTests(BookingTestMixin, TestCase):
+
+    def test_all_booking_statuses_preserve_exact_amounts(self):
+
+        from decimal import Decimal
+        from django.db import transaction
+        from django.utils import timezone
+
+        from apps.bookings.models import Booking
+        from apps.bookings.services import (
+            confirm_booking,
+            reject_booking,
+            cancel_booking,
+            complete_booking,
+        )
+
+        booking = self.submit()[0]
+
+        amount = Decimal("1000.75")
+
+        Booking.objects.filter(
+            pk=booking.pk
+        ).update(
+            unit_price=amount,
+            total_price=amount,
+        )
+
+        for status in Booking.Status:
+
+            with self.subTest(status=status):
+
+                with transaction.atomic():
+
+                    if status == Booking.Status.CONFIRMED:
+
+                        confirm_booking(
+                            actor=self.provider_user,
+                            booking_id=booking.pk,
+                        )
+
+                    elif status == Booking.Status.COMPLETED:
+
+                        confirm_booking(
+                            actor=self.provider_user,
+                            booking_id=booking.pk,
+                        )
+
+                        Booking.objects.filter(
+                            pk=booking.pk
+                        ).update(
+                            event_date=timezone.localdate()
+                        )
+
+                        complete_booking(
+                            actor=self.provider_user,
+                            booking_id=booking.pk,
+                        )
+
+                    elif status == Booking.Status.REJECTED:
+
+                        reject_booking(
+                            actor=self.provider_user,
+                            booking_id=booking.pk,
+                            reason="Provider unavailable",
+                        )
+
+                    elif status == Booking.Status.CANCELLED:
+
+                        cancel_booking(
+                            actor=self.customer,
+                            booking_id=booking.pk,
+                            reason="Customer changed plans",
+                        )
+
+                    data = get_customer_dashboard(
+                        self.customer
+                    )
+
+                    rows = {
+                        row["value"]: row
+                        for row in data["status_rows"]
+                    }
+
+                    self.assertEqual(
+                        rows[status]["count"],
+                        1,
+                    )
+
+                    self.assertEqual(
+                        rows[status]["total"],
+                        amount,
+                    )
+
+                    for other_status in Booking.Status:
+
+                        if other_status != status:
+
+                            self.assertEqual(
+                                rows[other_status]["count"],
+                                0,
+                            )
+
+                            self.assertEqual(
+                                rows[other_status]["total"],
+                                Decimal("0.00"),
+                            )
+
+                    # Restore the original pending booking
+                    # before testing the next transition.
+
+                    transaction.set_rollback(True)
+
+
+    def test_past_event_is_not_counted_as_upcoming(self):
+
+        from datetime import timedelta
+        from django.utils import timezone
+        from apps.events.models import Event
+
+        Event.objects.filter(
+            pk=self.event.pk
+        ).update(
+            date=timezone.localdate() - timedelta(days=1)
+        )
+
+        data = get_customer_dashboard(
+            self.customer
+        )
+
+        self.assertEqual(
+            data["past_count"],
+            1,
+        )
+
+        self.assertEqual(
+            data["upcoming_count"],
+            0,
+        )
+
+        self.assertIsNone(
+            data["next_event"]
+        )
+
+        self.assertIsNone(
+            data["next_event_status"]
+        )
+
+
+    def test_provider_cannot_access_customer_dashboard(self):
+
+        self.client.force_login(
+            self.provider_user
+        )
+
+        response = self.client.get(
+            reverse("events:dashboard")
+        )
+
+        self.assertEqual(
+            response.status_code,
+            403,
+        )

@@ -20,6 +20,8 @@ from apps.notifications.domain_events import (
 )
 from apps.services.availability import validate_service_availability
 from apps.services.models import Service
+from apps.services.event_maps import address_search_url, private_maps_url
+from apps.services.maps import location_context
 from apps.services.pricing import (
     calculate_service_total,
     resolve_quantity,
@@ -303,51 +305,66 @@ def build_price_snapshot(
 def build_venue_snapshot(*, event):
     if event.venue_choice == "private":
         location = (event.location or "").strip()
-
-        if not location:
-            raise ValidationError(
-                "حدد موقع المناسبة قبل إرسال الطلبات."
-            )
-
+        maps_url = private_maps_url(event.location_maps_url, location, event.city)
+        if not location and not event.location_maps_url:
+            raise ValidationError("حدد موقع المناسبة قبل إرسال الطلبات.")
         return {
             "venue_choice": "private",
             "venue_name": "",
-            "venue_location": location,
+            "venue_location": location or "موقع محدد في خرائط قوقل",
+            "venue_maps_url": maps_url,
         }
 
     if event.venue_choice == "platform":
         selection = (
-            event.selected_services
-            .select_related("service")
-            .filter(
-                service__category__slug__in=VENUE_SLUGS
-            )
-            .first()
+            event.selected_services.select_related("service", "service__category")
+            .filter(service__category__slug__in=VENUE_SLUGS).first()
         )
-
         if selection is None:
-            raise ValidationError(
-                "اختر قاعة قبل إرسال الطلبات."
-            )
-
+            raise ValidationError("اختر قاعة قبل إرسال الطلبات.")
         hall = selection.service
-
+        # A confirmed venue is the authoritative location, even if its listing changes.
+        reserved = Booking.objects.filter(
+            event=event, service=hall,
+            status__in=[Booking.Status.CONFIRMED, Booking.Status.COMPLETED],
+        ).first()
+        if reserved is not None:
+            return {
+                "venue_choice": "platform",
+                "venue_name": reserved.venue_name,
+                "venue_location": reserved.venue_location,
+                "venue_maps_url": reserved.venue_maps_url or address_search_url(reserved.venue_location, reserved.event_city),
+            }
         location = (hall.address or "").strip()
-
         if not location:
-            raise ValidationError(
-                "عنوان القاعة غير متوفر."
-            )
-
+            raise ValidationError("عنوان القاعة غير متوفر.")
+        maps = location_context(hall)
         return {
             "venue_choice": "platform",
             "venue_name": hall.name[:120],
             "venue_location": location[:255],
+            "venue_maps_url": maps["maps_url"] if maps else address_search_url(location, hall.city),
         }
+    raise ValidationError("اختر مكان المناسبة قبل إرسال الطلبات.")
 
-    raise ValidationError(
-        "اختر مكان المناسبة قبل إرسال الطلبات."
-    )
+
+def validate_review_scope(*, event, service_ids):
+    """Single-service review may omit a venue only when it is already confirmed."""
+    if service_ids is None:
+        return
+    selections = event.selected_services.filter(service_id__in=service_ids)
+    from apps.events.category_mapping import VENUE_SLUGS
+    if event.venue_choice == "platform":
+        venue = event.selected_services.filter(service__category__slug__in=VENUE_SLUGS).first()
+        if venue is None:
+            raise ValidationError("اختر القاعة أولاً.")
+        if venue.service_id not in service_ids and not Booking.objects.filter(
+            event=event, service_id=venue.service_id,
+            status__in=[Booking.Status.CONFIRMED, Booking.Status.COMPLETED],
+        ).exists():
+            raise ValidationError("يلزم تأكيد حجز القاعة قبل طلب خدمة مستقلة.")
+    if selections.count() != len(service_ids):
+        raise ValidationError("الخدمة غير مختارة لهذه المناسبة.")
 
 
 # ==========================================
@@ -412,7 +429,7 @@ def _submit_event_bookings(
             "لا يمكن إرسال طلب حجز لمناسبة بتاريخ سابق."
         )
 
-    verify_review_token(
+    payload = verify_review_token(
         actor=actor,
         event=event,
         submission_id=submission_id,
@@ -420,10 +437,9 @@ def _submit_event_bookings(
     )
 
     selections = list(
-        event.selected_services.select_related(
-            "service",
-            "service__provider",
-        ).order_by("service_id")
+        event.selected_services.filter(
+            service_id__in=[item["service_id"] for item in payload["items"]]
+        ).select_related("service", "service__provider").order_by("service_id")
     )
 
     if not selections:

@@ -35,7 +35,7 @@ class JourneyDetailsForm(EventEditGuardMixin, EventValidationMixin, forms.ModelF
 class JourneyLocationForm(EventEditGuardMixin, forms.ModelForm):
     class Meta:
         model = Event
-        fields = ["venue_choice", "location"]
+        fields = ["venue_choice", "location", "location_maps_url"]
         labels = {
             "venue_choice": "وين بتكون مناسبتك؟",
             "location": "عنوان الموقع الخاص",
@@ -53,11 +53,12 @@ class JourneyLocationForm(EventEditGuardMixin, forms.ModelForm):
         location = (cleaned.get("location") or "").strip()
 
         if venue_choice == "private":
-            if not location:
-                self.add_error("location", "اكتب عنوان الموقع الخاص.")
+            if not location and not cleaned.get("location_maps_url"):
+                self.add_error("location", "اكتب عنوان الموقع الخاص أو أضف رابط الخرائط.")
             else:
-                cleaned["location"] = location
+                cleaned["location"] = location or "موقع محدد في خرائط قوقل"
         else:
             cleaned["location"] = ""
+            cleaned["location_maps_url"] = ""
 
         return cleaned

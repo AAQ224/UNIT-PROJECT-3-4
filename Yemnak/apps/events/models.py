@@ -1,6 +1,8 @@
 from django.conf import settings
 from django.db import models
 
+from apps.services.event_maps import validate_event_maps_url
+
 
 class Event(models.Model):
     EVENT_TYPES = [
@@ -33,6 +35,7 @@ class Event(models.Model):
         default="later",
     )
     location = models.CharField(max_length=200, blank=True, default="")
+    location_maps_url = models.URLField("رابط موقع المناسبة", max_length=2048, blank=True, default="", validators=[validate_event_maps_url])
     guests_count = models.PositiveIntegerField()
     budget = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     notes = models.TextField(blank=True)

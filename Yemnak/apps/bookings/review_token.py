@@ -1,19 +1,27 @@
 from django.core import signing
 from django.core.exceptions import ValidationError
+from django.db.models import Sum
+
+from .models import Booking
 
 from .exceptions import PriceChangedError
-from .services import build_price_snapshot, build_venue_snapshot
+from .services import build_price_snapshot, build_venue_snapshot, validate_review_scope
 
 SALT = "bookings.review"
 MAX_AGE_SECONDS = 30 * 60
 
 
 def build_review_payload(
-    *, actor, event, submission_id, over_budget_acknowledged=False
+    *, actor, event, submission_id, over_budget_acknowledged=False, service_ids=None
 ):
     selections = event.selected_services.select_related(
         "service", "service__provider"
     ).order_by("service_id")
+    if service_ids is not None:
+        if not isinstance(service_ids, list) or len(service_ids) != 1 or type(service_ids[0]) is not int:
+            raise ValidationError("اختيار الخدمة غير صالح.")
+        validate_review_scope(event=event, service_ids=service_ids)
+        selections = selections.filter(service_id__in=service_ids)
     items = []
     total = 0
     for selection in selections:
@@ -36,7 +44,12 @@ def build_review_payload(
         )
     venue = build_venue_snapshot(event=event)
     budget = event.budget
-    is_over_budget = budget is not None and total > budget
+    already_booked = 0
+    if service_ids is not None:
+        already_booked = event.bookings.filter(
+            status__in=[Booking.Status.PENDING, Booking.Status.CONFIRMED, Booking.Status.COMPLETED],
+        ).exclude(service_id__in=service_ids).aggregate(total=Sum("total_price"))["total"] or 0
+    is_over_budget = budget is not None and total + already_booked > budget
     return {
         "submission_id": str(submission_id),
         "user_id": actor.pk,
@@ -50,6 +63,7 @@ def build_review_payload(
         "budget": str(budget) if budget is not None else None,
         "is_over_budget": is_over_budget,
         "over_budget_acknowledged": bool(over_budget_acknowledged),
+        **({"service_ids": service_ids, "already_booked": str(already_booked)} if service_ids is not None else {}),
     }
 
 
@@ -83,8 +97,10 @@ def verify_review_token(*, actor, event, submission_id, review_token):
         event=event,
         submission_id=submission_id,
         over_budget_acknowledged=saved.get("over_budget_acknowledged", False),
+        service_ids=saved.get("service_ids"),
     )
     if saved != current:
         raise PriceChangedError()
     if current["is_over_budget"] and not current["over_budget_acknowledged"]:
         raise ValidationError("المجموع يتجاوز الميزانية، يلزم إقرار صريح قبل الإرسال.")
+    return current

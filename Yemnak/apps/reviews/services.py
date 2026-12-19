@@ -389,6 +389,8 @@ def _moderate_review(*, actor, review_id, reason, make_visible):
 
         action = "استعادة" if make_visible else "إخفاء"
 
+        transition_id = uuid.uuid4()
+
         LogEntry.objects.create(
             user_id=current_actor.pk,
             content_type=ContentType.objects.get_for_model(Review),
@@ -396,13 +398,14 @@ def _moderate_review(*, actor, review_id, reason, make_visible):
             object_repr=f"تقييم #{review.pk}",
             action_flag=CHANGE,
             change_message=(
-                f"{action} التقييم #{review.pk}. السبب: {reason}"
+                f"{action} التقييم #{review.pk}. السبب: {reason}\n"
+                f"Transition ID: {transition_id}"
             ),
         )
 
         notify_review_moderated(
             review,
-            uuid.uuid4(),
+            transition_id,
         )
 
         return review

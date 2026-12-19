@@ -22,6 +22,7 @@ EDITABLE_FIELDS = (
     "city",
     "venue_choice",
     "location",
+    "location_maps_url",
     "guests_count",
     "budget",
     "notes",
@@ -31,6 +32,7 @@ EDITABLE_FIELDS = (
 LOCATION_FIELDS = (
     "venue_choice",
     "location",
+    "location_maps_url",
 )
 
 

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}اختيار موقع المناسبة | يمناك{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'providers/css/style.css' %}">
+<link rel="stylesheet" href="{% static 'services/css/direct-venue.css' %}">
+{% endblock %}
+{% block content %}
+<div class="container pv-public">
+    <section class="pv-card dv-page">
+        <header class="dv-header">
+            <h1>اختر قاعة أو شاليهاً</h1>
+            <p class="pv-muted"><i class="bi bi-geo-alt"></i> {{ city }} · <i class="bi bi-calendar3"></i> {{ day|date:"Y-m-d" }} · <i class="bi bi-people"></i> {{ guests }} ضيف</p>
+        </header>
+
+        <form method="post" id="dv-form" data-service-cents="{{ service_cents|floatformat:'0u' }}" data-guests="{{ guests|floatformat:'0u' }}">
+            {% csrf_token %}
+            <input type="hidden" name="stage" value="venue">
+            <input type="hidden" name="draft" value="{{ draft }}">
+            <div class="dv-layout">
+                <fieldset class="dv-choices">
+                    <legend>الأماكن المتاحة ({{ venues|length }})</legend>
+                    <div class="dv-grid">
+                        {% for venue in venues %}
+                        <article class="dv-card">
+                            <label class="dv-select">
+                                <input type="radio" name="venue_id" value="{{ venue.pk }}" required
+                                       data-kind="{{ venue.quantity_kind }}"
+                                       data-limit="{{ venue.quantity_limit|floatformat:'0u' }}"
+                                       data-cents="{{ venue.unit_cents|floatformat:'0u' }}"
+                                       data-name="{{ venue.name }}"
+                                       {% if venue.pk == selected_venue_id %}checked{% endif %}>
+                                <div class="dv-cover">
+                                    {% if venue.card_image %}
+                                    <img src="{{ venue.card_image.image.url }}" alt="{{ venue.card_image.alt_text|default:venue.name }}" loading="lazy">
+                                    {% else %}
+                                    <i class="bi bi-image" aria-hidden="true"></i>
+                                    {% endif %}
+                                </div>
+                                <div class="dv-body">
+                                    <span class="dv-category">{{ venue.category.name }}</span>
+                                    <h3>{{ venue.name }}</h3>
+                                    <p class="pv-muted">{{ venue.provider.business_name }}</p>
+                                    {% if venue.effective_capacity %}<p><i class="bi bi-people"></i> حتى {{ venue.effective_capacity }} ضيف</p>{% endif %}
+                                    <p><i class="bi bi-geo-alt"></i> {{ venue.address }}</p>
+                                    <p class="dv-price">{{ venue.base_price|floatformat:"2u" }} ر.س <small>{{ venue.get_pricing_unit_display }}</small></p>
+                                </div>
+                            </label>
+                            <a class="dv-details" href="{% url 'services:detail' venue.pk %}?date={{ day|date:'Y-m-d' }}" target="_blank" rel="noopener noreferrer">تفاصيل المكان <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>
+                        </article>
+                        {% empty %}
+                        <p class="dv-empty">لا توجد أماكن متاحة تطابق المدينة والتاريخ والسعة.</p>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+                <aside class="dv-summary">
+                    <h2>ملخص الطلب</h2>
+                    <div class="dv-line"><span>{{ service.name }}</span><strong>{{ service_total|floatformat:"2u" }} ر.س</strong></div>
+                    <div class="dv-line"><span id="dv-venue-name">مكان المناسبة</span><strong id="dv-venue-total">لم يتم الاختيار</strong></div>
+                    {% if has_manual_venues %}
+                    <div class="pv-field" id="dv-quantity-field">
+                        <label for="venue-quantity" id="dv-quantity-label">عدد الساعات أو القطع (حسب المكان المختار)</label>
+                        <input class="pv-input" type="number" min="1" max="999999" step="1" name="venue_quantity" id="venue-quantity" value="1">
+                    </div>
+                    {% endif %}
+                    <div class="dv-line dv-total" aria-live="polite"><span>الإجمالي التقديري</span><strong id="dv-grand-total">—</strong></div>
+                    {% if venues %}
+                    <button class="btn btn-primary" type="submit">مراجعة الطلبات</button>
+                    {% endif %}
+                    <a class="btn btn-outline" href="{% url 'services:book' service.pk %}?date={{ day|date:'Y-m-d' }}">رجوع لتعديل البيانات</a>
+                    <p class="pv-muted">لن يُرسل طلب الحجز إلا بعد تأكيده في صفحة المراجعة.</p>
+                </aside>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'services/js/direct-venue.js' %}" defer></script>
+{% endblock %}

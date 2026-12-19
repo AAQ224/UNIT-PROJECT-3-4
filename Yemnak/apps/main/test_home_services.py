@@ -107,3 +107,279 @@ class HomePageTests(HomeServicesTestBase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["selected_city"], "")
+
+
+
+class HomeServiceImprovementTests(HomeServicesTestBase):
+
+    def suspend_test_service(self, service):
+
+        from django.contrib.auth import get_user_model
+        from django.utils import timezone
+
+        User = get_user_model()
+
+        admin = User.objects.create_user(
+            username="home_moderation_admin",
+            password="TestPassword123!",
+            is_staff=True,
+            is_superuser=True,
+        )
+
+        self.assertTrue(
+            Service.objects.public().filter(
+                pk=service.pk
+            ).exists()
+        )
+
+        Service.objects.filter(
+            pk=service.pk
+        ).update(
+            moderation_status="suspended",
+            moderation_reason="Administrative test decision",
+            moderated_by=admin,
+            moderated_at=timezone.now(),
+        )
+
+        service.refresh_from_db()
+
+        self.assertEqual(
+            service.moderation_status,
+            "suspended",
+        )
+
+
+    def test_suspended_service_never_appears_in_featured(self):
+
+        self.suspend_test_service(self.service)
+
+        self.assertNotIn(
+            self.service,
+            get_featured_services(),
+        )
+
+
+    def test_suspended_venue_never_appears_in_nearby_venues(self):
+
+        venue = self.make_service(
+            "wedding-halls",
+            "Suspended venue",
+            "الرياض",
+        )
+
+        self.suspend_test_service(venue)
+
+        self.assertNotIn(
+            venue,
+            get_nearby_venues("الرياض"),
+        )
+
+
+    def test_confirmed_booking_increases_featured_service_demand(self):
+
+        from apps.bookings.services import confirm_booking
+
+        newer_service = self.make_service(
+            "photography",
+            "New service without bookings",
+        )
+
+        booking = self.submit()[0]
+
+        confirm_booking(
+            actor=self.provider_user,
+            booking_id=booking.pk,
+        )
+
+        result = get_featured_services()
+
+        self.assertIn(
+            newer_service,
+            result,
+        )
+
+        self.assertEqual(
+            result[0].pk,
+            self.service.pk,
+        )
+
+        self.assertEqual(
+            result[0].demand,
+            1,
+        )
+
+
+    def test_pending_booking_is_not_counted_as_confirmed_demand(self):
+
+        newer_service = self.make_service(
+            "photography",
+            "New service",
+        )
+
+        self.submit()
+
+        result = get_featured_services()
+
+        self.assertEqual(
+            result[0].pk,
+            newer_service.pk,
+        )
+
+        original_service = next(
+            service
+            for service in result
+            if service.pk == self.service.pk
+        )
+
+        self.assertEqual(
+            original_service.demand,
+            0,
+        )
+
+
+class HomeCardIntegrationTests(HomeServicesTestBase):
+
+    def test_cover_image_has_priority(self):
+
+        from apps.services.models import ServiceImage
+        from apps.main.home_services import prepare_home_cards
+
+        ServiceImage.objects.create(
+            service=self.service,
+            image="services/images/ordinary.jpg",
+            order=0,
+            is_cover=False,
+        )
+
+        cover = ServiceImage.objects.create(
+            service=self.service,
+            image="services/images/cover.jpg",
+            order=1,
+            is_cover=True,
+        )
+
+        service = Service.objects.get(
+            pk=self.service.pk
+        )
+
+        prepare_home_cards([service])
+
+        self.assertEqual(
+            service.home_card_image.pk,
+            cover.pk,
+        )
+
+
+    def test_service_without_images_has_safe_fallback(self):
+
+        from apps.main.home_services import prepare_home_cards
+
+        service = Service.objects.get(
+            pk=self.service.pk
+        )
+
+        prepare_home_cards([service])
+
+        self.assertIsNone(
+            service.home_card_image
+        )
+
+        self.assertEqual(
+            service.rating_summary.count,
+            0,
+        )
+
+
+    def test_card_data_for_multiple_services_uses_two_queries(self):
+
+        from apps.main.home_services import prepare_home_cards
+
+        second = self.make_service(
+            "photography",
+            "Second photography service",
+        )
+
+        service = Service.objects.get(
+            pk=self.service.pk
+        )
+
+        with self.assertNumQueries(2):
+
+            prepare_home_cards(
+                [service],
+                [second],
+            )
+
+            for item in (service, second):
+
+                self.assertIsNone(
+                    item.home_card_image
+                )
+
+                self.assertEqual(
+                    item.rating_summary.count,
+                    0,
+                )
+
+
+    def test_home_card_displays_visible_review_summary(self):
+
+        from django.utils import timezone
+
+        from apps.bookings.models import Booking
+        from apps.bookings.services import (
+            confirm_booking,
+            complete_booking,
+        )
+
+        from apps.reviews.services import create_review
+
+        booking = self.submit()[0]
+
+        confirm_booking(
+            actor=self.provider_user,
+            booking_id=booking.pk,
+        )
+
+        Booking.objects.filter(
+            pk=booking.pk
+        ).update(
+            event_date=timezone.localdate()
+        )
+
+        complete_booking(
+            actor=self.provider_user,
+            booking_id=booking.pk,
+        )
+
+        create_review(
+            actor=self.customer,
+            booking_id=booking.pk,
+            rating=5,
+            comment="Homepage rating test",
+        )
+
+        response = self.client.get(
+            reverse("main:index")
+        )
+
+        self.assertEqual(
+            response.status_code,
+            200,
+        )
+
+        service = next(
+            item
+            for item in response.context["featured_services"]
+            if item.pk == self.service.pk
+        )
+
+        self.assertEqual(
+            service.rating_summary.average,
+            5.0,
+        )
+
+        self.assertEqual(
+            service.rating_summary.count,
+            1,
+        )

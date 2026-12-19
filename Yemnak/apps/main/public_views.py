@@ -3,6 +3,7 @@ from django.db.models import Prefetch, Q
 from django.shortcuts import render
 
 
+from apps.reviews.public_selectors import get_service_rating_summaries
 from apps.services.availability import get_available_services
 from apps.services.models import Service, ServiceImage
 
@@ -72,9 +73,21 @@ def service_list(request):
 
     paginator = Paginator(services, PAGE_SIZE)
     page_obj = paginator.get_page(request.GET.get("page"))
-    for service in page_obj:
+    services_on_page = list(page_obj.object_list)
+
+    rating_summaries = get_service_rating_summaries(
+        service_ids=[
+            service.pk
+            for service in services_on_page
+        ]
+    )
+
+    page_obj.object_list = services_on_page
+
+    for service in services_on_page:
         images = list(service.images.all())
         service.card_image = images[0] if images else None
+        service.rating_summary = rating_summaries[service.pk]
 
     params = request.GET.copy()
     params.pop("page", None)

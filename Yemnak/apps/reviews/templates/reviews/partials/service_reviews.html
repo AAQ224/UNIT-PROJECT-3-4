@@ -1,0 +1,121 @@
+<section class="pv-card rv-section" id="service-reviews">
+
+    <div class="rv-section-heading">
+
+        <div>
+            <h2>تقييمات العملاء</h2>
+            <p>تقييمات من عملاء أكملوا حجوزاتهم.</p>
+        </div>
+
+        {% include "reviews/partials/rating_summary.html" %}
+
+    </div>
+
+    {% if review_page.object_list %}
+
+        <div class="rv-review-list">
+
+            {% for review in review_page %}
+
+                <article class="rv-review-card">
+
+                    <div class="rv-review-header">
+
+                        <div class="rv-review-author">
+
+                            <span class="rv-avatar" aria-hidden="true">
+                                <i class="bi bi-person"></i>
+                            </span>
+
+                            <div>
+                                <strong>عميل</strong>
+
+                                <div class="rv-verified">
+                                    <i class="bi bi-patch-check-fill"></i>
+                                    حجز مكتمل
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <time datetime="{{ review.created_at|date:'c' }}">
+                            {{ review.created_at|date:"j F Y" }}
+                        </time>
+
+                    </div>
+
+                    <div class="rv-stars"
+                         aria-label="{{ review.rating }} من 5">
+
+                        {% for star in "12345" %}
+
+                            {% if forloop.counter <= review.rating %}
+                                <i class="bi bi-star-fill rv-star"
+                                   aria-hidden="true"></i>
+                            {% else %}
+                                <i class="bi bi-star"
+                                   aria-hidden="true"></i>
+                            {% endif %}
+
+                        {% endfor %}
+
+                    </div>
+
+                    {% if review.comment %}
+                        <p class="rv-comment">{{ review.comment }}</p>
+                    {% endif %}
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+        {% if review_page.has_other_pages %}
+
+            <nav class="rv-pagination"
+                 aria-label="صفحات تقييمات الخدمة">
+
+                {% if review_page.has_previous %}
+
+                    <a href="?{% if review_querystring %}{{ review_querystring }}&amp;{% endif %}review_page={{ review_page.previous_page_number }}#service-reviews">
+                        السابق
+                    </a>
+
+                {% endif %}
+
+                <span>
+                    {{ review_page.number }}
+                    من
+                    {{ review_page.paginator.num_pages }}
+                </span>
+
+                {% if review_page.has_next %}
+
+                    <a href="?{% if review_querystring %}{{ review_querystring }}&amp;{% endif %}review_page={{ review_page.next_page_number }}#service-reviews">
+                        التالي
+                    </a>
+
+                {% endif %}
+
+            </nav>
+
+        {% endif %}
+
+    {% else %}
+
+        <div class="rv-empty">
+
+            <i class="bi bi-chat-square-heart" aria-hidden="true"></i>
+
+            <strong>لا توجد تقييمات بعد</strong>
+
+            <p>
+                تظهر هنا تقييمات العملاء بعد إكمال حجوزاتهم.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</section>

@@ -1,0 +1,46 @@
+/* Public calendar, aligned with the dashboard layout and status colors. */
+.svb-calendar { scroll-margin-top: 90px; }
+.svb-layout {
+    display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 320px);
+    justify-content: center; gap: 18px; align-items: start; margin-top: 16px;
+}
+.svb-month, .svb-selection {
+    padding: 14px; min-width: 0; border: 1px solid var(--border);
+    border-radius: 13px; background: var(--surface);
+}
+.svb-toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.svb-toolbar h3 { margin: 0; font-size: 1rem; flex: 1; text-align: center; }
+.svb-arrow, .svb-today {
+    display: inline-grid; place-items: center; min-height: 34px; min-width: 34px;
+    border-radius: 7px; border: 1px solid var(--border); color: inherit; text-decoration: none; padding: 4px;
+}
+.svb-table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 4px; direction: rtl; }
+.svb-table th { color: var(--text-muted); font-size: .75rem; font-weight: 600; padding-bottom: 5px; }
+.svb-table td { padding: 0; }
+.svb-calendar .available { --svb-status: #36a975; }
+.svb-calendar .booked { --svb-status: #568bd5; }
+.svb-calendar .blocked { --svb-status: #da6262; }
+.svb-calendar .past { --svb-status: #929995; }
+.svb-calendar .ineligible { --svb-status: #c49b54; }
+.svb-day {
+    min-height: 43px; aspect-ratio: 1.1; display: grid; place-items: center;
+    border: 1px solid var(--border); border-radius: 8px; text-decoration: none;
+    color: var(--text, inherit); font-weight: 700;
+    background: color-mix(in srgb, var(--svb-status) 15%, var(--surface, transparent));
+    border-color: color-mix(in srgb, var(--svb-status) 50%, var(--border));
+}
+.svb-day:hover, .svb-day:focus-visible { outline: 2px solid var(--svb-status); outline-offset: 1px; }
+.svb-day.selected { outline: 2px solid var(--accent, #b99145); outline-offset: 1px; }
+.svb-day.today { text-decoration: underline; text-underline-offset: 3px; }
+.svb-legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 12px; font-size: .8rem; }
+.svb-legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; background: var(--svb-status); border-radius: 50%; margin-inline-end: 5px; }
+.svb-book { display: block; text-align: center; margin: 12px 0 6px; }
+.svb-own { border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin: 8px 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
+.svb-form { max-width: 760px; margin-inline: auto; }
+.svb-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.svb-form .errorlist { color: var(--danger, #c0392b); margin: 5px 0; }
+@media (max-width: 767px) {
+    .svb-layout { grid-template-columns: minmax(0, 1fr); }
+    .svb-month, .svb-selection { padding: 10px; }
+    .svb-day { min-height: 35px; }
+}

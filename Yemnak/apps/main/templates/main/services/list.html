@@ -5,6 +5,7 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'main/css/services.css' %}">
+<link rel="stylesheet" href="{% static 'reviews/css/public-reviews.css' %}">
 {% endblock %}
 
 {% block content %}
@@ -83,6 +84,8 @@
                     <span class="svc-cat">{{ service.category.name }}</span>
                     <h3><a href="{% url 'services:detail' service.pk %}">{{ service.name }}</a></h3>
                     <p class="svc-provider">{{ service.provider.business_name }}</p>
+
+                    {% include "reviews/partials/rating_summary.html" with rating_summary=service.rating_summary only %}
                     {% if service.city %}
                     <p class="svc-city"><i class="bi bi-geo-alt"></i> {{ service.city }}</p>
                     {% endif %}

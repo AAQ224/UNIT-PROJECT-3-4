@@ -24,6 +24,9 @@
             <p>القاعة: {{ booking.venue_name }}</p>
             {% endif %}
             <p>الموقع: {{ booking.venue_location }}</p>
+            {% if booking.venue_maps_url and booking.venue_choice %}
+            <a class="btn btn-outline" href="{{ booking.venue_maps_url }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-geo-alt"></i> فتح الموقع في خرائط قوقل</a>
+            {% endif %}
         </div>
 
         <div class="journey-section">

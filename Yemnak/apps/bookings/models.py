@@ -50,6 +50,7 @@ class Booking(models.Model):
     venue_choice = models.CharField(max_length=20, choices=Event.VENUE_CHOICES)
     venue_name = models.CharField(max_length=120, blank=True, default="")
     venue_location = models.CharField(max_length=255, blank=True, default="")
+    venue_maps_url = models.URLField("رابط موقع الحجز", max_length=2048, blank=True, default="")
     service_name = models.CharField(max_length=120)
     provider_name = models.CharField(max_length=120)
     cancellation_terms = models.TextField(blank=True, default="")

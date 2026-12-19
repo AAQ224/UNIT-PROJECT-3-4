@@ -40,7 +40,7 @@
                     <div class="detail-item">
                         <span>{{ row.label }}</span>
                         <strong>{{ row.count }}</strong>
-                        <small>{{ row.total|floatformat:0 }} ر.س</small>
+                        <small>{{ row.total|floatformat:2 }} ر.س</small>
                     </div>
                 {% endfor %}
             </div>
@@ -101,7 +101,7 @@
                         <a href="{% url 'bookings:detail' booking.pk %}">{{ booking.service_name }}</a>
                         - {{ booking.event.title }}
                         - {{ booking.get_status_display }}
-                        - {{ booking.total_price|floatformat:0 }} ر.س
+                        - {{ booking.total_price|floatformat:2 }} ر.س
                     </li>
                 {% empty %}
                     <li>ما عندك طلبات حجز للحين.</li>

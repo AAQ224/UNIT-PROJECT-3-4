@@ -21,13 +21,20 @@ from .services import cancel_booking, submit_event_bookings
 @require_POST
 def submit(request, pk):
     event = get_object_or_404(Event, pk=pk, owner=request.user)
-    review_url = "events:journey_review"
+    from django.urls import reverse
+    review_url = reverse("events:journey_review", args=[event.pk])
+    try:
+        direct_service = int(request.POST.get("direct_service", ""))
+    except (ValueError, TypeError):
+        direct_service = None
+    if direct_service is not None:
+        review_url += f"?direct_service={direct_service}"
 
     try:
         submission_id = uuid.UUID(request.POST.get("submission_id", ""))
     except ValueError:
         messages.error(request, "انتهت صلاحية المراجعة، راجع الطلب من جديد.")
-        return redirect(review_url, pk=event.pk)
+        return redirect(review_url)
 
     review_token = request.POST.get("review_token", "")
     acknowledged_token = request.POST.get("acknowledged_token", "")
@@ -43,14 +50,14 @@ def submit(request, pk):
         )
     except PriceChangedError as error:
         messages.warning(request, error.message)
-        return redirect(review_url, pk=event.pk)
+        return redirect(review_url)
     except BookingError as error:
         messages.error(request, error.message)
-        return redirect(review_url, pk=event.pk)
+        return redirect(review_url)
     except ValidationError as error:
         for message in error.messages:
             messages.error(request, message)
-        return redirect(review_url, pk=event.pk)
+        return redirect(review_url)
 
     messages.success(request, "تم إرسال طلبات الحجز للمزودين.")
     return redirect("bookings:list")

@@ -23,6 +23,10 @@
             <p>القاعة: {{ payload.venue.venue_name }}</p>
             {% endif %}
             <p>الموقع: {{ payload.venue.venue_location }}</p>
+            {% if payload.venue.venue_maps_url %}
+            <a class="btn btn-outline" href="{{ payload.venue.venue_maps_url }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-geo-alt"></i> فتح الموقع في خرائط قوقل</a>
+            {% endif %}
+            {% if payload.service_ids %}<p>تراجع الآن الخدمة الجديدة فقط؛ لن تُرسل حجوزاتك السابقة مجدداً.</p>{% endif %}
         </div>
 
         <div class="journey-section">
@@ -49,6 +53,7 @@
         <div class="journey-summary">
             <h3>المجموع</h3>
             <p>الإجمالي: {{ payload.total|floatformat:2 }} ر.س</p>
+            {% if payload.service_ids %}<p>الحجوزات النشطة الأخرى: {{ payload.already_booked|floatformat:2 }} ر.س</p>{% endif %}
             {% if payload.budget %}
             <p>ميزانيتك: {{ payload.budget|floatformat:2 }} ر.س</p>
             {% endif %}
@@ -59,6 +64,7 @@
             <input type="hidden" name="submission_id" value="{{ submission_id }}">
             <input type="hidden" name="review_token" value="{{ review_token }}">
             <input type="hidden" name="acknowledged_token" value="{{ acknowledged_token }}">
+            {% if payload.service_ids %}<input type="hidden" name="direct_service" value="{{ payload.service_ids.0 }}">{% endif %}
 
             {% if payload.is_over_budget %}
             <div class="journey-warning">

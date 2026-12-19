@@ -1,0 +1,163 @@
+/* ==========================================
+   PUBLIC SERVICE REVIEWS
+   ========================================== */
+
+.rv-rating-summary {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: inherit;
+    font-size: .88rem;
+    line-height: 1.6;
+    margin: 8px 0;
+}
+
+.rv-star {
+    color: #c49a41;
+}
+
+.rv-rating-count,
+.rv-rating-empty {
+    opacity: .7;
+    font-size: .83rem;
+}
+
+.rv-section {
+    margin-block: 18px;
+    scroll-margin-top: 100px;
+}
+
+.rv-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.rv-section-heading h2 {
+    margin: 0 0 5px;
+}
+
+.rv-section-heading p {
+    margin: 0;
+    opacity: .7;
+    font-size: .86rem;
+}
+
+.rv-review-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.rv-review-card {
+    min-width: 0;
+    border: 1px solid rgba(128, 128, 128, .18);
+    border-radius: 12px;
+    padding: 15px;
+    background: rgba(128, 128, 128, .035);
+}
+
+.rv-review-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.rv-review-author {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.rv-avatar {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #b9985420;
+    color: #b99854;
+    font-size: 1.15rem;
+}
+
+.rv-verified {
+    font-size: .72rem;
+    color: #38835b;
+    margin-top: 3px;
+}
+
+.rv-review-header time {
+    opacity: .7;
+    font-size: .76rem;
+}
+
+.rv-stars {
+    display: flex;
+    gap: 4px;
+    margin: 12px 0 5px;
+    font-size: .9rem;
+}
+
+.rv-comment {
+    font-size: .88rem;
+    line-height: 1.85;
+    margin: 8px 0 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.rv-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    padding: 30px 15px;
+    text-align: center;
+}
+
+.rv-empty > i {
+    color: #b99854;
+    font-size: 1.8rem;
+}
+
+.rv-empty p {
+    opacity: .7;
+    font-size: .85rem;
+    margin: 0;
+}
+
+.rv-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    font-size: .85rem;
+    margin-top: 18px;
+}
+
+.rv-pagination a {
+    padding: 6px 12px;
+    border-radius: 7px;
+    border: 1px solid rgba(128, 128, 128, .25);
+    text-decoration: none;
+    color: inherit;
+}
+
+@media (max-width: 650px) {
+
+    .rv-review-list {
+        grid-template-columns: 1fr;
+    }
+
+    .rv-section-heading {
+        align-items: flex-start;
+    }
+
+}

@@ -3,6 +3,7 @@ from .home_services import (
     HOME_CITIES,
     get_featured_services,
     get_nearby_venues,
+    prepare_home_cards,
 )
 
 
@@ -57,10 +58,19 @@ def index(request):
     if selected_city not in HOME_CITIES:
         selected_city = ""
 
+    featured_services = get_featured_services()
+
+    nearby_venues = get_nearby_venues(selected_city)
+
+    prepare_home_cards(
+        featured_services,
+        nearby_venues,
+    )
+
     context = {
         "occasions": occasions,
-        "featured_services": get_featured_services(),
-        "nearby_venues": get_nearby_venues(selected_city),
+        "featured_services": featured_services,
+        "nearby_venues": nearby_venues,
         "home_cities": HOME_CITIES,
         "selected_city": selected_city,
     }

@@ -21,6 +21,7 @@
         <div><dt>&#x627;&#x644;&#x645;&#x62F;&#x64A;&#x646;&#x629;</dt><dd>{{ booking.event_city }}</dd></div>
         <div><dt>&#x639;&#x62F;&#x62F; &#x627;&#x644;&#x636;&#x64A;&#x648;&#x641;</dt><dd>{{ booking.guests_count }}</dd></div>
         {% if booking.venue_name %}<div><dt>&#x627;&#x644;&#x645;&#x643;&#x627;&#x646;</dt><dd>{{ booking.venue_name }}</dd></div>{% endif %}
+        {% if booking.venue_maps_url and booking.status != "rejected" and booking.status != "cancelled" %}<div><dt>خرائط قوقل</dt><dd><a class="btn btn-outline" href="{{ booking.venue_maps_url }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-geo-alt"></i> فتح موقع المناسبة</a></dd></div>{% endif %}
         {% if booking.venue_location %}<div><dt>&#x645;&#x648;&#x642;&#x639; &#x627;&#x644;&#x645;&#x646;&#x627;&#x633;&#x628;&#x629;</dt><dd>{{ booking.venue_location }}</dd></div>{% endif %}
         <div><dt>&#x633;&#x639;&#x631; &#x627;&#x644;&#x648;&#x62D;&#x62F;&#x629;</dt><dd>{{ booking.unit_price|floatformat:"2u" }} &#x631;.&#x633;</dd></div>
         <div><dt>&#x627;&#x644;&#x643;&#x645;&#x64A;&#x629;</dt><dd>{{ booking.quantity }}</dd></div>

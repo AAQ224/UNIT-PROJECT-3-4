@@ -6,6 +6,8 @@
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'providers/css/style.css' %}">
 <link rel="stylesheet" href="{% static 'services/css/style.css' %}">
+<link rel="stylesheet" href="{% static 'services/css/public-calendar.css' %}">
+<link rel="stylesheet" href="{% static 'reviews/css/public-reviews.css' %}">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 {% endblock %}
 
@@ -20,7 +22,9 @@
         </div>
         <p>من <a href="{% url 'providers:public_profile' service.provider.pk %}">{{ service.provider.business_name }}</a></p>
         <p class="sv-price">{{ service.base_price }} ر.س <small>{{ service.get_pricing_unit_display }}</small></p>
-        {# فيصل: زر طلب الحجز يُضاف هنا بعد ربط رحلة العميل. #}
+        {% include "reviews/partials/rating_summary.html" %}
+
+        <a class="btn btn-primary" href="#availability-calendar">اختر موعد الحجز</a>
     </header>
 
     {% with images=service.images.all %}
@@ -86,25 +90,9 @@
     </section>
     {% endif %}
 
-    <section class="pv-card">
-        <h2>التحقق من توفر تاريخ</h2>
-        <form method="get" class="sv-availability">
-            <div class="pv-field">
-                <label for="check-date">تاريخ المناسبة</label>
-                <input type="date" id="check-date" name="date" class="pv-input" value="{{ date_value }}">
-            </div>
-            <button type="submit" class="btn btn-primary">تحقق</button>
-        </form>
-        {% if availability %}
-            {% if availability.error %}
-            <p class="pv-error" role="alert">{{ availability.error }}</p>
-            {% elif availability.available %}
-            <p class="pv-note"><i class="bi bi-check-circle"></i> هذا التاريخ متاح حسب ما حدده المزوّد، والتأكيد النهائي عند الحجز.</p>
-            {% else %}
-            <p class="pv-error" role="alert">هذا التاريخ غير متاح. جرّب تاريخاً آخر.</p>
-            {% endif %}
-        {% endif %}
-    </section>
+    {% include "services/partials/public_calendar.html" %}
+
+    {% include "reviews/partials/service_reviews.html" %}
 
 </div>
 {% endblock %}

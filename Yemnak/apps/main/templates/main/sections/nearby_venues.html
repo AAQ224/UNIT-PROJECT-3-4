@@ -4,9 +4,9 @@
 
         <div class="section-heading reveal">
 
-            <span class="section-eyebrow">قريبة منك</span>
+            <span class="section-eyebrow">اختر مدينتك</span>
 
-            <h2>القاعات القريبة</h2>
+            <h2>القاعات حسب المدينة</h2>
 
             <p>استعرض القاعات حسب مدينتك.</p>
 
@@ -27,20 +27,9 @@
 
         {% if nearby_venues %}
 
-            <div class="home-card-grid">
+            <div class="ym-home-cards">
                 {% for venue in nearby_venues %}
-                    <a class="home-card reveal" href="{% url 'services:detail' venue.pk %}">
-                        <span class="home-card-tag">{{ venue.category.name }}</span>
-                        <h3>{{ venue.name }}</h3>
-                        <p>
-                            {{ venue.provider.business_name }}
-                            {% if venue.city %} - {{ venue.city }}{% endif %}
-                        </p>
-                        <strong>
-                            {{ venue.base_price|floatformat:0 }} ر.س
-                            {{ venue.get_pricing_unit_display }}
-                        </strong>
-                    </a>
+                    {% include "main/partials/home_service_card.html" with service=venue only %}
                 {% endfor %}
             </div>
 

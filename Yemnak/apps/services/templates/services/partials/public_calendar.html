@@ -1,0 +1,84 @@
+<section class="pv-card svb-calendar" id="availability-calendar">
+    <h2><i class="bi bi-calendar-week"></i> تقويم التوفر والحجز</h2>
+    <div class="svb-layout">
+        <div class="svb-month">
+            <div class="svb-toolbar">
+                {% if calendar.previous %}
+                <a href="?month={{ calendar.previous }}#availability-calendar" class="svb-arrow" aria-label="الشهر السابق"><i class="bi bi-chevron-right"></i></a>
+                {% endif %}
+                <h3>{{ calendar.label }}</h3>
+                {% if calendar.next %}
+                <a href="?month={{ calendar.next }}#availability-calendar" class="svb-arrow" aria-label="الشهر التالي"><i class="bi bi-chevron-left"></i></a>
+                {% endif %}
+                <a href="?month={{ calendar.today_month }}#availability-calendar" class="svb-today">اليوم</a>
+            </div>
+            <table class="svb-table" aria-label="تقويم {{ calendar.label }}">
+                <thead><tr>
+                {% for weekday in calendar.weekdays %}<th scope="col" title="{{ weekday }}">{{ weekday|slice:":3" }}</th>{% endfor %}
+                </tr></thead>
+                <tbody>
+                {% for week in calendar.weeks %}
+                <tr>
+                    {% for cell in week %}
+                    <td>
+                        {% if cell.in_month %}
+                        <a href="?month={{ calendar.month }}&amp;date={{ cell.iso }}#availability-calendar"
+                           class="svb-day {{ cell.state }}{% if cell.selected %} selected{% endif %}{% if cell.is_today %} today{% endif %}"
+                           aria-label="{{ cell.iso }} - {{ cell.label }}" title="{{ cell.label }}"
+                           {% if cell.selected %}aria-current="true"{% elif cell.is_today %}aria-current="date"{% endif %}>
+                            {{ cell.number }}
+                        </a>
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            <div class="svb-legend">
+                <span class="available">متاح</span>
+                <span class="booked">محجوز</span>
+                <span class="blocked">غير متاح</span>
+                <span class="past">تاريخ سابق</span>
+            </div>
+        </div>
+        <div class="svb-selection">
+            <h3>تاريخ المناسبة</h3>
+            <form method="get" action="#availability-calendar" class="sv-availability">
+                <div class="pv-field">
+                    <label for="check-date">اختر يوماً أو أدخل التاريخ</label>
+                    <input type="date" id="check-date" name="date" class="pv-input" value="{{ date_value }}">
+                </div>
+                <button type="submit" class="btn btn-outline">تحقق</button>
+            </form>
+            {% if own_bookings %}
+            <h3>حجوزاتك لهذا التاريخ</h3>
+            {% for booking in own_bookings %}
+            <div class="svb-own">
+                <strong>{{ booking.get_status_display }}</strong>
+                <a href="{% url 'bookings:detail' booking.pk %}">عرض الحجز #{{ booking.pk }}</a>
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% if availability %}
+                {% if availability.error %}
+                    <p class="pv-error" role="alert">{{ availability.error }}</p>
+                {% elif availability.available %}
+                    <p class="pv-note"><i class="bi bi-check-circle"></i> هذا التاريخ متاح حسب ما حدده المزوّد، والتأكيد النهائي عند الحجز.</p>
+                    {% if not has_own_active %}
+                        {% if not user.is_authenticated or user.is_customer %}
+                        <a class="btn btn-primary svb-book" href="{% url 'services:book' service.pk %}?date={{ date_value }}">احجز الآن</a>
+                        <p class="pv-muted">الحجز يتطلب إرسال الطلب وموافقة المزوّد.</p>
+                        {% else %}
+                        <p class="pv-muted">الحجز متاح لحساب العميل فقط.</p>
+                        {% endif %}
+                    {% endif %}
+                {% else %}
+                    <p class="pv-error" role="alert">هذا التاريخ غير متاح. جرّب تاريخاً آخر.</p>
+                {% endif %}
+            {% else %}
+                <p class="pv-muted">اختر تاريخاً لعرض التوفر وبدء الحجز.</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
