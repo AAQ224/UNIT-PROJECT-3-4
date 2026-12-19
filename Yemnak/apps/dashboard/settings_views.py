@@ -1,9 +1,11 @@
 from django.conf import settings as django_settings
-from django.shortcuts import render
-from django.views.decorators.http import require_safe
+from django.contrib import messages
+from django.shortcuts import redirect, render
+from django.views.decorators.http import require_POST, require_safe
 
 from apps.accounts.decorators import admin_required
 from apps.main.gemini_client import configured
+from apps.notifications import email_delivery
 from apps.services.models import Service
 
 
@@ -26,7 +28,20 @@ def platform_settings(request):
         "breadcrumb": "إعدادات المنصة",
         "language": django_settings.LANGUAGE_CODE,
         "gemini_configured": configured(),
+        "email_status": email_delivery.status(),
         "timezone_name": django_settings.TIME_ZONE,
         "public_cities": public_cities,
         "security": security,
     })
+
+
+@admin_required
+@require_POST
+def email_test(request):
+    try:
+        email_delivery.send_test_email(request.POST.get("recipient", "").strip() or None)
+    except email_delivery.EmailDeliveryError as error:
+        messages.error(request, str(error))
+    else:
+        messages.success(request, "أُرسلت رسالة الاختبار إلى البريد المحدد.")
+    return redirect("dashboard:settings")

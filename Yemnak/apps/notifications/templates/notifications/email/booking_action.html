@@ -1,0 +1,52 @@
+{% load static %}
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>{{ label }} | يمناك</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f1e8;--surface:#fff;--text:#183a31;--line:#dfddd3;--muted:#52615a}
+@media(prefers-color-scheme:dark){:root{--bg:#101c17;--surface:#192a23;--text:#f2f4ed;--line:#385047;--muted:#bfccc5}}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--text);margin:0;font:16px/1.8 Tahoma,Arial,sans-serif}
+main{max-width:520px;margin:clamp(20px,8vh,80px) auto;padding:0 16px}
+article{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+header{text-align:center;background:#163d33;color:#fff;padding:24px;border-bottom:4px solid #c5a46b}
+header strong{font-size:34px;display:block}header small{color:#dbc28e;letter-spacing:4px}
+section{padding:24px}h1{font-size:24px;line-height:1.5;margin:0 0 12px}
+p{margin:0 0 16px}label{display:block;font-weight:bold;margin:12px 0 4px}
+textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--surface);color:var(--text)}
+button,a.btn{display:block;width:100%;padding:13px;border:0;border-radius:10px;text-align:center;background:#163d33;color:#fff;font:inherit;font-weight:bold;text-decoration:none;cursor:pointer;margin-top:16px}
+button.reject{background:#963c3c}button:disabled{opacity:.45;cursor:not-allowed}
+.note{color:var(--muted);font-size:14px}.warn{color:var(--muted)}
+</style>
+</head>
+<body>
+<main><article>
+<header><strong>يمناك</strong><small dir="ltr">YEMNAK</small></header>
+<section>
+{% if show_form %}
+<h1>{{ label }} رقم #{{ booking_id }}</h1>
+<p>تأكد من تفاصيل الطلب في الرسالة قبل تأكيد قرارك.</p>
+<form method="post" action="{% url 'notifications:email_booking_action' booking_id=booking_id action=action %}" data-email-action>
+    {% csrf_token %}
+    <input type="hidden" name="token" value="">
+    {% if action == "reject" %}
+    <label for="reason">سبب الرفض</label>
+    <textarea id="reason" name="reason" maxlength="500" rows="4" required></textarea>
+    {% endif %}
+    <button type="submit" class="{% if action == 'reject' %}reject{% endif %}" disabled>تأكيد {{ label }}</button>
+    <p class="warn" data-link-status role="status">جاري التحقق من وجود رمز الرابط...</p>
+    <noscript><p>فعّل JavaScript أو استخدم لوحة المزود لمعالجة الطلب.</p></noscript>
+</form>
+<p class="note">هذا الإجراء يغيّر حالة الحجز ويرسل إشعارًا للعميل. الرابط صالح لمدة 24 ساعة من إنشائه ما دام الطلب بانتظار الموافقة.</p>
+<script src="{% static 'notifications/js/email-action.js' %}" defer></script>
+{% else %}
+<h1>{% if success %}تم تنفيذ الإجراء{% else %}تعذر تنفيذ الإجراء{% endif %}</h1>
+<p role="status">{{ message }}</p>
+{% if success %}<p class="note">تم تحديث حالة الحجز. يمكنك إغلاق هذه الصفحة.</p>{% endif %}
+{% if success %}<a class="btn" href="{% url 'providers:booking_detail' pk=booking_id %}">عرض الحجز في لوحة المزود</a>{% else %}<a class="btn" href="/">العودة إلى يمناك</a>{% endif %}
+{% endif %}
+</section></article></main>
+</body></html>

@@ -23,14 +23,15 @@ class PlatformSettingsTests(TestCase):
         response = self.client.get(self.url)
         self.assertContains(response, "إعدادات المنصة")
         self.assertContains(response, "للقراءة فقط")
-        self.assertContains(response, "لم يربط بعد", count=2)
+        self.assertContains(response, "لم يربط بعد", count=1)
+        self.assertContains(response, "البريد الإلكتروني")
         self.assertContains(response, reverse("dashboard:notifications_list"))
 
     @patch("apps.dashboard.settings_views.configured", return_value=True)
     def test_gemini_configured_status(self, configured):
         response = self.client.get(self.url)
         self.assertContains(response, "المفتاح مضبوط")
-        self.assertContains(response, "لم يربط بعد", count=1)
+        self.assertNotContains(response, "لم يربط بعد")
 
     @override_settings(DEBUG=False, SECRET_KEY="settings-test-secret-never-display", SESSION_COOKIE_SECURE=True)
     def test_show_safe_configuration_only(self):
@@ -51,3 +52,13 @@ class PlatformSettingsTests(TestCase):
 
     def test_post_is_not_supported(self):
         self.assertEqual(self.client.post(self.url, {"DEBUG": "true"}).status_code, 405)
+
+    @patch("apps.dashboard.settings_views.email_delivery.send_test_email")
+    def test_email_test_admin_only_post(self, send):
+        url = reverse("dashboard:email_test")
+        self.assertEqual(self.client.get(url).status_code, 405)
+        self.client.post(url, {"recipient": "test@example.com"})
+        send.assert_called_once_with("test@example.com")
+        self.client.force_login(self.customer)
+        self.assertIn(self.client.post(url).status_code, (302, 403))
+        send.assert_called_once()
