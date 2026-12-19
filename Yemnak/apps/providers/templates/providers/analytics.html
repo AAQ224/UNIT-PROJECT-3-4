@@ -9,7 +9,7 @@
     <h2>أداء الخدمات</h2>
     <div class="bk-table-wrap">
     <table class="bk-table">
-        <thead><tr><th>الخدمة</th><th>إجمالي الطلبات</th><th>مؤكد / مكتمل</th><th>القيمة التقديرية</th></tr></thead>
+        <thead><tr><th>الخدمة</th><th>إجمالي الطلبات</th><th>مؤكد / مكتمل</th><th>القيمة التقديرية</th><th>التقييم</th></tr></thead>
         <tbody>
         {% for row in rows %}
         <tr>
@@ -17,6 +17,7 @@
             <td>{{ row.total }}</td>
             <td>{{ row.confirmed }}</td>
             <td>{{ row.value|default:0|floatformat:"2u" }} ر.س</td>
+            <td>{% if row.rating_count %}{{ row.rating_average|floatformat:"1u" }} / 5 <span class="pv-muted">({{ row.rating_count }})</span>{% else %}<span class="pv-muted">لا تقييمات</span>{% endif %}</td>
         </tr>
         {% endfor %}
         </tbody>

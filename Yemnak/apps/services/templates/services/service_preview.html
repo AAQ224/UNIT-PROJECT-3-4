@@ -24,6 +24,9 @@
 {% if note %}
 <p class="pv-note"><i class="bi bi-info-circle" aria-hidden="true"></i> {{ note }}</p>
 {% endif %}
+{% if is_administratively_suspended and moderation_reason %}
+<p class="pv-note"><strong>سبب الإيقاف:</strong> {{ moderation_reason }}</p>
+{% endif %}
 
 <article class="pv-card sv-preview">
 
