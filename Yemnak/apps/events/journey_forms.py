@@ -1,5 +1,7 @@
 from django import forms
 
+from apps.providers.forms import CITIES
+
 from .forms import EventEditGuardMixin, EventValidationMixin
 from .models import Event
 
@@ -29,7 +31,10 @@ class JourneyDetailsForm(EventEditGuardMixin, EventValidationMixin, forms.ModelF
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["city"].required = True
+        self.fields["city"] = forms.ChoiceField(
+            label="المدينة",
+            choices=[("", "اختر المدينة")] + [(c, c) for c in CITIES],
+        )
 
 
 class JourneyLocationForm(EventEditGuardMixin, forms.ModelForm):
