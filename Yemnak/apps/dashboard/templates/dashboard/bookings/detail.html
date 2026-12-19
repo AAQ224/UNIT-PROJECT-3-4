@@ -1,0 +1,57 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+{% block title %}تفاصيل الحجز | يمناك{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'dashboard/css/reviews.css' %}"><link rel="stylesheet" href="{% static 'dashboard/css/bookings.css' %}">{% endblock %}
+{% block content %}
+<section class="ar-page ab-page">
+    <header class="ar-header"><div><h1>حجز #{{ booking.pk }}</h1><p>{{ booking.service_name }} · <span class="ar-badge ab-status-{{ booking.status }}">{{ booking.get_status_display }}</span></p></div><a class="ar-btn" href="{% url 'dashboard:bookings_list' %}">عودة للحجوزات</a></header>
+    <div class="ar-detail">
+        <section class="ar-card">
+            <h2>تفاصيل الحجز</h2>
+            <dl class="ar-data">
+                <div><dt>العميل</dt><dd><a href="{% url 'dashboard:user_detail' booking.event.owner_id %}">{{ booking.event.owner.get_full_name|default:booking.event.owner.username }}</a></dd></div>
+                <div><dt>الخدمة</dt><dd><a href="{% url 'dashboard:service_detail' booking.service_id %}">{{ booking.service_name }}</a></dd></div>
+                <div><dt>المزود</dt><dd><a href="{% url 'dashboard:provider_detail' booking.service.provider_id %}">{{ booking.provider_name }}</a></dd></div>
+                <div><dt>المناسبة</dt><dd><a href="{% url 'dashboard:event_detail' booking.event_id %}">{{ booking.event.title }}</a></dd></div>
+                <div><dt>تاريخ المناسبة</dt><dd>{{ booking.event_date|date:"Y/m/d" }}</dd></div>
+                <div><dt>المدينة</dt><dd>{{ booking.event_city }}</dd></div>
+                <div><dt>عدد الضيوف</dt><dd>{{ booking.guests_count }}</dd></div>
+                {% if booking.venue_name %}<div><dt>مكان المناسبة</dt><dd>{{ booking.venue_name }}</dd></div>{% endif %}
+                {% if booking.venue_location %}<div><dt>العنوان</dt><dd>{{ booking.venue_location }}</dd></div>{% endif %}
+                {% if booking.venue_maps_url %}<div><dt>الموقع</dt><dd><a href="{{ booking.venue_maps_url }}" target="_blank" rel="noopener noreferrer">فتح خرائط قوقل</a></dd></div>{% endif %}
+                <div><dt>سعر الوحدة</dt><dd>{{ booking.unit_price|floatformat:"2u" }} ر.س · {{ booking.get_pricing_unit_display }}</dd></div>
+                <div><dt>الكمية</dt><dd>{{ booking.quantity }}</dd></div>
+                <div><dt>إجمالي الحجز</dt><dd><strong>{{ booking.total_price|floatformat:"2u" }} ر.س</strong></dd></div>
+            </dl>
+            {% if booking.cancellation_terms %}<h2>شروط الإلغاء</h2><p class="ar-comment">{{ booking.cancellation_terms }}</p>{% endif %}
+        </section>
+        <section class="ar-card">
+            <h2>إجراءات الإدارة</h2>
+            {% if booking.rejection_reason %}<p class="ar-comment">سبب الرفض: {{ booking.rejection_reason }}</p>{% endif %}
+            {% if booking.cancellation_reason %}<p class="ar-comment">سبب الإلغاء: {{ booking.cancellation_reason }}</p><p>نفّذ الإلغاء: {{ booking.cancelled_by.username|default:"غير متوفر" }}</p>{% endif %}
+            {% if can_cancel %}
+            {% if related_count %}<p class="ab-warning">هذا حجز مكان مرتبط بمناسبة لها {{ related_count }} حجز آخر نشط. إلغاء المكان لا يلغي تلقائياً بقية الحجوزات؛ راجع أثر القرار قبل التأكيد.</p>{% endif %}
+            <form method="post" class="ar-form">
+                {% csrf_token %}{{ form.non_field_errors }}
+                {{ form.reason.label_tag }}{{ form.reason }}{{ form.reason.errors }}
+                <label class="ab-check">{{ form.acknowledge }} {{ form.acknowledge.label }}</label>{{ form.acknowledge.errors }}
+                <button class="ar-btn ar-danger" type="submit">إلغاء الحجز</button>
+            </form>
+            {% else %}
+            {{ form.non_field_errors }}
+            <p class="ar-muted">لا يمكن إلغاء حجز بهذه الحالة.</p>
+            {% endif %}
+            <h2 class="ab-timeline-title">تسلسل حالة الحجز</h2>
+            <ol class="ab-timeline">{% for row in timeline %}<li><strong>{{ row.label }}</strong><small>{{ row.date|date:"Y/m/d H:i" }}</small></li>{% endfor %}</ol>
+        </section>
+    </div>
+    <section class="ar-card">
+        <h2>سجل إجراءات الإدارة</h2>
+        <div class="ar-table-wrap"><table class="ar-table">
+            <thead><tr><th>التاريخ</th><th>المسؤول</th><th>القرار</th></tr></thead>
+            <tbody>{% for entry in log_page %}<tr><td>{{ entry.action_time|date:"Y/m/d H:i" }}</td><td>{{ entry.user.username }}</td><td class="ar-comment">{{ entry.get_change_message }}</td></tr>{% empty %}<tr><td colspan="3" class="ar-empty">لا توجد إجراءات إدارية مسجلة.</td></tr>{% endfor %}</tbody>
+        </table></div>
+        {% if log_page.has_other_pages %}<nav class="ar-actions">{% if log_page.has_previous %}<a class="ar-btn" href="?log_page={{ log_page.previous_page_number }}">السابق</a>{% endif %}<span>{{ log_page.number }} / {{ log_page.paginator.num_pages }}</span>{% if log_page.has_next %}<a class="ar-btn" href="?log_page={{ log_page.next_page_number }}">التالي</a>{% endif %}</nav>{% endif %}
+    </section>
+</section>
+{% endblock %}

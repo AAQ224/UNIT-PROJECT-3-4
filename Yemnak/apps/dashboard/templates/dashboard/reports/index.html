@@ -1,0 +1,45 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+{% block title %}التقارير والإحصائيات | يمناك{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'dashboard/css/reviews.css' %}"><link rel="stylesheet" href="{% static 'dashboard/css/reports.css' %}">{% endblock %}
+{% block content %}
+<section class="ar-page rp-page">
+    <header class="ar-header"><div><h1>التقارير والإحصائيات</h1><p>مؤشرات المنصة الفعلية حسب الفترة المحددة.</p></div>
+        {% if valid %}<a class="ar-btn ar-primary" href="{% url 'dashboard:reports_export' %}{% if query_params %}?{{ query_params }}{% endif %}"><i class="bi bi-download"></i> تصدير CSV</a>{% endif %}
+    </header>
+    <form method="get" class="ar-card rp-filters">
+        {% for field in form %}<label>{{ field.label }}{{ field }}{{ field.errors }}</label>{% endfor %}
+        <div class="ar-actions"><button type="submit" class="ar-btn ar-primary">عرض التقرير</button><a href="{% url 'dashboard:reports' %}" class="ar-btn">كل الفترات</a></div>
+        {{ form.non_field_errors }}
+    </form>
+    <h2 class="rp-heading">الوضع الحالي للمنصة <small>غير مقيد بالفترة</small></h2>
+    <div class="ar-stats">
+        {% for label,value in report.current %}<div class="ar-card"><span>{{ label }}</span><strong>{{ value }}</strong></div>{% endfor %}
+    </div>
+    {% if valid %}
+    <h2 class="rp-heading">النشاط خلال الفترة <small>حسب تاريخ إنشاء السجل</small></h2>
+    <div class="ar-stats">{% for label,value in report.activity %}<div class="ar-card"><span>{{ label }}</span><strong>{{ value|default_if_none:"—" }}</strong></div>{% endfor %}</div>
+    <div class="rp-value">
+        {% for label,value in report.value_rows %}<div class="ar-card"><span>{{ label }}</span><strong>{{ value|floatformat:"2u" }} ر.س</strong></div>{% endfor %}
+    </div>
+    <p class="ar-muted">القيم تمثل أسعار الحجوزات المسجلة، وليست مبالغ مدفوعة أو إيرادات للمنصة.</p>
+    <div class="rp-grid">
+        <section class="ar-card"><h2>الحجوزات حسب الحالة الحالية</h2>
+            {% for row in report.booking_rows %}<div class="rp-bar-row"><div><span>{{ row.label }}</span><strong>{{ row.count }}</strong></div><div class="rp-track"><span style="width:{{ row.percent|floatformat:'0u' }}%"></span></div><small>{{ row.amount|floatformat:"2u" }} ر.س</small></div>{% endfor %}
+        </section>
+        <section class="ar-card"><h2>المناسبات حسب النوع</h2>
+            {% for row in report.event_rows %}<div class="rp-bar-row"><div><span>{{ row.label }}</span><strong>{{ row.count }}</strong></div><div class="rp-track"><span style="width:{{ row.percent|floatformat:'0u' }}%"></span></div></div>{% endfor %}
+        </section>
+        <section class="ar-card"><h2>اعتماد المزودين حالياً</h2>
+            {% for row in report.provider_rows %}<div class="rp-bar-row"><div><span>{{ row.label }}</span><strong>{{ row.count }}</strong></div><div class="rp-track"><span style="width:{{ row.percent|floatformat:'0u' }}%"></span></div></div>{% endfor %}
+        </section>
+        <section class="ar-card"><h2>التصنيفات — الحجوزات المؤكدة والمكتملة</h2>
+            <div class="ar-table-wrap"><table class="ar-table"><thead><tr><th>التصنيف</th><th>العدد</th><th>القيمة</th></tr></thead><tbody>
+            {% for row in report.service_rows %}<tr><td>{{ row.service__category__name }}</td><td>{{ row.count }}</td><td>{{ row.amount|floatformat:"2u" }} ر.س</td></tr>
+            {% empty %}<tr><td colspan="3" class="ar-empty">لا توجد بيانات خلال الفترة.</td></tr>{% endfor %}
+            </tbody></table></div>
+        </section>
+    </div>
+    {% else %}<p class="ar-muted">صحح الفترة الزمنية لعرض بيانات النشاط.</p>{% endif %}
+</section>
+{% endblock %}

@@ -10,6 +10,10 @@ from . import (
     category_views,
     service_views,
     service_moderation_views,
+    review_views,
+    booking_views,
+    report_views,
+    settings_views,
     placeholder_views,
 )
 
@@ -217,8 +221,14 @@ urlpatterns = [
 
     path(
         "bookings/",
-        placeholder_views.bookings_list,
+        booking_views.bookings_list,
         name="bookings_list",
+    ),
+
+    path(
+        "bookings/<int:pk>/",
+        booking_views.booking_detail,
+        name="booking_detail",
     ),
 
     # ==========================================
@@ -227,8 +237,14 @@ urlpatterns = [
 
     path(
         "reviews/",
-        placeholder_views.reviews_list,
+        review_views.reviews_list,
         name="reviews_list",
+    ),
+
+    path(
+        "reviews/<int:pk>/",
+        review_views.review_detail,
+        name="review_detail",
     ),
 
     # ==========================================
@@ -291,8 +307,14 @@ urlpatterns = [
 
     path(
         "reports/",
-        placeholder_views.reports,
+        report_views.reports,
         name="reports",
+    ),
+
+    path(
+        "reports/export/",
+        report_views.reports_export,
+        name="reports_export",
     ),
 
     # ==========================================
@@ -301,7 +323,7 @@ urlpatterns = [
 
     path(
         "settings/",
-        placeholder_views.settings,
+        settings_views.platform_settings,
         name="settings",
     ),
 

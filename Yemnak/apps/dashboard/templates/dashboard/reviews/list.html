@@ -1,0 +1,51 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+{% block title %}إدارة التقييمات | يمناك{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'dashboard/css/reviews.css' %}">{% endblock %}
+{% block content %}
+<section class="ar-page">
+    <header class="ar-header"><div><h1>إدارة التقييمات</h1><p>متابعة تقييمات العملاء ومراقبة المحتوى المنشور.</p></div></header>
+    <div class="ar-stats">
+        <div class="ar-card"><span>إجمالي التقييمات</span><strong>{{ statistics.total }}</strong></div>
+        <div class="ar-card"><span>التقييمات الظاهرة</span><strong>{{ statistics.visible }}</strong></div>
+        <div class="ar-card"><span>التقييمات المخفية</span><strong>{{ statistics.hidden }}</strong></div>
+        <div class="ar-card"><span>متوسط التقييمات الظاهرة</span><strong>{% if statistics.average is not None %}{{ statistics.average|floatformat:1 }} <i class="bi bi-star-fill ar-star"></i>{% else %}—{% endif %}</strong></div>
+    </div>
+    <form class="ar-card ar-filters" method="get">
+        <label>بحث<input name="q" value="{{ q }}" type="search" placeholder="العميل أو الخدمة أو التعليق" maxlength="150"></label>
+        <label>حالة الظهور<select name="status">
+            <option value="">الكل</option>
+            <option value="visible" {% if status == "visible" %}selected{% endif %}>ظاهر</option>
+            <option value="hidden" {% if status == "hidden" %}selected{% endif %}>مخفي</option>
+        </select></label>
+        <label>التقييم<select name="rating"><option value="">الكل</option>
+            {% for value in rating_choices %}<option value="{{ value }}" {% if rating == value %}selected{% endif %}>{{ value }} / 5</option>{% endfor %}
+        </select></label>
+        <label>الترتيب<select name="sort">
+            <option value="newest" {% if sort == "newest" %}selected{% endif %}>الأحدث</option>
+            <option value="oldest" {% if sort == "oldest" %}selected{% endif %}>الأقدم</option>
+            <option value="lowest" {% if sort == "lowest" %}selected{% endif %}>أقل تقييم</option>
+            <option value="highest" {% if sort == "highest" %}selected{% endif %}>أعلى تقييم</option>
+        </select></label>
+        <div class="ar-actions"><button class="ar-btn ar-primary" type="submit">بحث</button><a class="ar-btn" href="{% url 'dashboard:reviews_list' %}">مسح</a></div>
+    </form>
+    <div class="ar-card">
+        <div class="ar-table-wrap"><table class="ar-table">
+            <thead><tr><th>العميل</th><th>الخدمة والمزود</th><th>التقييم والتعليق</th><th>الحالة</th><th>التاريخ</th><th>الإجراء</th></tr></thead>
+            <tbody>
+                {% for review in page_obj %}
+                <tr>
+                    <td>{{ review.booking.event.owner.get_full_name|default:review.booking.event.owner.username }}</td>
+                    <td><strong>{{ review.booking.service_name }}</strong><small>{{ review.booking.provider_name }}</small></td>
+                    <td><strong><i class="bi bi-star-fill ar-star"></i> {{ review.rating }} / 5</strong><small>{{ review.comment|default:"بدون تعليق"|truncatechars:75 }}</small></td>
+                    <td>{% if review.is_visible %}<span class="ar-badge ar-visible">ظاهر</span>{% else %}<span class="ar-badge ar-hidden">مخفي</span>{% endif %}</td>
+                    <td>{{ review.created_at|date:"Y/m/d" }}</td>
+                    <td><a class="ar-btn" href="{% url 'dashboard:review_detail' review.pk %}">التفاصيل</a></td>
+                </tr>
+                {% empty %}<tr><td class="ar-empty" colspan="6">لا توجد تقييمات مطابقة.</td></tr>{% endfor %}
+            </tbody>
+        </table></div>
+        {% include "dashboard/components/pagination.html" %}
+    </div>
+</section>
+{% endblock %}

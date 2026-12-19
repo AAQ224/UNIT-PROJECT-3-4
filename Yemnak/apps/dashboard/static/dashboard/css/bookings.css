@@ -1,0 +1,19 @@
+.ab-stats { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.ab-amount { white-space:nowrap; }
+.ab-status-pending { background:#c69b4726; color:#956617; }
+.ab-status-confirmed { background:#4287c526; color:#245c98; }
+.ab-status-completed { background:#20a76622; color:#147348; }
+.ab-status-rejected,.ab-status-cancelled { background:#da626222; color:#a12c35; }
+[data-theme="dark"] .ab-status-pending { color:#f1cc80; }
+[data-theme="dark"] .ab-status-confirmed { color:#a6cfff; }
+[data-theme="dark"] .ab-status-completed { color:#8de5b3; }
+[data-theme="dark"] .ab-status-rejected,[data-theme="dark"] .ab-status-cancelled { color:#ff9ba3; }
+.ab-warning { padding:12px; border:1px solid #c69b47; border-radius:8px; background:#c69b4720; }
+.ab-check { display:flex; gap:8px; align-items:center; }
+.ab-timeline-title { margin-top:24px!important; }
+.ab-timeline { margin:0; padding-inline-start:24px; border-inline-start:1px solid var(--border,#8885); }
+.ab-timeline li { padding:8px 0; }
+.ab-timeline small { display:block; color:var(--text-muted,inherit); }
+.ab-page .errorlist { color:var(--danger,#b33a43); font-size:.85rem; padding-inline-start:16px; }
+@media(max-width:900px) { .ab-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:410px) { .ab-stats { grid-template-columns:1fr; } }
