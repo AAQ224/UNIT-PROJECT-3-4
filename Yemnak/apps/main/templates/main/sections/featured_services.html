@@ -4,37 +4,63 @@
 
         <div class="section-heading reveal">
 
-            <span class="section-eyebrow">
-                الأكثر طلباً
-            </span>
+            <span class="section-eyebrow">الأكثر طلباً</span>
 
             <h2>خدمات مميزة</h2>
 
-            <p>
-                أفضل الخدمات المعتمدة من مزودين موثوقين.
-            </p>
+            <p>أفضل الخدمات المعتمدة من مزودين موثوقين.</p>
 
         </div>
 
-        <div class="coming-card reveal">
+        {% if featured_services %}
 
-            <div class="coming-icon">
-                <i class="bi bi-stars"></i>
+            <div class="home-card-grid">
+                {% for service in featured_services %}
+                    <a class="home-card reveal" href="{% url 'services:detail' service.pk %}">
+                        <span class="home-card-tag">{{ service.category.name }}</span>
+                        <h3>{{ service.name }}</h3>
+                        <p>
+                            {{ service.provider.business_name }}
+                            {% if service.city %} - {{ service.city }}{% endif %}
+                        </p>
+                        <strong>
+                            {{ service.base_price|floatformat:0 }} ر.س
+                            {{ service.get_pricing_unit_display }}
+                        </strong>
+                    </a>
+                {% endfor %}
             </div>
 
-            <h3>الخدمات المميزة قريباً</h3>
+            <div class="home-section-action">
+                <a href="{% url 'services:list' %}" class="btn btn-outline">
+                    تصفح كل الخدمات
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+            </div>
 
-            <p>
-                نجهّز لك أفضل الخدمات المعتمدة. أول ما ينشر المزودين
-                خدماتهم تظهر لك هنا.
-            </p>
+        {% else %}
 
-            <a href="/services/" class="btn btn-primary">
-                تصفح الخدمات
-                <i class="bi bi-arrow-left"></i>
-            </a>
+            <div class="coming-card reveal">
 
-        </div>
+                <div class="coming-icon">
+                    <i class="bi bi-stars"></i>
+                </div>
+
+                <h3>الخدمات المميزة قريباً</h3>
+
+                <p>
+                    نجهّز لك أفضل الخدمات المعتمدة. أول ما ينشر المزودين
+                    خدماتهم تظهر لك هنا.
+                </p>
+
+                <a href="{% url 'services:list' %}" class="btn btn-primary">
+                    تصفح الخدمات
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+
+            </div>
+
+        {% endif %}
 
     </div>
 

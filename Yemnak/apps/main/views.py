@@ -1,4 +1,9 @@
 from django.shortcuts import render
+from .home_services import (
+    HOME_CITIES,
+    get_featured_services,
+    get_nearby_venues,
+)
 
 
 def index(request):
@@ -48,8 +53,16 @@ def index(request):
         },
     ]
 
+    selected_city = request.GET.get("city", "").strip()
+    if selected_city not in HOME_CITIES:
+        selected_city = ""
+
     context = {
         "occasions": occasions,
+        "featured_services": get_featured_services(),
+        "nearby_venues": get_nearby_venues(selected_city),
+        "home_cities": HOME_CITIES,
+        "selected_city": selected_city,
     }
 
     return render(request, "main/index.html", context)
