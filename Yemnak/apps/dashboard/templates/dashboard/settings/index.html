@@ -1,0 +1,64 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+{% block title %}إعدادات المنصة | يمناك{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'dashboard/css/reviews.css' %}"><link rel="stylesheet" href="{% static 'dashboard/css/platform-settings.css' %}">{% endblock %}
+{% block content %}
+<section class="ar-page ps-page">
+    <header class="ar-header"><div><h1>إعدادات المنصة</h1><p>عرض الإعدادات الحالية وحالة التكاملات.</p></div><span class="ar-badge ps-neutral">للقراءة فقط</span></header>
+    <div class="ps-grid">
+        <section class="ar-card">
+            <h2><i class="bi bi-gear"></i> الإعدادات العامة</h2>
+            <dl class="ar-data">
+                <div><dt>اسم المنصة</dt><dd>يمناك</dd></div>
+                <div><dt>لغة النظام</dt><dd>{{ language }}</dd></div>
+                <div><dt>المنطقة الزمنية</dt><dd>{{ timezone_name }}</dd></div>
+                <div><dt>مدينة الإطلاق المستهدفة</dt><dd>الرياض</dd></div>
+            </dl>
+            <h3 class="ps-subheading">المدن التي تحتوي على خدمات عامة حالياً</h3>
+            <div class="ps-tags">{% for city in public_cities %}<span class="ar-badge ps-neutral">{{ city }}</span>{% empty %}<span>لا توجد مدن حتى الآن.</span>{% endfor %}</div>
+            <p class="ar-muted">مدينة الإطلاق هدف تشغيلي؛ لا تغيّر هذه الصفحة قواعد عرض الخدمات أو الحجوزات.</p>
+        </section>
+        <section class="ar-card">
+            <h2><i class="bi bi-shield-check"></i> الأمان والصلاحيات</h2>
+            <dl class="ar-data">
+                {% for label, enabled, yes, no in security %}
+                <div><dt>{{ label }}</dt><dd><span class="ar-badge ps-neutral">{% if enabled %}{{ yes }}{% else %}{{ no }}{% endif %}</span></dd></div>
+                {% endfor %}
+            </dl>
+            <p class="ar-muted">هذه القيم تعرض إعدادات التشغيل الحالية ولا تعد تقييماً شاملاً للأمان. يجب مراجعتها قبل النشر الفعلي.</p>
+            <a class="ar-btn" href="{% url 'dashboard:users_list' %}">إدارة المستخدمين</a>
+        </section>
+        <section class="ar-card">
+            <h2><i class="bi bi-bell"></i> الإشعارات</h2>
+            <span class="ar-badge ar-visible">متاح داخل المنصة</span>
+            <p>عرض الإشعارات وإرسال الإشعارات الإدارية من خلال النظام الحالي.</p>
+            <div class="ar-actions">
+                <a class="ar-btn" href="{% url 'dashboard:notifications_list' %}">الإشعارات</a>
+                <a class="ar-btn ar-primary" href="{% url 'dashboard:notification_send' %}">إرسال إشعار</a>
+                <a class="ar-btn" href="{% url 'dashboard:broadcasts_list' %}">سجل الإرسال</a>
+            </div>
+        </section>
+        <section class="ar-card">
+            <h2><i class="bi bi-geo-alt"></i> الخرائط والمواقع</h2>
+            <span class="ar-badge ar-visible">روابط الخرائط متاحة</span>
+            <p>يعتمد النظام الحالي على روابط خرائط قوقل وعرض موقع القاعات وربط موقع المناسبة بالحجز.</p>
+            <p class="ar-muted">فتح الاتجاهات الخارجية لا يتطلب تفعيل تكامل Google Maps API مدفوع من هذه الصفحة.</p>
+        </section>
+        <section class="ar-card">
+            <h2><i class="bi bi-stars"></i> الذكاء الاصطناعي</h2>
+            {% if gemini_configured %}
+            <span class="ar-badge ar-visible">المفتاح مضبوط</span>
+            <p>مساعد يمناك الذكي جاهز لطلب الاقتراحات. حالة المفتاح لا تعني أن الاتصال أو الحصة متاحان دائمًا.</p>
+            {% else %}
+            <span class="ar-badge ps-neutral">لم يربط بعد</span>
+            <p>لم يُضبط مفتاح Gemini. يعمل المساعد باقتراحات محلية.</p>
+            {% endif %}
+        </section>
+        <section class="ar-card">
+            <h2><i class="bi bi-whatsapp"></i> WhatsApp</h2>
+            <span class="ar-badge ps-neutral">لم يربط بعد</span>
+            <p>الإشعارات الخارجية عبر واتساب غير مفعّلة في النسخة الحالية. الإشعارات الداخلية مستقلة عنها.</p>
+        </section>
+    </div>
+</section>
+{% endblock %}

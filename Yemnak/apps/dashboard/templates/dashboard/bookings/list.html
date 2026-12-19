@@ -1,0 +1,35 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+{% block title %}إدارة الحجوزات | يمناك{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'dashboard/css/reviews.css' %}"><link rel="stylesheet" href="{% static 'dashboard/css/bookings.css' %}">{% endblock %}
+{% block content %}
+<section class="ar-page ab-page">
+    <header class="ar-header"><div><h1>إدارة الحجوزات</h1><p>متابعة طلبات الحجز وحالاتها في المنصة.</p></div></header>
+    <div class="ar-stats ab-stats">
+        <div class="ar-card"><span>جميع الحجوزات</span><strong>{{ total }}</strong></div>
+        {% for stat in stats %}<div class="ar-card"><span>{{ stat.label }}</span><strong>{{ stat.value }}</strong></div>{% endfor %}
+    </div>
+    <form class="ar-card ar-filters" method="get">
+        {% for field in form %}<label>{{ field.label }}{{ field }}{{ field.errors }}</label>{% endfor %}
+        <div class="ar-actions"><button class="ar-btn ar-primary" type="submit">بحث</button><a href="{% url 'dashboard:bookings_list' %}" class="ar-btn">مسح</a></div>
+    </form>
+    <div class="ar-card">
+        <div class="ar-table-wrap"><table class="ar-table">
+            <thead><tr><th>رقم الحجز والعميل</th><th>الخدمة والمزود</th><th>المناسبة</th><th>التكلفة</th><th>الحالة</th><th>الإجراء</th></tr></thead>
+            <tbody>
+                {% for booking in page_obj %}
+                <tr>
+                    <td><strong>#{{ booking.pk }}</strong><small>{{ booking.event.owner.get_full_name|default:booking.event.owner.username }}</small></td>
+                    <td><strong>{{ booking.service_name }}</strong><small>{{ booking.provider_name }}</small></td>
+                    <td>{{ booking.event.title }}<small>{{ booking.event_date|date:"Y/m/d" }} · {{ booking.event_city }}</small></td>
+                    <td class="ab-amount">{{ booking.total_price|floatformat:"2u" }} ر.س</td>
+                    <td><span class="ar-badge ab-status-{{ booking.status }}">{{ booking.get_status_display }}</span></td>
+                    <td><a class="ar-btn" href="{% url 'dashboard:booking_detail' booking.pk %}">التفاصيل</a></td>
+                </tr>
+                {% empty %}<tr><td colspan="6" class="ar-empty">لا توجد حجوزات مطابقة.</td></tr>{% endfor %}
+            </tbody>
+        </table></div>
+        {% include "dashboard/components/pagination.html" %}
+    </div>
+</section>
+{% endblock %}
