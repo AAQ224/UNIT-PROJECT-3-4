@@ -9,8 +9,14 @@ from django.views.decorators.http import require_POST
 from apps.accounts.decorators import provider_required
 from apps.bookings.exceptions import BookingError
 from apps.bookings.models import Booking
-from apps.bookings.selectors import get_booking_for_actor, get_provider_bookings
+from apps.bookings.selectors import (
+    ACTIVE_STATUSES,
+    OPEN_STATUSES,
+    get_booking_for_actor,
+    get_provider_bookings,
+)
 from apps.bookings.services import complete_booking, confirm_booking, reject_booking
+from apps.events.category_mapping import VENUE_SLUGS
 
 PAGE_SIZE = 15
 STATUS_ORDER = ("pending", "confirmed", "completed", "rejected", "cancelled")
@@ -48,6 +54,24 @@ def bookings(request):
     return render(request, "providers/bookings.html", context)
 
 
+def venue_context(booking):
+    """Read-only look at how the venue request of this event stands.
+
+    A hall or chalet provider only gets a count of the other open requests of
+    the event; a provider of any other service sees the venue booking status.
+    """
+    others = Booking.objects.filter(event_id=booking.event_id).exclude(pk=booking.pk)
+    if booking.service.category.slug in VENUE_SLUGS:
+        return {
+            "is_venue": True,
+            "linked_count": others.filter(status__in=OPEN_STATUSES).count(),
+            "venue_booking": None,
+        }
+    venues = others.filter(service__category__slug__in=VENUE_SLUGS).order_by("-created_at")
+    venue = venues.filter(status__in=ACTIVE_STATUSES).first() or venues.first()
+    return {"is_venue": False, "linked_count": 0, "venue_booking": venue}
+
+
 @provider_required
 def booking_detail(request, pk):
     # Other providers' bookings give 404, never a hint that they exist.
@@ -55,6 +79,7 @@ def booking_detail(request, pk):
     context = {
         "booking": booking,
         "can_complete": booking.event_date <= timezone.localdate(),
+        "venue_info": venue_context(booking),
     }
     return render(request, "providers/booking_detail.html", context)
 

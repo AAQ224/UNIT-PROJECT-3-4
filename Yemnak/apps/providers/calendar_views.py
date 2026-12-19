@@ -9,6 +9,7 @@ from apps.accounts.decorators import provider_required
 from apps.bookings.models import Booking
 from apps.services.availability import set_service_availability, today_in_riyadh
 from apps.services.models import Service, ServiceAvailability
+from apps.services.provider_views import visibility_note
 
 from .calendar_grid import (
     AVAILABLE,
@@ -133,10 +134,12 @@ def calendar(request):
     }
     if service is not None:
         rows = build_month(service=service, first=first)
+        eligible = is_eligible(service)
         selected_day = _selected_day(request.GET.get("day"), first, today)
         context.update({
             "rows": rows,
-            "eligible": is_eligible(service),
+            "eligible": eligible,
+            "ineligible_reason": "" if eligible else visibility_note(service),
             "selected": _selected_panel(service, rows, selected_day),
             "selected_iso": selected_day.isoformat(),
             "preview_url": reverse("providers:service_preview", args=[service.pk]),

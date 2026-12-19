@@ -5,6 +5,7 @@ from django.utils import timezone
 
 from apps.bookings.models import Booking
 from apps.bookings.selectors import get_provider_bookings
+from apps.reviews.public_selectors import get_service_rating_summaries
 
 Status = Booking.Status
 VALUE_STATUSES = (Status.CONFIRMED, Status.COMPLETED)
@@ -34,7 +35,7 @@ def upcoming_confirmed(user, limit=5):
 
 
 def service_performance(user):
-    return list(
+    rows = list(
         get_provider_bookings(user)
         .order_by()
         .values("service_id", "service_name")
@@ -45,3 +46,12 @@ def service_performance(user):
         )
         .order_by("-total", "service_name")
     )
+    # Only reviews that are visible to the public count towards the rating.
+    summaries = get_service_rating_summaries(
+        service_ids=[row["service_id"] for row in rows]
+    )
+    for row in rows:
+        summary = summaries[row["service_id"]]
+        row["rating_average"] = summary.average
+        row["rating_count"] = summary.count
+    return rows

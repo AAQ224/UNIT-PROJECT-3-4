@@ -69,7 +69,7 @@
                     <td>{{ service.name }}</td>
                     <td>{{ service.category }}</td>
                     <td>{{ service.base_price }} ر.س / {{ service.get_pricing_unit_display }}</td>
-                    <td>{{ service.get_status_display }}</td>
+                    <td>{{ service.get_status_display }}{% if service.is_administratively_suspended %} <span class="pv-badge pv-badge-danger">موقوفة إدارياً</span>{% endif %}</td>
                     <td class="sv-row-actions">
                         {% if service.status != "archived" %}
                         <a href="{% url 'providers:service_edit' service.pk %}"><i class="bi bi-pencil"></i> تعديل</a>
