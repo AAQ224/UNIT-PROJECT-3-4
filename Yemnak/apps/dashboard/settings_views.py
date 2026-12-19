@@ -3,6 +3,7 @@ from django.shortcuts import render
 from django.views.decorators.http import require_safe
 
 from apps.accounts.decorators import admin_required
+from apps.main.gemini_client import configured
 from apps.services.models import Service
 
 
@@ -24,6 +25,7 @@ def platform_settings(request):
     return render(request, "dashboard/settings/index.html", {
         "breadcrumb": "إعدادات المنصة",
         "language": django_settings.LANGUAGE_CODE,
+        "gemini_configured": configured(),
         "timezone_name": django_settings.TIME_ZONE,
         "public_cities": public_cities,
         "security": security,

@@ -46,8 +46,13 @@
         </section>
         <section class="ar-card">
             <h2><i class="bi bi-stars"></i> الذكاء الاصطناعي</h2>
+            {% if gemini_configured %}
+            <span class="ar-badge ar-visible">المفتاح مضبوط</span>
+            <p>مساعد يمناك الذكي جاهز لطلب الاقتراحات. حالة المفتاح لا تعني أن الاتصال أو الحصة متاحان دائمًا.</p>
+            {% else %}
             <span class="ar-badge ps-neutral">لم يربط بعد</span>
-            <p>تكامل خدمة الذكاء الاصطناعي لاقتراح احتياجات المناسبة غير مفعّل في النسخة الحالية.</p>
+            <p>لم يُضبط مفتاح Gemini. يعمل المساعد باقتراحات محلية.</p>
+            {% endif %}
         </section>
         <section class="ar-card">
             <h2><i class="bi bi-whatsapp"></i> WhatsApp</h2>

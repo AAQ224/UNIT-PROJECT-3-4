@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}مساعد يمناك الذكي | يمناك{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'main/css/ai-planner.css' %}">{% endblock %}
+{% block content %}
+<section class="ym-ai-page section">
+    <div class="container">
+        <header class="ym-ai-header">
+            <a href="{% url 'main:index' %}">الرئيسية</a>
+            <h1><i class="bi bi-stars"></i> مساعد يمناك الذكي</h1>
+            <p>خطط مناسبتك في الرياض بخدمات حقيقية تناسب تاريخك وميزانيتك.</p>
+        </header>
+        <div class="ym-ai-layout">
+            <form method="post" class="ym-ai-panel">
+                {% csrf_token %}
+                <h2>تفاصيل المناسبة</h2>
+                {{ form.non_field_errors }}
+                {% for field in form %}
+                    <div class="ym-ai-field">
+                        {{ field.label_tag }}{{ field }}{{ field.errors }}
+                    </div>
+                {% endfor %}
+                <p class="ym-ai-muted">تُرسل إلى Gemini بيانات التخطيط العامة والأسعار المنشورة فقط، دون اسمك أو رقمك أو عنوانك الخاص.</p>
+                {% if not configured %}<p class="ym-ai-note">Gemini غير مضبوط حاليًا. ستظهر اقتراحات محلية من الخدمات المتاحة.</p>{% endif %}
+                <button type="submit" class="btn btn-primary ym-ai-submit"><i class="bi bi-stars"></i> اقترح خطة</button>
+            </form>
+            <div class="ym-ai-panel">
+                {% if generated %}
+                    <div class="ym-ai-result-head">
+                        <h2>خطتك المقترحة</h2>
+                        <span class="ym-ai-tag">{% if source == 'gemini' %}Gemini{% else %}اقتراح محلي{% endif %}</span>
+                    </div>
+                    {% if notice %}<p class="ym-ai-note" role="status">{{ notice }}</p>{% endif %}
+                    <div class="ym-ai-totals">
+                        <div><small>الميزانية</small><strong>{{ budget_display }} ر.س</strong></div>
+                        <div><small>التكلفة التقديرية</small><strong data-ai-total>{{ total_display }} ر.س</strong></div>
+                        <div><small>المتبقي</small><strong data-ai-remaining>{{ remaining_display }} ر.س</strong></div>
+                    </div>
+                    {% if quote %}
+                    <form method="post" action="{% url 'main:ai_accept_plan' %}" data-ai-accept data-budget-cents="{{ budget_cents|floatformat:'0u' }}">
+                        {% csrf_token %}
+                        <input type="hidden" name="quote" value="{{ quote }}">
+                        {% for group in groups %}
+                        <div class="ym-ai-option-picker">
+                            <label for="choice-{{ group.need }}">{{ group.label }}</label>
+                            {% if group.options %}
+                            <select id="choice-{{ group.need }}" name="choice_{{ group.need }}" data-ai-choice {% if group.need == 'venue' %}required data-ai-venue{% endif %}>
+                                <option value="" data-cents="0">{% if group.need == 'venue' %}اختر موقع المناسبة{% else %}بدون هذه الخدمة{% endif %}</option>
+                                {% for item in group.options %}
+                                <option value="{{ item.service.pk }}" data-cents="{{ item.cents|floatformat:'0u' }}" {% if item.service.pk == group.selected_id %}selected{% endif %}>{{ item.service.name }} — {{ item.formatted_total }} ر.س ({{ item.quantity }} × {{ item.service.get_pricing_unit_display }})</option>
+                                {% endfor %}
+                            </select>
+                            {% else %}
+                            <p class="ym-ai-muted">لا توجد خيارات مناسبة في الخطة الحالية.</p>
+                            {% if group.need == 'venue' %}<input type="hidden" data-ai-missing-venue value="1">{% endif %}
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                        <p class="ym-ai-note" data-ai-warning role="status" hidden></p>
+                        <h3>حفظ المناسبة</h3>
+                        <div class="ym-ai-field"><label for="ai-title">اسم المناسبة</label><input id="ai-title" name="title" required maxlength="150" value="{{ occasion_name }}"></div>
+                        {% if private_venue %}
+                        <div class="ym-ai-field"><label for="ai-location">عنوان الموقع (اختياري)</label><input id="ai-location" name="location" maxlength="200"></div>
+                        <div class="ym-ai-field"><label for="ai-maps">رابط موقع المناسبة من خرائط قوقل</label><input id="ai-maps" name="location_maps_url" type="url" maxlength="2048" required placeholder="https://maps.app.goo.gl/..."></div>
+                        {% endif %}
+                        <p class="ym-ai-muted">الخطة استرشادية؛ سنعيد التحقق من الأسعار والتوفر قبل الحفظ. لن تُرسل طلبات الحجز إلا بعد المراجعة. الخدمات التي تعتمد على عدد القطع يمكن إضافتها لاحقاً.</p>
+                        <button type="submit" class="btn btn-primary ym-ai-submit" data-ai-submit>اعتماد الخطة ومتابعة الحجز</button>
+                    </form>
+                    {% else %}
+                    <p>لا توجد خيارات لاعتمادها. عدّل التفاصيل ثم جرّب مرة أخرى.</p>
+                    {% endif %}
+                {% else %}
+                    <div class="ym-ai-empty"><i class="bi bi-stars"></i><h2>خلنا نرتب احتياجاتك</h2><p>حدد التفاصيل للحصول على خطة مقترحة من الخدمات المنشورة والمتاحة.</p></div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'main/js/ai-plan-transfer.js' %}"></script>{% endblock %}

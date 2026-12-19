@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -16,12 +18,19 @@ class PlatformSettingsTests(TestCase):
         self.url = reverse("dashboard:settings")
         self.client.force_login(self.admin)
 
-    def test_admin_page_and_integrations(self):
+    @patch("apps.dashboard.settings_views.configured", return_value=False)
+    def test_admin_page_and_integrations(self, configured):
         response = self.client.get(self.url)
         self.assertContains(response, "إعدادات المنصة")
         self.assertContains(response, "للقراءة فقط")
         self.assertContains(response, "لم يربط بعد", count=2)
         self.assertContains(response, reverse("dashboard:notifications_list"))
+
+    @patch("apps.dashboard.settings_views.configured", return_value=True)
+    def test_gemini_configured_status(self, configured):
+        response = self.client.get(self.url)
+        self.assertContains(response, "المفتاح مضبوط")
+        self.assertContains(response, "لم يربط بعد", count=1)
 
     @override_settings(DEBUG=False, SECRET_KEY="settings-test-secret-never-display", SESSION_COOKIE_SECURE=True)
     def test_show_safe_configuration_only(self):
