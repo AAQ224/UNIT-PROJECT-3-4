@@ -1,6 +1,11 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}تفاصيل الحجز | يمناك{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'events/css/journey.css' %}">
+{% endblock %}
 
 {% block content %}
 
@@ -10,8 +15,15 @@
 
         <div class="section-heading">
             <h2>{{ booking.service_name }}</h2>
-            <p>الحالة: {{ booking.get_status_display }}</p>
+            <p><span class="status-badge status-{{ booking.status }}">{{ booking.get_status_display }}</span></p>
         </div>
+
+        {% if booking.status == "pending" %}
+        <div class="journey-summary">
+            <strong>طلبك وصل للمزود</strong>
+            <p>ننتظر رد المزود. ما يتأكد الحجز إلا بعد موافقته، وبيجيك إشعار بالرد.</p>
+        </div>
+        {% endif %}
 
         <div class="journey-section">
             <h3>معلومات الحجز</h3>
@@ -56,6 +68,7 @@
             <p>{{ booking.cancellation_reason }}</p>
         </div>
         {% endif %}
+
         {% if can_cancel %}
         <div class="journey-section">
             <h3>إلغاء الحجز</h3>
@@ -67,6 +80,7 @@
             </form>
         </div>
         {% endif %}
+
         {% if review %}
         <div class="journey-section">
             <h3>التقييم</h3>
@@ -89,6 +103,7 @@
             <a href="{% url 'reviews:create' booking.pk %}" class="btn btn-outline">قيّم الخدمة</a>
         </div>
         {% endif %}
+
         <div class="journey-actions">
             <a href="{% url 'bookings:list' %}" class="btn btn-outline">رجوع لحجوزاتي</a>
         </div>

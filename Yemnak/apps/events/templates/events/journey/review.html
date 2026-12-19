@@ -1,5 +1,11 @@
 {% extends "base.html" %}
 
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'events/css/journey.css' %}">
+{% endblock %}
+
 {% block title %}مراجعة الطلب | يمناك{% endblock %}
 
 {% block content %}
@@ -76,6 +82,14 @@
             </div>
             {% endif %}
 
+        <div class="journey-summary">
+            <h3>وش يصير بعد الإرسال؟</h3>
+            <ol>
+                 <li>نرسل كل طلب للمزود المعني.</li>
+                 <li>المزود يقبل الطلب أو يرفضه، ويوصلك إشعار بالنتيجة.</li>
+                 <li>الحجز يتأكد بعد قبول المزود، وما فيه دفع إلكتروني داخل المنصة.</li>
+             </ol>
+        </div>
             <div class="journey-actions">
                 <a href="{% url 'events:journey_services' event.pk %}" class="btn btn-outline">
                     رجوع للخدمات

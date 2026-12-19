@@ -1,6 +1,11 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}حجوزاتي | يمناك{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'events/css/journey.css' %}">
+{% endblock %}
 
 {% block content %}
 
@@ -27,20 +32,34 @@
         </form>
 
         {% if bookings %}
-        <ul class="journey-selected">
+        <div class="booking-list">
             {% for booking in bookings %}
-            <li>
-                <strong><a href="{% url 'bookings:detail' booking.pk %}">{{ booking.service_name }}</a></strong>
-                <span>{{ booking.provider_name }}</span>
-                <span>المناسبة: {{ booking.event.title }}</span>
-                <span>التاريخ: {{ booking.event_date|date:"Y/m/d" }}</span>
-                <span>الإجمالي: {{ booking.total_price|floatformat:2 }} ر.س</span>
-                <span>الحالة: {{ booking.get_status_display }}</span>
-            </li>
+            <article class="booking-card">
+                <div class="booking-card-head">
+                    <h3>{{ booking.service_name }}</h3>
+                    <span class="status-badge status-{{ booking.status }}">{{ booking.get_status_display }}</span>
+                </div>
+                <p class="booking-card-provider">{{ booking.provider_name }}</p>
+                <dl class="booking-card-info">
+                    <div>
+                        <dt>المناسبة</dt>
+                        <dd>{{ booking.event.title }}</dd>
+                    </div>
+                    <div>
+                        <dt>التاريخ</dt>
+                        <dd>{{ booking.event_date|date:"Y/m/d" }}</dd>
+                    </div>
+                    <div>
+                        <dt>الإجمالي</dt>
+                        <dd>{{ booking.total_price|floatformat:2 }} ر.س</dd>
+                    </div>
+                </dl>
+                <a class="btn btn-outline" href="{% url 'bookings:detail' booking.pk %}">عرض التفاصيل</a>
+            </article>
             {% endfor %}
-        </ul>
+        </div>
         {% else %}
-        <p>ما عندك حجوزات حالياً.</p>
+        <p class="field-help">ما عندك حجوزات حالياً.</p>
         {% endif %}
 
     </div>

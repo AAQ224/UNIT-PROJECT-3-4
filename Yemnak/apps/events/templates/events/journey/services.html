@@ -1,5 +1,11 @@
 {% extends "base.html" %}
 
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'events/css/journey.css' %}">
+{% endblock %}
+
 {% block title %}خدمات المناسبة | يمناك{% endblock %}
 
 {% block content %}
@@ -52,8 +58,8 @@
             </ul>
             {% endif %}
 
-            <h4>خدمات متاحة</h4>
             {% if section.available %}
+            <h4>خدمات متاحة</h4>
             <ul class="journey-available">
                 {% for service in section.available %}
                 <li>
@@ -75,7 +81,7 @@
                 {% endfor %}
             </ul>
             {% else %}
-            <p>ما فيه خدمات متاحة حالياً في هذي الفئة.</p>
+            <p class="field-help">ما فيه خدمات متاحة حالياً في هذي الفئة.</p>
             {% endif %}
 
         </div>

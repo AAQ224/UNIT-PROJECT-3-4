@@ -1,0 +1,294 @@
+.journey {
+    max-width: 760px;
+    margin-inline: auto;
+}
+
+.journey > form {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    padding: 32px;
+}
+
+.journey .form-group {
+    margin-bottom: 20px;
+}
+
+.journey label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.journey input[type="text"],
+.journey input[type="number"],
+.journey input[type="date"],
+.journey input[type="url"],
+.journey select,
+.journey textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--background);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 1rem;
+}
+
+.journey input:focus,
+.journey select:focus,
+.journey textarea:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-color: var(--accent);
+}
+
+.journey .field-error {
+    margin-top: 6px;
+    font-size: 0.9rem;
+    color: var(--danger);
+}
+
+.journey .field-help {
+    margin-top: 6px;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.journey .alert.error {
+    margin-bottom: 20px;
+    padding: 12px 16px;
+    border: 1px solid var(--danger);
+    border-radius: var(--radius-sm);
+    color: var(--danger);
+}
+
+.journey fieldset {
+    margin: 0 0 16px;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+.journey legend {
+    padding-inline: 8px;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.journey fieldset label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 6px 18px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.journey-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.journey-section {
+    margin-bottom: 28px;
+}
+
+.journey-available,
+.journey-selected,
+.journey-summary {
+    margin-bottom: 16px;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+}
+
+.journey-summary {
+    background: var(--surface-secondary);
+}
+
+.journey-warning {
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    border: 1px solid var(--warning);
+    border-radius: var(--radius-sm);
+    color: var(--warning);
+}
+
+.journey-inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+
+
+
+ul.journey-available,
+ul.journey-selected {
+    list-style: none;
+}
+
+.journey-available li,
+.journey-selected li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.journey-available li:last-child,
+.journey-selected li:last-child {
+    border-bottom: none;
+}
+
+.journey-inline {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+
+.journey-inline label {
+    margin: 0;
+}
+
+.journey-inline input[type="number"] {
+    width: 80px;
+}
+
+
+
+.journey-summary ol {
+    margin: 0;
+    padding-inline-start: 22px;
+    color: var(--text-muted);
+}
+
+.journey-summary li {
+    margin-bottom: 6px;
+}
+
+
+
+.booking-list {
+    display: grid;
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.booking-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    padding: 24px;
+}
+
+.booking-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.booking-card-head h3 {
+    margin: 0;
+    color: var(--text);
+}
+
+.booking-card-provider {
+    margin: 6px 0 16px;
+    color: var(--text-muted);
+}
+
+.booking-card-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin: 0 0 20px;
+}
+
+.booking-card-info dt {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.booking-card-info dd {
+    margin: 2px 0 0;
+    color: var(--text);
+    font-weight: 600;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    background: var(--surface-secondary);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+}
+
+.status-badge.status-pending {
+    color: var(--warning);
+    border-color: var(--warning);
+}
+
+.status-badge.status-accepted,
+.status-badge.status-confirmed,
+.status-badge.status-completed {
+    color: var(--success);
+    border-color: var(--success);
+}
+
+.status-badge.status-rejected,
+.status-badge.status-cancelled,
+.status-badge.status-canceled {
+    color: var(--danger);
+    border-color: var(--danger);
+}
+
+
+
+.journey-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    padding: 24px;
+    margin-bottom: 16px;
+}
+
+.journey-section h3 {
+    margin: 0 0 12px;
+    color: var(--text);
+}
+
+.journey-section p {
+    margin: 0 0 8px;
+    color: var(--text-muted);
+}
+
+.journey-section textarea {
+    width: 100%;
+    margin: 8px 0 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--font-family);
+}
