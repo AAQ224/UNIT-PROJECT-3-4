@@ -4,40 +4,74 @@
 
         <div class="section-heading reveal">
 
-            <span class="section-eyebrow">
-                قريبة منك
-            </span>
+            <span class="section-eyebrow">قريبة منك</span>
 
             <h2>القاعات القريبة</h2>
 
-            <p>
-                استعرض القاعات حسب مدينتك وموقعك.
-            </p>
+            <p>استعرض القاعات حسب مدينتك.</p>
 
         </div>
 
-        <div class="coming-card reveal">
-
-            <div class="coming-icon">
-                <i class="bi bi-geo-alt"></i>
-            </div>
-
-            <h3>القاعات حسب المدينة قريباً</h3>
-
-            <p>
-                بنوفر لك البحث عن القاعات حسب المدينة والموقع
-                بعد ما تنضاف الخدمات.
-            </p>
-
-            <div class="city-chips">
-                <button type="button" class="city-chip" disabled>الرياض</button>
-                <button type="button" class="city-chip" disabled>جدة</button>
-                <button type="button" class="city-chip" disabled>الدمام</button>
-                <button type="button" class="city-chip" disabled>مكة المكرمة</button>
-                <button type="button" class="city-chip" disabled>المدينة المنورة</button>
-            </div>
-
+        <div class="city-chips">
+            <a href="{% url 'main:index' %}#nearby-venues"
+               class="city-chip{% if not selected_city %} is-active{% endif %}">
+                كل المدن
+            </a>
+            {% for city in home_cities %}
+                <a href="{% url 'main:index' %}?city={{ city|urlencode }}#nearby-venues"
+                   class="city-chip{% if city == selected_city %} is-active{% endif %}">
+                    {{ city }}
+                </a>
+            {% endfor %}
         </div>
+
+        {% if nearby_venues %}
+
+            <div class="home-card-grid">
+                {% for venue in nearby_venues %}
+                    <a class="home-card reveal" href="{% url 'services:detail' venue.pk %}">
+                        <span class="home-card-tag">{{ venue.category.name }}</span>
+                        <h3>{{ venue.name }}</h3>
+                        <p>
+                            {{ venue.provider.business_name }}
+                            {% if venue.city %} - {{ venue.city }}{% endif %}
+                        </p>
+                        <strong>
+                            {{ venue.base_price|floatformat:0 }} ر.س
+                            {{ venue.get_pricing_unit_display }}
+                        </strong>
+                    </a>
+                {% endfor %}
+            </div>
+
+        {% else %}
+
+            <div class="coming-card reveal">
+
+                <div class="coming-icon">
+                    <i class="bi bi-geo-alt"></i>
+                </div>
+
+                <h3>
+                    {% if selected_city %}
+                        ما فيه قاعات في {{ selected_city }} للحين
+                    {% else %}
+                        ما فيه قاعات منشورة للحين
+                    {% endif %}
+                </h3>
+
+                <p>
+                    جرّب مدينة ثانية، أو تصفح كل الخدمات.
+                </p>
+
+                <a href="{% url 'services:list' %}" class="btn btn-primary">
+                    تصفح الخدمات
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+
+            </div>
+
+        {% endif %}
 
     </div>
 
