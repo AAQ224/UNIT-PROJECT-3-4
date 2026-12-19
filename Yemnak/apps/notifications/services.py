@@ -9,6 +9,7 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 
 from .models import Notification, NotificationBroadcast
+from .email_delivery import queue_notification_email, queue_broadcast_email
 
 
 # ==========================================
@@ -113,6 +114,7 @@ def create_notification(
     if deduplication_key is None:
 
         notification.save()
+        queue_notification_email(notification.pk)
 
         return notification
 
@@ -155,6 +157,7 @@ def create_notification(
 
         raise
 
+    queue_notification_email(notification.pk)
     return notification
 
 
@@ -511,4 +514,5 @@ def create_broadcast(
         batch_size=500,
     )
 
+    queue_broadcast_email(broadcast.pk)
     return broadcast

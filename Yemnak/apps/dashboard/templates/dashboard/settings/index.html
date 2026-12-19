@@ -55,9 +55,22 @@
             {% endif %}
         </section>
         <section class="ar-card">
-            <h2><i class="bi bi-whatsapp"></i> WhatsApp</h2>
-            <span class="ar-badge ps-neutral">لم يربط بعد</span>
-            <p>الإشعارات الخارجية عبر واتساب غير مفعّلة في النسخة الحالية. الإشعارات الداخلية مستقلة عنها.</p>
+            <h2><i class="bi bi-envelope"></i> البريد الإلكتروني</h2>
+            {% if email_status.configured %}
+            <span class="ar-badge ar-visible">بيانات SMTP مضبوطة</span>
+            {% else %}
+            <span class="ar-badge ps-neutral">بيانات SMTP غير مكتملة</span>
+            {% endif %}
+            <p>الإرسال التلقائي: {% if email_status.enabled %}مفعّل{% else %}متوقف{% endif %} — عناوين التجربة المسموحة: {{ email_status.allowed_count }}</p>
+            <p class="ar-muted">تُرسل الإشعارات إلى العناوين المسموحة فقط بعد نجاح العملية. الإشعارات الداخلية مستقلة عن البريد.</p>
+            {% if email_status.configured %}
+            <form method="post" action="{% url 'dashboard:email_test' %}">
+                {% csrf_token %}
+                <label for="test-email">بريد الاختبار (اتركه فارغًا للإرسال إلى المرسل)</label>
+                <input id="test-email" name="recipient" type="email" maxlength="254" autocomplete="off">
+                <button class="ar-btn ar-primary" type="submit">إرسال رسالة اختبار</button>
+            </form>
+            {% endif %}
         </section>
     </div>
 </section>

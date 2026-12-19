@@ -326,5 +326,10 @@ urlpatterns = [
         settings_views.platform_settings,
         name="settings",
     ),
+    path(
+        "settings/email-test/",
+        settings_views.email_test,
+        name="email_test",
+    ),
 
 ]
