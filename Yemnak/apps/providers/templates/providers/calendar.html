@@ -27,7 +27,7 @@
     <i class="bi bi-eye-slash" aria-hidden="true"></i>
     <div>
         <strong>الخدمة غير مؤهلة للحجز حالياً</strong>
-        <p>تبقى الحجوزات والحظر اليدوي ظاهرة للمراجعة.</p>
+        <p>{% if ineligible_reason %}{{ ineligible_reason }} {% endif %}تبقى الحجوزات والحظر اليدوي ظاهرة للمراجعة.</p>
     </div>
 </div>
 {% endif %}

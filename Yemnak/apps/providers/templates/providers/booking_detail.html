@@ -40,6 +40,24 @@
     {% endif %}
 </section>
 
+{% if venue_info.venue_booking or venue_info.linked_count %}
+<section class="pv-card bk-context">
+    <h3>سياق المناسبة</h3>
+    {% if venue_info.venue_booking %}
+    <p>القاعة أو الشاليه: <strong>{{ venue_info.venue_booking.service_name }}</strong>
+        <span class="pv-badge pv-badge-muted bk-status-{{ venue_info.venue_booking.status }}">{{ venue_info.venue_booking.get_status_display }}</span></p>
+    {% if venue_info.venue_booking.status == "pending" %}
+    <p class="bk-note">طلب القاعة ما زال بانتظار موافقة مزودها.</p>
+    {% elif venue_info.venue_booking.status == "rejected" or venue_info.venue_booking.status == "cancelled" %}
+    <p class="bk-note bk-note-warn">حجز القاعة غير قائم حالياً، وقد يحتاج العميل لاختيار مكان آخر. راجع الموعد والموقع قبل التأكيد.</p>
+    {% endif %}
+    {% endif %}
+    {% if venue_info.linked_count %}
+    <p class="bk-note">يوجد {{ venue_info.linked_count }} طلب آخر مرتبط بهذه المناسبة عند مزودين آخرين، وقرارك قد يؤثر على بقية الخدمات.</p>
+    {% endif %}
+</section>
+{% endif %}
+
 {% if booking.status == "pending" %}
 <section class="pv-card">
     <h3>&#x627;&#x644;&#x625;&#x62C;&#x631;&#x627;&#x621;&#x627;&#x62A;</h3>

@@ -314,3 +314,6 @@ a.cal-cell:hover { border-color: var(--accent); }
 .lp { margin-top: 12px; }
 .lp-map { height: 320px; border-radius: 12px; border: 1px solid var(--border); isolation: isolate; direction: ltr; }
 .lp-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 8px; }
+
+.bk-context h3 { margin-top: 0; }
+.bk-note-warn { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, var(--surface)); }
