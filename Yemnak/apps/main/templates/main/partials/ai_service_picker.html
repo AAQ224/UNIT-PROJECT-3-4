@@ -1,0 +1,51 @@
+<label class="ym-ai-fallback-label" for="choice-{{ group.need }}">اختر {{ group.label }}</label>
+<select id="choice-{{ group.need }}" name="choice_{{ group.need }}" data-ai-choice aria-label="{{ group.label }}" {% if group.need == 'venue' %}required data-ai-venue{% endif %}>
+    <option value="" data-cents="0">{% if group.need == 'venue' %}اختر موقع المناسبة{% else %}بدون هذه الخدمة{% endif %}</option>
+    {% for item in group.options %}
+    <option value="{{ item.service.pk }}" data-cents="{{ item.cents|floatformat:'0u' }}" {% if item.service.pk == group.selected_id %}selected{% endif %}>{{ item.service.name }} — {{ item.formatted_total }} ر.س ({{ item.quantity }} × {{ item.service.get_pricing_unit_display }})</option>
+    {% endfor %}
+</select>
+<div class="ym-ai-picked" data-ai-picked hidden>
+    <div class="ym-ai-picked-media" data-ai-picked-media><i class="bi bi-shop" aria-hidden="true"></i></div>
+    <div class="ym-ai-picked-details">
+        <strong data-ai-picked-name></strong>
+        <span data-ai-picked-provider></span>
+        <span data-ai-picked-price></span>
+    </div>
+    <button type="button" class="ym-ai-change" data-ai-open aria-haspopup="dialog" aria-controls="ai-dialog-{{ group.need }}"><i class="bi bi-arrow-left-right" aria-hidden="true"></i> <span data-ai-open-label>تغيير الخدمة</span></button>
+</div>
+<dialog class="ym-ai-dialog" id="ai-dialog-{{ group.need }}" aria-labelledby="ai-dialog-title-{{ group.need }}" data-ai-dialog>
+    <div class="ym-ai-dialog-shell">
+        <header class="ym-ai-dialog-head">
+            <div><h2 id="ai-dialog-title-{{ group.need }}">{{ group.label }}</h2>
+            <p>قارن الخدمات المطابقة لتاريخ المناسبة والميزانية.</p></div>
+            <button type="button" class="ym-ai-close" data-ai-close aria-label="إغلاق"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+        </header>
+        <div class="ym-ai-dialog-budget"><span>ميزانيتك المتبقية بعد الاختيار الحالي</span><strong data-ai-dialog-remaining></strong></div>
+        <div class="ym-ai-dialog-grid">
+            {% for item in group.options %}
+            <article class="ym-ai-alternative" data-ai-card data-id="{{ item.service.pk }}">
+                <div class="ym-ai-card-media">
+                    {% with cover=item.service.cover_image %}
+                    {% if cover.image %}<img src="{{ cover.image.url }}" alt="" loading="lazy" decoding="async">{% else %}<i class="bi bi-image" aria-hidden="true"></i>{% endif %}
+                    {% endwith %}
+                    {% if item.service.pk == group.selected_id %}<span class="ym-ai-original">الاقتراح الأول</span>{% endif %}
+                </div>
+                <div class="ym-ai-card-body">
+                    <h3 data-ai-card-name>{{ item.service.name }}</h3>
+                    <span class="ym-ai-card-provider" data-ai-card-provider>{{ item.service.provider.business_name }} · {{ item.service.city }}</span>
+                    <p class="ym-ai-card-description">{{ item.service.description|truncatechars:110 }}</p>
+                    {% if item.service.capacity %}<span class="ym-ai-card-capacity"><i class="bi bi-people" aria-hidden="true"></i> حتى {{ item.service.capacity }} ضيف</span>{% endif %}
+                    <div class="ym-ai-card-price"><strong data-ai-card-price>{{ item.formatted_total }} ر.س</strong><small>{{ item.quantity }} × {{ item.service.get_pricing_unit_display }}</small></div>
+                    <p class="ym-ai-card-delta" data-ai-delta></p>
+                    <button type="button" class="ym-ai-select-card" data-ai-select="{{ item.service.pk }}" aria-pressed="false">اختيار الخدمة</button>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        <footer class="ym-ai-dialog-foot">
+            {% if group.need != 'venue' %}<button type="button" class="ym-ai-remove" data-ai-select="">المتابعة بدون هذه الخدمة</button>{% endif %}
+            <button type="button" class="ym-ai-change" data-ai-close>رجوع للخطة</button>
+        </footer>
+    </div>
+</dialog>

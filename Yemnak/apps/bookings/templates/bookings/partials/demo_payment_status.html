@@ -1,0 +1,5 @@
+{% if booking.demo_payment %}
+<p><strong>الدفع التجريبي:</strong> تمت المحاكاة بمبلغ {{ booking.demo_payment.amount|floatformat:"2u" }} ر.س — لا يوجد خصم حقيقي.</p>
+{% else %}
+<p><strong>الدفع التجريبي:</strong> لم تُسجّل محاكاة بعد.</p>
+{% endif %}

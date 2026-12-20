@@ -3,6 +3,8 @@
 {% block title %}التقارير والإحصائيات | يمناك{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'dashboard/css/reviews.css' %}"><link rel="stylesheet" href="{% static 'dashboard/css/reports.css' %}">{% endblock %}
 {% block content %}
+<div data-ym-region="admin-reports" data-ym-get>
+
 <section class="ar-page rp-page">
     <header class="ar-header"><div><h1>التقارير والإحصائيات</h1><p>مؤشرات المنصة الفعلية حسب الفترة المحددة.</p></div>
         {% if valid %}<a class="ar-btn ar-primary" href="{% url 'dashboard:reports_export' %}{% if query_params %}?{{ query_params }}{% endif %}"><i class="bi bi-download"></i> تصدير CSV</a>{% endif %}
@@ -42,4 +44,6 @@
     </div>
     {% else %}<p class="ar-muted">صحح الفترة الزمنية لعرض بيانات النشاط.</p>{% endif %}
 </section>
+
+</div>
 {% endblock %}

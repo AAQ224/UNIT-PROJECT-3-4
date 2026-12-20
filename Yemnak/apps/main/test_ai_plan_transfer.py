@@ -117,3 +117,16 @@ class AIPlanTransferTests(TestCase):
     def test_get_does_not_create_event(self):
         self.assertEqual(self.client.get(self.url).status_code, 405)
         self.assertFalse(Event.objects.exists())
+
+    @patch("apps.main.gemini_client.configured", return_value=False)
+    def test_picker_uses_signed_catalog_choices(self, configured):
+        response = self.client.post(reverse("main:ai_planner"), {
+            "event_type": "graduation", "date": self.day.isoformat(), "guests": 50,
+            "budget": "500", "venue": "private", "hours": 4,
+        })
+        self.assertContains(response, 'id="ai-dialog-photography"')
+        self.assertContains(response, 'name="choice_photography"')
+        self.assertContains(response, f'data-ai-select="{self.alt.pk}"')
+        self.assertContains(response, 'data-ai-dialog-remaining')
+        self.assertContains(response, 'data-ai-select=""')
+        self.assertContains(response, 'name="quote"')

@@ -10,8 +10,8 @@
             <h1><i class="bi bi-stars"></i> مساعد يمناك الذكي</h1>
             <p>خطط مناسبتك في الرياض بخدمات حقيقية تناسب تاريخك وميزانيتك.</p>
         </header>
-        <div class="ym-ai-layout">
-            <form method="post" class="ym-ai-panel">
+        <div class="ym-ai-layout" data-ym-region="ai-plan">
+            <form method="post" class="ym-ai-panel" data-ym-post>
                 {% csrf_token %}
                 <h2>تفاصيل المناسبة</h2>
                 {{ form.non_field_errors }}
@@ -42,14 +42,9 @@
                         <input type="hidden" name="quote" value="{{ quote }}">
                         {% for group in groups %}
                         <div class="ym-ai-option-picker">
-                            <label for="choice-{{ group.need }}">{{ group.label }}</label>
+                            <h3 class="ym-ai-need-title">{{ group.label }}</h3>
                             {% if group.options %}
-                            <select id="choice-{{ group.need }}" name="choice_{{ group.need }}" data-ai-choice {% if group.need == 'venue' %}required data-ai-venue{% endif %}>
-                                <option value="" data-cents="0">{% if group.need == 'venue' %}اختر موقع المناسبة{% else %}بدون هذه الخدمة{% endif %}</option>
-                                {% for item in group.options %}
-                                <option value="{{ item.service.pk }}" data-cents="{{ item.cents|floatformat:'0u' }}" {% if item.service.pk == group.selected_id %}selected{% endif %}>{{ item.service.name }} — {{ item.formatted_total }} ر.س ({{ item.quantity }} × {{ item.service.get_pricing_unit_display }})</option>
-                                {% endfor %}
-                            </select>
+                            {% include "main/partials/ai_service_picker.html" %}
                             {% else %}
                             <p class="ym-ai-muted">لا توجد خيارات مناسبة في الخطة الحالية.</p>
                             {% if group.need == 'venue' %}<input type="hidden" data-ai-missing-venue value="1">{% endif %}

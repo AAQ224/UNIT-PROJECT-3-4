@@ -261,8 +261,24 @@ def get_event_cost_summary(*, actor, event):
     unavailable = []
     total = Decimal("0.00")
 
+    booked = {}
+    if event.coordinated_booking:
+        from apps.bookings.models import Booking
+        booked = {b.service_id: b for b in event.bookings.filter(
+            status__in=[Booking.Status.PENDING, Booking.Status.CONFIRMED, Booking.Status.COMPLETED]
+        )}
+
     for selection in selections:
         service = selection.service
+        snapshot = booked.get(service.pk)
+        if snapshot is not None:
+            items.append(CostItem(
+                selection=selection, service=service, pricing_unit=snapshot.pricing_unit,
+                quantity=snapshot.quantity, unit_price=snapshot.unit_price,
+                total_price=snapshot.total_price, is_eligible=True, reason="",
+            ))
+            total += snapshot.total_price
+            continue
         eligible = True
         reason = ""
 
@@ -322,3 +338,27 @@ def get_event_cost_summary(*, actor, event):
         unavailable_services=unavailable,
         requires_price_confirmation=is_over,
     )
+
+def replace_rejected_venue(*, actor, event, service, quantity=1):
+    """Replace a failed venue only, atomically retaining all other selections."""
+    from apps.bookings.models import Booking
+    def operation():
+        customer = _get_current_customer(actor)
+        current = _get_owned_event(actor=customer, event_id=event.pk)
+        if not current.coordinated_booking or current.venue_choice != "platform":
+            raise ValidationError("اختر موقع المناسبة أولاً.")
+        old = current.selected_services.filter(service__category__slug__in=VENUE_SLUGS).first()
+        if old is None or old.service_id == service.pk:
+            raise ValidationError("اختر قاعة بديلة مختلفة.")
+        last = current.bookings.filter(service_id=old.service_id).order_by("-pk").first()
+        if last is None or last.status not in (Booking.Status.REJECTED, Booking.Status.CANCELLED):
+            raise ValidationError("الاستبدال متاح بعد رفض أو إلغاء طلب القاعة.")
+        if current.bookings.filter(status__in=[Booking.Status.PENDING, Booking.Status.CONFIRMED, Booking.Status.COMPLETED]).exists():
+            raise ValidationError("توجد حجوزات مرتبطة بالموقع؛ راجعها أولاً.")
+        current_service = _get_public_service(service)
+        if not is_venue_category(current_service.category):
+            raise ValidationError("اختر قاعة أو استراحة.")
+        # A failed addition rolls back deletion of the old selection.
+        old.delete()
+        return add_event_service(actor=customer, event=current, service=current_service, quantity=quantity)
+    return run_write_transaction(operation)

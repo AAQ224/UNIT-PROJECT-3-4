@@ -3,6 +3,8 @@
 {% block title %}إدارة الحجوزات | يمناك{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'dashboard/css/reviews.css' %}"><link rel="stylesheet" href="{% static 'dashboard/css/bookings.css' %}">{% endblock %}
 {% block content %}
+<div data-ym-region="admin-bookings" data-ym-get>
+
 <section class="ar-page ab-page">
     <header class="ar-header"><div><h1>إدارة الحجوزات</h1><p>متابعة طلبات الحجز وحالاتها في المنصة.</p></div></header>
     <div class="ar-stats ab-stats">
@@ -32,4 +34,6 @@
         {% include "dashboard/components/pagination.html" %}
     </div>
 </section>
+
+</div>
 {% endblock %}

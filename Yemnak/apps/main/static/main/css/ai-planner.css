@@ -35,3 +35,42 @@
 .ym-ai-submit:disabled { opacity:.55; cursor:not-allowed; }
 .ym-ai-over { color:#c65b52; }
 .ym-ai-panel h3 { margin-top: 22px; }
+
+.ym-ai-panel .ym-ai-need-title {font-size:.96rem;margin:0 0 10px;}
+.ym-ai-picked {display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--surface);}
+.ym-ai-picked-media {width:74px;height:66px;flex:none;display:grid;place-items:center;background:var(--surface-secondary);color:var(--accent);border-radius:9px;overflow:hidden;font-size:1.45rem;}
+.ym-ai-picked-media img,.ym-ai-card-media img {width:100%;height:100%;object-fit:cover;display:block;}
+.ym-ai-picked-details {display:grid;gap:2px;flex:1;min-width:0;overflow-wrap:anywhere;}
+.ym-ai-picked-details span {font-size:.82rem;color:var(--text-muted);}
+.ym-ai-picked-details [data-ai-picked-price] {font-weight:700;color:var(--text);}
+.ym-ai-change,.ym-ai-close,.ym-ai-remove,.ym-ai-select-card {font:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:9px;padding:9px 12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:600;}
+.ym-ai-change {white-space:nowrap;}
+.ym-ai-change:hover,.ym-ai-close:hover,.ym-ai-remove:hover {border-color:var(--accent);background:var(--surface-secondary);}
+.ym-ai-dialog:not([open]) {display:none;}
+.ym-ai-dialog {position:fixed;inset:0;margin:auto;padding:0;width:min(900px,calc(100% - 32px));max-height:min(88dvh,820px);max-width:none;overflow:auto;border:1px solid var(--border);border-radius:20px;background:var(--surface);color:var(--text);box-shadow:0 24px 90px #0006;overscroll-behavior:contain;}
+.ym-ai-dialog::backdrop {background:rgba(5,18,13,.68);backdrop-filter:blur(3px);}
+html:has(.ym-ai-dialog[open]) {overflow:hidden;scrollbar-gutter:stable;}
+.ym-ai-dialog-shell {padding:22px;}
+.ym-ai-dialog-head {display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px;}
+.ym-ai-dialog-head h2 {margin:0;font-size:1.5rem;}
+.ym-ai-dialog-head p {margin:4px 0;color:var(--text-muted);font-size:.9rem;}
+.ym-ai-close {width:40px;height:40px;flex:none;}
+.ym-ai-dialog-budget {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 15px;margin-bottom:16px;background:var(--surface-secondary);border-radius:10px;font-size:.87rem;}
+.ym-ai-dialog-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;}
+.ym-ai-alternative {display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--border);border-radius:14px;background:var(--surface);}
+.ym-ai-alternative.is-selected {border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);}
+.ym-ai-card-media {height:146px;position:relative;display:grid;place-items:center;background:var(--surface-secondary);color:var(--accent);font-size:2rem;overflow:hidden;}
+.ym-ai-original {position:absolute;top:10px;inset-inline-start:10px;background:#173e35;color:white;padding:4px 8px;font-size:.73rem;border-radius:6px;}
+.ym-ai-card-body {display:flex;flex-direction:column;gap:6px;padding:14px;flex:1;}
+.ym-ai-card-body h3 {margin:0;font-size:1rem;line-height:1.45;overflow-wrap:anywhere;}
+.ym-ai-card-provider,.ym-ai-card-description,.ym-ai-card-capacity,.ym-ai-card-delta,.ym-ai-card-price small {font-size:.82rem;color:var(--text-muted);margin:0;overflow-wrap:anywhere;}
+.ym-ai-card-description {line-height:1.6;}
+.ym-ai-card-price {margin-top:auto;padding-top:11px;display:grid;gap:3px;}
+.ym-ai-card-price strong {font-size:1.13rem;}
+.ym-ai-card-delta.ym-ai-over {color:var(--danger);}
+.ym-ai-select-card {background:#173e35;color:white;border-color:#173e35;margin-top:5px;width:100%;}
+.ym-ai-alternative.is-selected .ym-ai-select-card {background:var(--surface-secondary);color:var(--text);border-color:var(--accent);}
+.ym-ai-dialog-foot {display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:20px;}
+.ym-ai-remove {color:var(--danger);}
+.ym-ai-dialog button:focus-visible,.ym-ai-change:focus-visible {outline:2px solid var(--accent);outline-offset:2px;}
+@media(max-width:520px){.ym-ai-picked {flex-wrap:wrap;}.ym-ai-picked .ym-ai-change {width:100%;}.ym-ai-dialog {width:calc(100% - 18px);max-height:92dvh;}.ym-ai-dialog-shell {padding:14px;}.ym-ai-dialog-budget {flex-wrap:wrap;}.ym-ai-dialog-grid {grid-template-columns:1fr;}.ym-ai-card-media {height:165px;}}

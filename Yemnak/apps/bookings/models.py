@@ -1,3 +1,5 @@
+import uuid
+
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
@@ -120,3 +122,38 @@ class Booking(models.Model):
 
     def __str__(self):
         return f"{self.service_name} - {self.get_status_display()}"
+
+class EventDemoPayment(models.Model):
+    """One simulated checkout covering a set of accepted bookings."""
+    event = models.ForeignKey(Event, on_delete=models.PROTECT, related_name="demo_payments")
+    event_title = models.CharField(max_length=150)
+    event_date = models.DateField()
+    amount = models.DecimalField(max_digits=20, decimal_places=2)
+    reference = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(amount__gte=0), name="event_demo_payment_amount_gte_0"),
+        ]
+
+
+class DemoPayment(models.Model):
+    """An immutable-by-workflow receipt for simulated money only."""
+    booking = models.OneToOneField(
+        Booking, on_delete=models.PROTECT, related_name="demo_payment",
+    )
+    event_payment = models.ForeignKey(
+        EventDemoPayment, on_delete=models.PROTECT, null=True, blank=True, related_name="lines",
+    )
+    amount = models.DecimalField(max_digits=16, decimal_places=2)
+    reference = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(amount__gte=0), name="demo_payment_amount_gte_0"),
+        ]
+
+    def __str__(self):
+        return f"Demo payment #{self.booking_id}"

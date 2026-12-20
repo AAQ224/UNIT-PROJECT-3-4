@@ -30,6 +30,25 @@
 </td></tr></table>
 {% endfor %}
 {% if actions %}<p style="font-size:13px;line-height:1.8;margin:0 0 18px">الرابط خاص بالمستلم وصالح لمدة 24 ساعة ما دام الطلب بانتظار الموافقة. لا تشارك الرسالة مع الآخرين.</p>{% endif %}
+{% if coordination %}
+<h2 style="font-size:18px">{{ coordination.title }}</h2>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="8" style="border:1px solid #c5a46b;margin-bottom:18px">
+{% for row in coordination.rows %}<tr><td>{{ row.name }}</td><td align="left" style="color:{% if row.state == 'rejected' or row.state == 'cancelled' %}#963c3c{% elif row.state == 'confirmed' or row.state == 'completed' %}#163d33{% else %}#78603c{% endif %}">{{ row.label }}</td></tr>{% endfor %}
+</table>
+{% if coordination.venue_pending %}<p>بانتظار موافقة القاعة قبل إرسال الخدمات الأخرى.</p>{% endif %}
+{% if coordination.venue_failed %}<p>تعذر حجز القاعة، اختر بديلًا أو أضف موقعًا خاصًا.</p>
+{% if coordination.services_url %}<p><a href="{{ coordination.services_url }}" style="color:#163d33;font-weight:bold">اختيار قاعة بديلة</a></p>{% endif %}
+{% if coordination.location_url %}<p><a href="{{ coordination.location_url }}" style="color:#163d33;font-weight:bold">استخدام موقع خاص</a></p>{% endif %}{% endif %}
+{% if coordination.review_url %}<p><a href="{{ coordination.review_url }}" style="color:#163d33;font-weight:bold">مراجعة الطلبات المتبقية</a></p>{% endif %}
+{% if coordination.event_url %}<table role="presentation" cellspacing="0" cellpadding="0"><tr><td style="background:#163d33;border-radius:8px;padding:12px 24px"><a href="{{ coordination.event_url }}" style="color:#ffffff;text-decoration:none;font-weight:bold">متابعة المناسبة</a></td></tr></table>{% endif %}
+{% endif %}
+{% if payment_url %}
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-bottom:12px">
+<tr><td align="center" style="background:#163d33;border-radius:8px;padding:13px">
+<a href="{{ payment_url }}" style="color:#ffffff;text-decoration:none;font-weight:bold;display:block">{% if coordination %}الدفع التجريبي للمناسبة{% else %}الدفع التجريبي{% endif %}</a>
+</td></tr></table>
+<p style="font-size:13px">محاكاة فقط، لا خصم حقيقي. يتطلب الدخول بحساب صاحب الحجز.</p>
+{% endif %}
 {% if target_url %}
 <table role="presentation" cellspacing="0" cellpadding="0"><tr><td style="background:#163d33;border-radius:8px;padding:12px 24px"><a href="{{ target_url }}" style="color:#ffffff;text-decoration:none;font-weight:bold">عرض التفاصيل في يمناك</a></td></tr></table>
 {% endif %}

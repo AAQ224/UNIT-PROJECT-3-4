@@ -23,6 +23,7 @@
                 <div><dt>الكمية</dt><dd>{{ booking.quantity }}</dd></div>
                 <div><dt>إجمالي الحجز</dt><dd><strong>{{ booking.total_price|floatformat:"2u" }} ر.س</strong></dd></div>
             </dl>
+            {% include "bookings/partials/demo_payment_status.html" %}
             {% if booking.cancellation_terms %}<h2>شروط الإلغاء</h2><p class="ar-comment">{{ booking.cancellation_terms }}</p>{% endif %}
         </section>
         <section class="ar-card">

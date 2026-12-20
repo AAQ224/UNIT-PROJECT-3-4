@@ -1083,3 +1083,8 @@
 .home-hero::after {
     display: none;
 }
+/* Make the primary planner action clear and reduce excess motion. */
+.ai-banner .ym-ai-home-button{background:#d4b67f;color:#173e35;border:1px solid #d4b67f;display:inline-flex;align-items:center;justify-content:center;margin-top:16px;padding:12px 22px;font-weight:700;border-radius:12px}
+.ai-banner .ym-ai-home-button:hover,.ai-banner .ym-ai-home-button:focus-visible{background:#e3c991;color:#173e35}
+.ai-banner-icon{animation:none}
+.ai-banner{padding:clamp(24px,4vw,52px)}

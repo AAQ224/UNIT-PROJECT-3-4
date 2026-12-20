@@ -112,7 +112,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         }, { rootMargin: "-45% 0px -50% 0px" });
 
-        document.querySelectorAll("section[id]").forEach(section => {
+        sections.forEach((link, section) => {
             observer.observe(section);
         });
 

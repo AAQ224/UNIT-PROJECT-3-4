@@ -3,6 +3,7 @@ from django.core.exceptions import ValidationError
 from django.db.models import Sum
 
 from .models import Booking
+from apps.events.category_mapping import VENUE_SLUGS
 
 from .exceptions import PriceChangedError
 from .services import build_price_snapshot, build_venue_snapshot, validate_review_scope
@@ -22,6 +23,26 @@ def build_review_payload(
             raise ValidationError("اختيار الخدمة غير صالح.")
         validate_review_scope(event=event, service_ids=service_ids)
         selections = selections.filter(service_id__in=service_ids)
+    venue_first = False
+    if event.coordinated_booking:
+        active = event.bookings.filter(status__in=[
+            Booking.Status.PENDING, Booking.Status.CONFIRMED, Booking.Status.COMPLETED,
+        ])
+        selections = selections.exclude(service_id__in=active.values("service_id"))
+        if event.venue_choice == "platform":
+            hall = event.selected_services.filter(service__category__slug__in=VENUE_SLUGS).first()
+            if hall is None:
+                raise ValidationError("اختر قاعة أولاً.")
+            hall_bookings = active.filter(service_id=hall.service_id)
+            if not hall_bookings.filter(status__in=[Booking.Status.CONFIRMED, Booking.Status.COMPLETED]).exists():
+                if hall_bookings.exists():
+                    raise ValidationError("ننتظر موافقة القاعة. لن تُرسل الخدمات الأخرى قبل اعتماد الموقع.")
+                if event.bookings.filter(service_id=hall.service_id, status__in=[
+                    Booking.Status.REJECTED, Booking.Status.CANCELLED,
+                ]).exists():
+                    raise ValidationError("اختر قاعة بديلة أو حدد موقعاً خاصاً قبل إرسال الطلبات.")
+                venue_first = True
+                selections = selections.filter(service_id=hall.service_id)
     items = []
     total = 0
     for selection in selections:
@@ -45,10 +66,10 @@ def build_review_payload(
     venue = build_venue_snapshot(event=event)
     budget = event.budget
     already_booked = 0
-    if service_ids is not None:
+    if service_ids is not None or event.coordinated_booking:
         already_booked = event.bookings.filter(
             status__in=[Booking.Status.PENDING, Booking.Status.CONFIRMED, Booking.Status.COMPLETED],
-        ).exclude(service_id__in=service_ids).aggregate(total=Sum("total_price"))["total"] or 0
+        ).exclude(service_id__in=[item["service_id"] for item in items]).aggregate(total=Sum("total_price"))["total"] or 0
     is_over_budget = budget is not None and total + already_booked > budget
     return {
         "submission_id": str(submission_id),
@@ -64,6 +85,7 @@ def build_review_payload(
         "is_over_budget": is_over_budget,
         "over_budget_acknowledged": bool(over_budget_acknowledged),
         **({"service_ids": service_ids, "already_booked": str(already_booked)} if service_ids is not None else {}),
+        **({"coordinated": True, "venue_first": venue_first, "already_booked": str(already_booked)} if event.coordinated_booking else {}),
     }
 
 

@@ -23,7 +23,7 @@
                 الخدمات
             </a>
 
-            <a href="/#ai-planner">
+            <a href="{% url 'main:ai_planner' %}"{% if request.resolver_match.view_name == 'main:ai_planner' %} class="is-active" aria-current="page"{% endif %}>
 
                 <i class="bi bi-stars"></i>
 

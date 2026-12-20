@@ -69,6 +69,21 @@
         </div>
         {% endif %}
 
+        {% if booking.demo_payment %}
+        <div class="journey-section">
+            <h3>الدفع التجريبي</h3>
+            <p>تم تسجيل المحاكاة بمبلغ {{ booking.demo_payment.amount|floatformat:"2u" }} ر.س. لم يتم خصم مبلغ حقيقي.</p>
+            {% if booking.demo_payment.event_payment_id %}<a class="btn btn-outline" href="{% url 'bookings:event_payment_receipt' booking.demo_payment.event_payment_id %}">طباعة فاتورة المناسبة</a>{% else %}<a class="btn btn-outline" href="{% url 'bookings:demo_payment' booking.pk %}">عرض الإيصال التجريبي</a>{% endif %}
+        </div>
+        {% elif booking.event.coordinated_booking %}
+        <div class="journey-section"><h3>متابعة المناسبة</h3><p>الدفع للمناسبة المتكاملة بعد اكتمال الموافقات.</p><a class="btn btn-outline" href="{% url 'events:event_detail' booking.event.pk %}">متابعة المناسبة</a></div>
+        {% elif booking.status == "confirmed" %}
+        <div class="journey-section">
+            <h3>الدفع التجريبي</h3>
+            <p>وافق المزود على الحجز. يمكنك محاكاة الدفع دون خصم أي مبلغ حقيقي.</p>
+            <a class="btn btn-primary" href="{% url 'bookings:demo_payment' booking.pk %}">محاكاة الدفع</a>
+        </div>
+        {% endif %}
         {% if can_cancel %}
         <div class="journey-section">
             <h3>إلغاء الحجز</h3>

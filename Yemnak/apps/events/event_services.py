@@ -8,6 +8,7 @@ from apps.bookings.selectors import has_open_event_bookings
 from apps.bookings.services import run_write_transaction
 
 from .forms import PROTECTED_FIELDS, PROTECTED_MESSAGE
+from .category_mapping import VENUE_SLUGS
 from .models import Event
 from .needs import ensure_event_needs
 
@@ -252,6 +253,13 @@ def _save_event_update(*, actor, event_id, form):
         raise ValidationError(
             "التاريخ لازم يكون اليوم أو بعده."
         )
+
+    if event.coordinated_booking and any(field in changes for field in LOCATION_FIELDS):
+        if event.bookings.filter(status__in=["pending", "confirmed", "completed"]).exists():
+            raise ValidationError(PROTECTED_MESSAGE)
+        if changes.get("venue_choice", event.venue_choice) != "platform":
+            event.selected_services.filter(service__category__slug__in=VENUE_SLUGS).delete()
+            event.needs.filter(category="venue").update(status="prepared" if changes.get("venue_choice", event.venue_choice) == "private" else "pending")
 
     changed_fields = []
 
