@@ -18,18 +18,13 @@
             <p>تابع حالة طلباتك مع المزودين.</p>
         </div>
 
-        <form method="get" class="journey-inline">
-            <label for="status">الحالة</label>
-            <select name="status" id="status">
-                <option value="">الكل</option>
-                {% for value, label in statuses %}
-                <option value="{{ value }}" {% if value == current_status %}selected{% endif %}>
-                    {{ label }}
-                </option>
-                {% endfor %}
-            </select>
-            <button type="submit" class="btn btn-outline">تصفية</button>
-        </form>
+        <div class="booking-filters">
+            <a class="booking-chip {% if not current_status %}is-active{% endif %}" href="?">الكل</a>
+            {% for value, label in statuses %}
+            <a class="booking-chip {% if value == current_status %}is-active{% endif %}" href="?status={{ value }}">{{ label }}</a>
+            {% endfor %}
+            <span class="booking-count">عدد الطلبات: {{ bookings|length }}</span>
+        </div>
 
         {% if bookings %}
         <div class="booking-list">
@@ -60,7 +55,13 @@
             {% endfor %}
         </div>
         {% else %}
-        <p class="field-help">ما عندك حجوزات حالياً.</p>
+        <div class="booking-list">
+            <article class="booking-card booking-card-empty">
+                <h3>ما عندك حجوزات في هذي الحالة</h3>
+                <p>ابدأ بتصفح الخدمات واطلب اللي يناسب مناسبتك.</p>
+                <a class="btn btn-primary" href="/services/">تصفح الخدمات</a>
+            </article>
+        </div>
         {% endif %}
 
     </div>
