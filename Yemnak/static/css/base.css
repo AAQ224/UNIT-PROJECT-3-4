@@ -102,17 +102,17 @@ p {
 }
 
 .btn-primary {
-    background: #173e35;
+    background: #0b1f3a;
     color: #ffffff;
 }
 
 .btn-primary:hover {
-    background: #215448;
+    background: #12305a;
 }
 
 .btn-gold {
     background: var(--accent);
-    color: #173e35;
+    color: #0b1f3a;
 }
 
 .btn-gold:hover {
@@ -200,7 +200,7 @@ p {
 /* Footer */
 
 .footer {
-    background: #173e35;
+    background: #0b1f3a;
     color: #ffffff;
     padding-block: 60px 20px;
 }
@@ -698,7 +698,7 @@ p {
 .back-to-top:hover {
     transform: translateY(-4px);
     background: #bd9b60;
-    color: #173e35;
+    color: #0b1f3a;
 }
 
 @keyframes heartBeat {

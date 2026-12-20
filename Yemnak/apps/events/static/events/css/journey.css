@@ -349,7 +349,7 @@ ul.journey-selected {
 .ym-event-payment-summary .btn{margin:0.35rem 0;max-width:100%;white-space:normal}
 
 /* More compact planning step without changing submitted fields. */
-.ym-mode-ai{background:#173e35;color:#fff;border-color:#b99a62}
+.ym-mode-ai{background:#0b1f3a;color:#fff;border-color:#b99a62}
 .ym-mode-ai small{color:#d6e2dc}
 .ym-mode-ai>i:first-child{color:#d4b67f}
 .ym-journey.section{padding-block:clamp(24px,4vw,52px)}
@@ -357,3 +357,26 @@ ul.journey-selected {
 .ym-journey-heading{margin:16px 0 20px}
 .ym-journey .journey-available .journey-inline{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .ym-journey .journey-available .journey-inline input[type="number"]{max-width:100px}
+
+
+
+.ym-journey .journey-available li > span {
+    display: block;
+    line-height: 1.7;
+}
+
+.ym-service-link {
+    line-height: 1.6;
+}
+
+.ym-service-link strong {
+    display: block;
+    margin-top: 6px;
+    font-size: 1.05rem;
+    line-height: 1.5;
+}
+
+.ym-service-link img,
+.ym-service-placeholder {
+    margin-bottom: 10px;
+}

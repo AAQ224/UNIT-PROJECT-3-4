@@ -60,7 +60,7 @@ html:has(.ym-ai-dialog[open]) {overflow:hidden;scrollbar-gutter:stable;}
 .ym-ai-alternative {display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--border);border-radius:14px;background:var(--surface);}
 .ym-ai-alternative.is-selected {border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);}
 .ym-ai-card-media {height:146px;position:relative;display:grid;place-items:center;background:var(--surface-secondary);color:var(--accent);font-size:2rem;overflow:hidden;}
-.ym-ai-original {position:absolute;top:10px;inset-inline-start:10px;background:#173e35;color:white;padding:4px 8px;font-size:.73rem;border-radius:6px;}
+.ym-ai-original {position:absolute;top:10px;inset-inline-start:10px;background:#0b1f3a;color:white;padding:4px 8px;font-size:.73rem;border-radius:6px;}
 .ym-ai-card-body {display:flex;flex-direction:column;gap:6px;padding:14px;flex:1;}
 .ym-ai-card-body h3 {margin:0;font-size:1rem;line-height:1.45;overflow-wrap:anywhere;}
 .ym-ai-card-provider,.ym-ai-card-description,.ym-ai-card-capacity,.ym-ai-card-delta,.ym-ai-card-price small {font-size:.82rem;color:var(--text-muted);margin:0;overflow-wrap:anywhere;}
@@ -68,7 +68,7 @@ html:has(.ym-ai-dialog[open]) {overflow:hidden;scrollbar-gutter:stable;}
 .ym-ai-card-price {margin-top:auto;padding-top:11px;display:grid;gap:3px;}
 .ym-ai-card-price strong {font-size:1.13rem;}
 .ym-ai-card-delta.ym-ai-over {color:var(--danger);}
-.ym-ai-select-card {background:#173e35;color:white;border-color:#173e35;margin-top:5px;width:100%;}
+.ym-ai-select-card {background:#0b1f3a;color:white;border-color:#0b1f3a;margin-top:5px;width:100%;}
 .ym-ai-alternative.is-selected .ym-ai-select-card {background:var(--surface-secondary);color:var(--text);border-color:var(--accent);}
 .ym-ai-dialog-foot {display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:20px;}
 .ym-ai-remove {color:var(--danger);}
