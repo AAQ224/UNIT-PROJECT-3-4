@@ -1,6 +1,9 @@
 document.documentElement.classList.add("js-reveal");
 
 const revealItems = document.querySelectorAll(".reveal");
+if (window.location.hash) {
+    revealItems.forEach(item => item.classList.add("is-visible"));
+}
 
 if ("IntersectionObserver" in window) {
     const observer = new IntersectionObserver(

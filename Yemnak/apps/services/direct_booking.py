@@ -192,6 +192,7 @@ def prepare_direct_booking(*, actor, service_id, day, data, venue_id=None, venue
                 owner=customer, title=data["title"], event_type=data["event_type"],
                 date=day, city=booking_city(service), guests_count=data["guests_count"],
                 venue_choice=choice,
+                coordinated_booking=(choice == "platform" and not is_venue),
                 location=data.get("location", "") if choice == "private" else "",
                 location_maps_url=data.get("location_maps_url", "") if choice == "private" else "",
             )

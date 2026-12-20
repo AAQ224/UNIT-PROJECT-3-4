@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}الدفع الموحد | يمناك{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'bookings/css/demo-payment.css' %}">{% endblock %}
+{% block content %}
+<section class="ym-pay container">
+<article class="ym-pay-card ym-event-pay-card">
+<header class="ym-pay-header"><span class="ym-pay-label">محاكاة فقط · لا خصم حقيقي</span><h1>دفع المناسبة</h1><p>{{ event.title }} · {{ event.date|date:"Y/m/d" }}</p></header>
+<dl class="ym-pay-details">
+{% for booking in payment.bookings %}<div><dt>{{ booking.service_name }}<small class="ym-pay-line-note">{{ booking.provider_name }} · {{ booking.get_status_display }}{% if booking.demo_payment %} · تمت المحاكاة{% endif %}</small></dt><dd>{{ booking.total_price|floatformat:"2u" }} ر.س</dd></div>{% empty %}<div><dt>لا توجد حجوزات نشطة.</dt></div>{% endfor %}
+<div><dt>إجمالي الحجوزات النشطة</dt><dd>{{ payment.total|floatformat:"2u" }} ر.س</dd></div>
+{% if payment.paid %}<div><dt>تمت محاكاته سابقًا</dt><dd>{{ payment.paid|floatformat:"2u" }} ر.س</dd></div>{% endif %}
+</dl>
+<div class="ym-pay-total"><span>المبلغ المتبقي للمحاكاة</span><strong>{{ payment.amount|floatformat:"2u" }} ر.س</strong></div>
+{% if payment.can_pay %}
+<p class="ym-pay-alert">كل الطلبات مقبولة. هذه محاكاة لا تتطلب بيانات بطاقة أو تحصيل أموال حقيقية.</p>
+<form method="post">{% csrf_token %}<input type="hidden" name="token" value="{{ token }}"><button class="btn btn-primary ym-pay-button" type="submit">تأكيد محاكاة الدفع الموحد</button></form>
+{% elif payment.ready %}<p class="ym-pay-result">تمت محاكاة دفع جميع الحجوزات النشطة.</p>
+{% else %}<p class="ym-pay-alert">الدفع غير متاح الآن. راجع حجوزاتك وانتظر قبول جميع الخدمات المختارة.</p>{% endif %}
+{% for receipt in receipts %}<a class="btn btn-outline ym-pay-button" href="{% url 'bookings:event_payment_receipt' receipt.pk %}"><i class="bi bi-printer"></i> إيصال {{ receipt.created_at|date:"Y/m/d H:i" }} · {{ receipt.amount|floatformat:"2u" }} ر.س</a>{% endfor %}
+<a class="btn btn-outline ym-pay-button" href="{% url 'events:event_detail' event.pk %}">العودة للمناسبة</a>
+</article></section>
+{% endblock %}

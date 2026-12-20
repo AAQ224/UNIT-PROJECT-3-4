@@ -73,7 +73,7 @@ def _absolute_url(path):
     return base.rstrip("/") + path
 
 
-def _deliver(*, recipient, title, message, kind, target_url="", booking=None, actions=()):
+def _deliver(*, recipient, title, message, kind, target_url="", booking=None, actions=(), payment_url="", coordination=None):
     recipient = _valid_address(recipient)
     if not _permitted(recipient):
         raise EmailDeliveryError("البريد غير موجود ضمن عناوين التجربة المسموحة.")
@@ -99,6 +99,8 @@ def _deliver(*, recipient, title, message, kind, target_url="", booking=None, ac
             "target_url": _absolute_url(target_url),
             "booking": booking,
             "actions": actions,
+            "payment_url": payment_url,
+            "coordination": coordination,
         }
         plain = f"يمناك | {title}\n\n{message}"
         if context["target_url"]:
@@ -114,6 +116,15 @@ def _deliver(*, recipient, title, message, kind, target_url="", booking=None, ac
             plain += f"\n\n{item['label']}: {item['url']}"
         if actions:
             plain += "\nالرابط خاص بالمستلم وصالح لمدة 24 ساعة ما دام الطلب بانتظار الموافقة."
+        if coordination:
+            plain += "\n\n" + coordination["title"]
+            for row in coordination["rows"]:
+                plain += "\n" + row["name"] + ": " + row["label"]
+            for label, key in (("متابعة المناسبة", "event_url"), ("اختيار قاعة بديلة", "services_url"), ("استخدام موقع خاص", "location_url"), ("مراجعة الطلبات المتبقية", "review_url")):
+                if coordination.get(key):
+                    plain += "\n" + label + ": " + coordination[key]
+        if payment_url:
+            plain += "\n\nالدفع التجريبي (لا خصم حقيقي): " + payment_url
         plain += "\n\nهذه رسالة آلية من منصة يمناك."
         mail.set_content(plain)
         mail.add_alternative(render_to_string(
@@ -150,7 +161,17 @@ def _send_notification(notification):
     if not user.is_active or not _permitted(recipient):
         return
     try:
+        from apps.bookings.demo_payment import checkout_path_for_notification
         from .email_actions import links_for_notification
+        from apps.events.coordination import coordination_email
+        coordination = coordination_email(notification)
+        if coordination:
+            coordination["event_url"] = _absolute_url(coordination["event_path"])
+            if coordination["venue_failed"]:
+                coordination["services_url"] = _absolute_url(coordination["services_path"])
+                coordination["location_url"] = _absolute_url(coordination["location_path"])
+            if coordination["can_review"]:
+                coordination["review_url"] = _absolute_url(coordination["review_path"])
         booking, links = links_for_notification(notification)
         actions = []
         for link in links:
@@ -165,6 +186,8 @@ def _send_notification(notification):
             target_url=notification.target_url,
             booking=booking,
             actions=actions,
+            payment_url=_absolute_url(checkout_path_for_notification(notification)),
+            coordination=coordination,
         )
     except EmailDeliveryError:
         logger.warning("Yemnak email delivery failed for notification %s", notification.pk)

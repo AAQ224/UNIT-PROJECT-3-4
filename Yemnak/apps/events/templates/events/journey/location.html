@@ -1,98 +1,47 @@
 {% extends "base.html" %}
-
 {% load static %}
-
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'events/css/journey.css' %}">
-{% endblock %}
-
+{% block extra_css %}<link rel="stylesheet" href="{% static 'events/css/journey.css' %}">{% endblock %}
 {% block title %}موقع المناسبة | يمناك{% endblock %}
-
 {% block content %}
-
-<section class="section">
-
+<section class="section ym-journey">
     <div class="container journey">
-
-        <div class="section-heading">
-
-            <span class="section-eyebrow">الخطوة 2 من 5</span>
-
-            <h2>موقع {{ event.title }}</h2>
-
-            <p>وين تبي تسوي مناسبتك؟ تقدر تغيّره لاحقاً.</p>
-
+        {% include "events/journey/partials/progress.html" with step=2 %}
+        <div class="ym-journey-heading">
+            <p>{{ event.title }}</p>
+            <h1>وين بتكون مناسبتك؟</h1>
         </div>
-
-        <form method="post" novalidate>
-
+        <form method="post" novalidate data-venue-form>
             {% csrf_token %}
-
-            <fieldset class="form-group">
-
-                <legend>{{ form.venue_choice.label }}</legend>
-
+            {{ form.non_field_errors }}
+            <fieldset class="ym-venue-choices">
+                <legend class="ym-visually-hidden">{{ form.venue_choice.label }}</legend>
                 {% for radio in form.venue_choice %}
-
-                    <label for="{{ radio.id_for_label }}">
-                        {{ radio.tag }}
-                        {{ radio.choice_label }}
-                    </label>
-
-                {% endfor %}
-
-                {% for error in form.venue_choice.errors %}
-                    <p class="field-error">{{ error }}</p>
-                {% endfor %}
-
-            </fieldset>
-
-            <div class="form-group">
-
-                <label for="{{ form.location.id_for_label }}">
-                    {{ form.location.label }}
+                <label class="ym-venue-option">
+                    {{ radio.tag }}
+                    <span class="ym-option-icon"><i class="bi {% if radio.data.value == 'platform' %}bi-buildings{% elif radio.data.value == 'private' %}bi-geo-alt{% else %}bi-calendar-clock{% endif %}"></i></span>
+                    <span><strong>{{ radio.choice_label }}</strong>
+                    <small>{% if radio.data.value == 'platform' %}اختر من القاعات والاستراحات عند تجهيز الخدمات.{% elif radio.data.value == 'private' %}استخدم مكانًا حجزته مسبقًا أو موقعك الخاص.{% else %}احفظ المناسبة وكمل تجهيزاتك لاحقًا.{% endif %}</small></span>
                 </label>
-
-                {{ form.location }}
-
-                <p class="field-help">{{ form.location.help_text }}</p>
-
-                {% for error in form.location.errors %}
-                    <p class="field-error">{{ error }}</p>
                 {% endfor %}
-
+                {{ form.venue_choice.errors }}
+            </fieldset>
+            <div data-venue-private class="ym-private-fields">
+                <div class="form-group">
+                    {{ form.location.label_tag }}{{ form.location }}{{ form.location.errors }}
+                </div>
+                <div class="form-group">
+                    {{ form.location_maps_url.label_tag }}{{ form.location_maps_url }}{{ form.location_maps_url.errors }}
+                    <p class="field-help">تقدر تضيف عنوانًا أو رابط خرائط قوقل. الموقع الخاص لا يظهر للعامة.</p>
+                </div>
             </div>
-
-            <div class="form-group">
-                <label for="{{ form.location_maps_url.id_for_label }}">رابط خرائط قوقل للموقع الخاص</label>
-                {{ form.location_maps_url }}
-                {% for error in form.location_maps_url.errors %}
-                    <p class="field-error">{{ error }}</p>
-                {% endfor %}
-                <p class="field-help">يُشارك الرابط مع المزودين المرتبطين بحجوزات المناسبة.</p>
-            </div>
-            {% for error in form.non_field_errors %}
-                <p class="field-error">{{ error }}</p>
-            {% endfor %}
-
+            <p data-venue-platform class="ym-context-note" hidden><i class="bi bi-info-circle"></i> بتختار القاعة المناسبة في خطوة الخدمات.</p>
+            <p data-venue-later class="ym-context-note" hidden><i class="bi bi-info-circle"></i> يمكنك تحديد المكان من صفحة المناسبة لاحقًا قبل إرسال الحجز.</p>
             <div class="journey-actions">
-
-                <button type="submit" class="btn btn-primary">
-                    حفظ والمتابعة
-                    <i class="bi bi-arrow-left"></i>
-                </button>
-
-                <a href="{% url 'events:journey_needs' event.pk %}"
-                   class="btn btn-outline">
-                    تخطي الآن
-                </a>
-
+                <button type="submit" class="btn btn-primary">حفظ والمتابعة <i class="bi bi-arrow-left"></i></button>
+                <a href="{% url 'events:event_detail' event.pk %}" class="btn btn-outline">العودة إلى المناسبة</a>
             </div>
-
         </form>
-
     </div>
-
 </section>
-
 {% endblock %}
+{% block extra_js %}<script src="{% static 'events/js/journey-experience.js' %}"></script>{% endblock %}

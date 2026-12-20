@@ -511,6 +511,16 @@ def _submit_event_bookings(
 
         notify_booking_created(booking)
 
+    if event.coordinated_booking and bookings:
+        from apps.notifications.services import create_notification
+        from apps.notifications.models import Notification
+        create_notification(
+            recipient=actor, title="تم إرسال طلبات المناسبة",
+            message="تم إرسال الطلبات التي راجعتها. تابع حالة كل خدمة من صفحة المناسبة.",
+            notification_type=Notification.Type.BOOKING,
+            url_name="events:event_detail", url_kwargs={"pk": event.pk},
+            deduplication_key=f"booking:{bookings[0].pk}:created",
+        )
     return bookings
 
 
@@ -661,6 +671,17 @@ def _confirm_booking(actor, booking_id):
 
     if booking.status != Booking.Status.PENDING:
         raise InvalidBookingTransition()
+
+    if (booking.event.coordinated_booking
+            and booking.event.venue_choice == "platform"
+            and booking.service.category.slug not in VENUE_SLUGS):
+        if not booking.event.bookings.filter(
+            service__category__slug__in=VENUE_SLUGS,
+            status__in=[Booking.Status.CONFIRMED, Booking.Status.COMPLETED],
+            venue_location=booking.venue_location,
+            venue_maps_url=booking.venue_maps_url,
+        ).exists():
+            raise ValidationError("يلزم اعتماد موقع القاعة قبل تأكيد الخدمة.")
 
     today = timezone.localdate()
 
@@ -914,6 +935,13 @@ def _cancel_booking(
         actor=actor,
         booking_id=booking_id,
     )
+
+    if (booking.event.coordinated_booking
+        and booking.service.category.slug in VENUE_SLUGS
+        and booking.event.bookings.exclude(service__category__slug__in=VENUE_SLUGS).filter(
+            status__in=[Booking.Status.PENDING, Booking.Status.CONFIRMED, Booking.Status.COMPLETED],
+        ).exists()):
+        raise ValidationError("لا يمكن إلغاء القاعة قبل معالجة الحجوزات المرتبطة بموقعها.")
 
     today = timezone.localdate()
     now = timezone.now()

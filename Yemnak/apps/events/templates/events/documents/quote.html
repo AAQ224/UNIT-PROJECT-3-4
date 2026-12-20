@@ -1,0 +1,13 @@
+{% extends "events/documents/print_base.html" %}
+{% block title %}عرض سعر | يمناك{% endblock %}
+{% block heading %}<h1>عرض سعر تقديري</h1><small>المناسبة #{{ event.pk }}</small>{% endblock %}
+{% block document %}
+<h2>{{ event.title }}</h2>{% if payload.venue_first %}<p>عرض سعر المرحلة الأولى: القاعة فقط. بقية الخدمات تراجع بعد الموافقة.</p>{% endif %}
+<dl><div><dt>التاريخ</dt><dd>{{ review_date|date:"Y/m/d" }}</dd></div><div><dt>المدينة</dt><dd>{{ payload.city }}</dd></div><div><dt>الضيوف</dt><dd>{{ payload.guests_count }}</dd></div><div><dt>المكان</dt><dd>{{ payload.venue.venue_name|default:payload.venue.venue_location }}</dd></div></dl>
+<table><thead><tr><th>الخدمة</th><th>المزود</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody>
+{% for item in items %}<tr><td>{{ item.service.name }}</td><td>{{ item.service.provider.business_name }}</td><td>{{ item.quantity }}</td><td>{{ item.unit_price|floatformat:"2u" }}</td><td>{{ item.total_price|floatformat:"2u" }}</td></tr>{% endfor %}
+</tbody></table>
+<div class="doc-total"><span>إجمالي الطلبات المراجعة</span><strong>{{ payload.total|floatformat:"2u" }} ر.س</strong></div>
+{% if payload.service_ids or payload.coordinated %}<p>الحجوزات النشطة الأخرى: {{ payload.already_booked|floatformat:"2u" }} ر.س (غير مشمولة في إجمالي هذا العرض).</p>{% endif %}
+{% endblock %}
+{% block disclaimer %}عرض تقديري وليس فاتورة. الأسعار والتوفر يخضعان للمراجعة عند إرسال الطلبات.{% endblock %}

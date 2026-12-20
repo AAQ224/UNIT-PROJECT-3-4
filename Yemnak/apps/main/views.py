@@ -1,4 +1,6 @@
-from django.shortcuts import render
+from django.shortcuts import redirect, render
+from django.templatetags.static import static
+from django.views.decorators.http import require_safe
 from .home_services import (
     HOME_CITIES,
     get_featured_services,
@@ -76,3 +78,7 @@ def index(request):
     }
 
     return render(request, "main/index.html", context)
+
+@require_safe
+def favicon(request):
+    return redirect(static("images/favicon.ico"))

@@ -1,71 +1,29 @@
 {% extends "base.html" %}
 {% load static %}
-
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'events/css/journey.css' %}">
-{% endblock %}
-
+{% block extra_css %}<link rel="stylesheet" href="{% static 'events/css/journey.css' %}">{% endblock %}
 {% block title %}تفاصيل المناسبة | يمناك{% endblock %}
-
 {% block content %}
-
-<section class="section">
-
+<section class="section ym-journey">
     <div class="container journey">
-
-        <div class="section-heading">
-
-            <span class="section-eyebrow">الخطوة 1 من 5</span>
-
-            <h2>تفاصيل {{ occasion_name }}</h2>
-
-            <p>عبّ المعلومات الأساسية وبنكمل معك بقية الخطوات.</p>
-
+        {% include "events/journey/partials/progress.html" with step=1 %}
+        <div class="ym-journey-heading"><h1>خلنا نرتب مناسبتك</h1><p>اختر طريقة التخطيط اللي تناسبك.</p></div>
+        <div class="ym-mode-grid">
+            <a class="ym-mode ym-mode-ai" href="{% url 'main:ai_planner' %}?occasion={{ occasion_slug|urlencode }}"><i class="bi bi-stars"></i><span><strong>خطط مع مساعد يمناك</strong><small>اقتراح خدمات حسب التاريخ والضيوف والميزانية.</small></span><i class="bi bi-arrow-left"></i></a>
+            <div class="ym-mode ym-mode-current"><i class="bi bi-sliders"></i><span><strong>خطط بنفسك</strong><small>اختر كل تفاصيل المناسبة بنفسك.</small></span><i class="bi bi-check-circle"></i></div>
         </div>
-
         <form method="post" novalidate>
-
             {% csrf_token %}
-
-            {% if form.non_field_errors %}
-                <div class="alert error">
-                    {{ form.non_field_errors }}
-                </div>
-            {% endif %}
-
+            {{ form.non_field_errors }}
+            <div class="ym-field-grid">
             {% for field in form %}
-
-                <div class="form-group">
-
-                    <label for="{{ field.id_for_label }}">
-                        {{ field.label }}
-                    </label>
-
-                    {{ field }}
-
-                    {% for error in field.errors %}
-                        <p class="field-error">{{ error }}</p>
-                    {% endfor %}
-
+                <div class="form-group {% if field.name == 'title' %}ym-field-wide{% endif %}">
+                    {{ field.label_tag }}{{ field }}{{ field.errors }}
+                    {% if field.name == 'budget' %}<p class="field-help">اختياري — يساعدك في متابعة تكلفة تجهيزاتك.</p>{% endif %}
                 </div>
-
             {% endfor %}
-
-            <div class="journey-actions">
-
-                <button type="submit" class="btn btn-primary">
-                    حفظ والمتابعة
-                    <i class="bi bi-arrow-left"></i>
-                </button>
-
-                <a href="/" class="btn btn-outline">إلغاء</a>
-
             </div>
-
+            <div class="journey-actions"><button type="submit" class="btn btn-primary">حفظ والمتابعة <i class="bi bi-arrow-left"></i></button><a href="/#occasions" class="btn btn-outline">اختيار مناسبة أخرى</a></div>
         </form>
-
     </div>
-
 </section>
-
 {% endblock %}

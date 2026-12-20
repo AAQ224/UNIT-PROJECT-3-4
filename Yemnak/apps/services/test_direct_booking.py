@@ -204,16 +204,23 @@ class DirectBookingTests(TestCase):
         event = Event.objects.get(owner=self.customer)
         self.assertRedirects(response, reverse("events:journey_review", args=[event.pk]))
         review = self.client.get(response.url)
-        self.assertEqual(len(review.context["payload"]["items"]), 2)
+        self.assertEqual([row["service_id"] for row in review.context["payload"]["items"]], [hall.pk])
         self.client.post(reverse("bookings:submit", args=[event.pk]), {
             "submission_id": str(review.context["submission_id"]),
             "review_token": review.context["review_token"],
         })
         hall_booking = Booking.objects.get(event=event, service=hall)
-        photo_booking = Booking.objects.get(event=event, service=self.service)
+        self.assertFalse(Booking.objects.filter(event=event, service=self.service).exists())
         self.assertTrue(hall_booking.venue_maps_url)
-        self.assertEqual(hall_booking.venue_maps_url, photo_booking.venue_maps_url)
         confirm_booking(actor=self.provider_user, booking_id=hall_booking.pk)
+        review = self.client.get(reverse("events:journey_review", args=[event.pk]))
+        self.assertEqual([row["service_id"] for row in review.context["payload"]["items"]], [self.service.pk])
+        self.client.post(reverse("bookings:submit", args=[event.pk]), {
+            "submission_id": str(review.context["submission_id"]),
+            "review_token": review.context["review_token"],
+        })
+        photo_booking = Booking.objects.get(event=event, service=self.service)
+        self.assertEqual(hall_booking.venue_maps_url, photo_booking.venue_maps_url)
         # A later listing edit must not change the accepted venue's booking snapshot.
         Service.objects.filter(pk=hall.pk).update(latitude=Decimal("25.000000"))
         extra = Service.objects.create(

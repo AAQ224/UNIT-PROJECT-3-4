@@ -5,6 +5,7 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'events/css/events.css' %}">
+<link rel="stylesheet" href="{% static 'events/css/journey.css' %}">
 {% endblock %}
 
 {% block content %}
@@ -53,6 +54,60 @@
             </div>
         </div>
 
+        {% if coordination %}
+        <div class="journey-section">
+            <h3>خطة المناسبة وحالة الموقع</h3>
+            {% if coordination.venue_failed %}
+                <div class="journey-warning">تعذر حجز القاعة. اختر بديلًا أو حدد موقعًا خاصًا؛ باقي اختياراتك محفوظة.</div>
+                <a class="btn btn-primary" href="{% url 'events:journey_services' event.pk %}">اختيار قاعة بديلة</a>
+                <a class="btn btn-outline" href="{% url 'events:journey_location' event.pk %}">استخدام موقع خاص</a>
+            {% elif coordination.venue_pending %}
+                <p>بانتظار موافقة القاعة. لم تُرسل باقي الخدمات بعد.</p>
+            {% elif coordination.venue_ready %}
+                <p>تم تحديد موقع المناسبة.</p>
+            {% else %}
+                <p>حدد مكان المناسبة قبل إرسال الطلبات.</p><a class="btn btn-outline" href="{% url 'events:journey_location' event.pk %}">تحديد المكان</a>
+            {% endif %}
+            {% for row in coordination.rows %}
+                <div class="ym-coordination-row"><strong>{{ row.name }}</strong><span class="status-badge status-{{ row.state }}">{{ row.label }}</span></div>
+            {% empty %}<p>لم تختر خدمات بعد.</p>{% endfor %}
+            {% if coordination.can_review %}<a class="btn btn-primary" href="{% url 'events:journey_review' event.pk %}">{% if coordination.venue_ready %}مراجعة الطلبات المتبقية{% else %}مراجعة طلب القاعة{% endif %}</a>{% endif %}
+            {% if coordination.all_accepted %}<p>تم قبول جميع الخدمات المختارة.</p>{% endif %}
+            <section class="ym-event-payment-summary">
+                <h3>الدفع الموحد للمناسبة</h3>
+                {% if event_payment.can_pay %}
+                    <p>كل الطلبات مقبولة. المبلغ المتبقي للمحاكاة: <strong>{{ event_payment.amount|floatformat:"2u" }} ر.س</strong></p>
+                    <a class="btn btn-primary" href="{% url 'bookings:event_payment' event.pk %}">الدفع التجريبي للمناسبة</a>
+                {% elif event_payment.ready %}
+                    <p>تم تسجيل محاكاة دفع جميع الحجوزات النشطة.</p>
+                {% else %}<p>يتاح الدفع بعد قبول جميع الطلبات المختارة.</p>{% endif %}
+                {% for receipt in event_receipts %}
+                    <a class="btn btn-outline" href="{% url 'bookings:event_payment_receipt' receipt.pk %}"><i class="bi bi-printer"></i> طباعة فاتورتي التجريبية · {{ receipt.amount|floatformat:"2u" }} ر.س</a>
+                {% endfor %}
+            </section>
+        </div>
+        {% endif %}
+        <div class="journey-section">
+            <h3>متابعة حجوزات المناسبة</h3>
+            <div class="ym-hub-stats">
+                <div><small>الطلبات المقبولة من النشطة</small><strong>{{ accepted_count }} / {{ active_count }}</strong></div>
+                <div><small>قيمة الحجوزات النشطة</small><strong>{{ booking_total|floatformat:"2u" }} ر.س</strong></div>
+                {% if remaining_budget != None %}<div><small>المتبقي بعد الحجوزات النشطة</small><strong>{{ remaining_budget|floatformat:"2u" }} ر.س</strong></div>{% endif %}
+            </div>
+            <div class="booking-list">
+            {% for booking in event_bookings %}
+                <article class="booking-card">
+                  <div class="booking-card-head"><h3>{{ booking.service_name }}</h3><span class="status-badge status-{{ booking.status }}">{{ booking.get_status_display }}</span></div>
+                  <p>{{ booking.provider_name }} · {{ booking.total_price|floatformat:"2u" }} ر.س</p>
+                  {% if booking.rejection_reason %}<p>سبب الرفض: {{ booking.rejection_reason }}</p>{% endif %}
+                  {% if booking.cancellation_reason %}<p>سبب الإلغاء: {{ booking.cancellation_reason }}</p>{% endif %}
+                  <a class="btn btn-outline" href="{% url 'bookings:detail' booking.pk %}">تفاصيل الطلب</a>
+                  {% if booking.demo_payment.event_payment_id %}<a class="btn btn-outline" href="{% url 'bookings:event_payment_receipt' booking.demo_payment.event_payment_id %}">طباعة فاتورة المناسبة</a>{% elif booking.demo_payment %}<a class="btn btn-outline" href="{% url 'bookings:demo_payment' booking.pk %}?print=1">طباعة الإيصال</a>{% endif %}
+                </article>
+            {% empty %}<p>لم ترسل طلبات حجز لهذه المناسبة بعد.</p>{% endfor %}
+            </div>
+        </div>
+
         {% if event.notes %}
             <div class="detail-notes">
                 <h2>ملاحظات</h2>
@@ -77,8 +132,10 @@
         </div>
 
         <div class="event-actions">
+            <a href="{% url 'events:journey_location' event.pk %}" class="btn btn-outline"><i class="bi bi-geo-alt"></i> الموقع</a>
+            <a href="{% url 'events:journey_needs' event.pk %}" class="btn btn-outline"><i class="bi bi-list-check"></i> الاحتياجات</a>
             <a href="{% url 'events:journey_services' event.pk %}" class="btn btn-primary">
-                <i class="bi bi-bag-check"></i> اختيار الخدمات
+                <i class="bi bi-bag-check"></i> متابعة الخدمات
             </a>
             <a href="{% url 'bookings:list' %}" class="btn btn-outline">
                 <i class="bi bi-journal-check"></i> حجوزاتي

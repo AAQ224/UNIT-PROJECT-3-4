@@ -126,6 +126,32 @@ class JourneyServicesTests(TestCase):
             ).exists()
         )
 
+    def test_hourly_service_quantity_in_partial_form(self):
+        self.photo_service.pricing_unit = Service.PricingUnit.PER_HOUR
+        self.photo_service.save(update_fields=["pricing_unit"])
+        self.login()
+        response = self.client.get(self.url)
+        self.assertContains(response, 'data-ym-region="journey-services"')
+        self.assertContains(response, "عدد الساعات")
+        response = self.client.post(self.url, {
+            "action": "add", "service_id": self.photo_service.pk, "quantity": 4,
+        }, HTTP_X_YEMNAK_PARTIAL="1", follow=True)
+        self.assertEqual(response.status_code, 200)
+        selection = EventService.objects.get(event=self.event, service=self.photo_service)
+        self.assertEqual(selection.quantity, 4)
+        self.assertEqual(response.context["summary"].estimated_total, Decimal("4000.00"))
+
+    def test_reject_invalid_hourly_quantity(self):
+        self.photo_service.pricing_unit = Service.PricingUnit.PER_HOUR
+        self.photo_service.save(update_fields=["pricing_unit"])
+        self.login()
+        response = self.client.post(self.url, {
+            "action": "add", "service_id": self.photo_service.pk, "quantity": 25,
+        }, HTTP_X_YEMNAK_PARTIAL="1", follow=True)
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(EventService.objects.filter(event=self.event).exists())
+        self.assertTrue(self.messages_of(response))
+
     def test_add_draft_service_is_rejected(self):
         draft = self.make_service("مسودة", "photography", status=Service.Status.DRAFT)
         self.login()

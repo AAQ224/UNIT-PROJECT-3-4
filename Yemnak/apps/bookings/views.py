@@ -60,6 +60,8 @@ def submit(request, pk):
         return redirect(review_url)
 
     messages.success(request, "تم إرسال طلبات الحجز للمزودين.")
+    if event.coordinated_booking:
+        return redirect("events:event_detail", pk=event.pk)
     return redirect("bookings:list")
 
 
@@ -67,7 +69,7 @@ def submit(request, pk):
 
 @customer_required
 def booking_list(request):
-    bookings = get_customer_bookings(request.user)
+    bookings = get_customer_bookings(request.user).select_related("demo_payment")
 
     current_status = request.GET.get("status", "")
     if current_status in Booking.Status.values:

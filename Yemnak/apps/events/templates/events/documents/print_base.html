@@ -1,0 +1,13 @@
+{% load static %}
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{% block title %}مستند يمناك{% endblock %}</title><link rel="stylesheet" href="{% static 'events/css/document.css' %}"></head>
+<body>
+<main class="document">
+    <div class="doc-actions"><button type="button" data-print>طباعة / حفظ PDF</button><a href="{{ back_url }}">العودة للتفاصيل</a></div>
+    <header class="doc-brand"><div><strong>يمناك</strong><small>YEMNAK</small></div><div>{% block heading %}{% endblock %}</div></header>
+    {% block document %}{% endblock %}
+    <footer>من أول فكرة إلى آخر تفاصيل المناسبة، يمناك معك.<p>{% block disclaimer %}{% endblock %}</p></footer>
+</main>
+<script src="{% static 'events/js/print-document.js' %}"></script>
+</body></html>

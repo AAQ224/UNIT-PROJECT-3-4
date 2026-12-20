@@ -1,0 +1,13 @@
+{% extends "events/documents/print_base.html" %}
+{% block title %}فاتورة تجريبية | يمناك{% endblock %}
+{% block heading %}<h1>فاتورة تجريبية</h1><small class="ref">{{ receipt.reference }}</small>{% endblock %}
+{% block document %}
+<h2>{{ booking.service_name }}</h2>
+<dl><div><dt>رقم الحجز</dt><dd>#{{ booking.pk }}</dd></div><div><dt>المناسبة</dt><dd>{{ booking.event.title }}</dd></div><div><dt>تاريخ المناسبة</dt><dd>{{ booking.event_date|date:"Y/m/d" }}</dd></div><div><dt>تاريخ المحاكاة</dt><dd>{{ receipt.created_at|date:"Y/m/d H:i" }}</dd></div></dl>
+<table><thead><tr><th>الخدمة</th><th>المزود</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody>
+<tr><td>{{ booking.service_name }}</td><td>{{ booking.provider_name }}</td><td>{{ booking.quantity }}</td><td>{{ booking.unit_price|floatformat:"2u" }}</td><td>{{ receipt.amount|floatformat:"2u" }}</td></tr></tbody></table>
+<div class="doc-total"><span>المبلغ المحاكى</span><strong>{{ receipt.amount|floatformat:"2u" }} ر.س</strong></div>
+<p>تم تسجيل المحاكاة بنجاح. حالة الحجز عند عرض المستند: {{ booking.get_status_display }}.</p>
+{% if booking.status == "cancelled" %}<p>الحجز ملغى؛ المستند سجل للمحاكاة فقط.</p>{% endif %}
+{% endblock %}
+{% block disclaimer %}مستند تجريبي لا يمثل فاتورة ضريبية ولا يثبت تحصيل أو رد أموال حقيقية.{% endblock %}

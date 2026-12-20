@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}الدفع التجريبي | يمناك{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'bookings/css/demo-payment.css' %}">
+{% endblock %}
+{% block content %}
+<section class="ym-pay container">
+    <article class="ym-pay-card">
+        <header class="ym-pay-header">
+            <span class="ym-pay-label"><i class="bi bi-info-circle"></i> محاكاة فقط</span>
+            <h1>{% if receipt %}إيصال المحاكاة{% else %}الدفع التجريبي{% endif %}</h1>
+            <p>حجز #{{ booking.pk }} — {{ booking.service_name }}</p>
+        </header>
+        {% if receipt %}
+        <div class="ym-pay-result"><i class="bi bi-check-circle"></i><strong>تم تسجيل المحاكاة بنجاح</strong></div>
+        {% endif %}
+        <dl class="ym-pay-details">
+            <div><dt>مزود الخدمة</dt><dd>{{ booking.provider_name }}</dd></div>
+            <div><dt>التاريخ</dt><dd>{{ booking.event_date|date:"Y/m/d" }}</dd></div>
+            <div><dt>حالة الحجز</dt><dd>{{ booking.get_status_display }}</dd></div>
+            {% if receipt %}
+            <div><dt>تاريخ المحاكاة</dt><dd>{{ receipt.created_at|date:"Y/m/d H:i" }}</dd></div>
+            <div><dt>رقم الإيصال التجريبي</dt><dd class="ym-pay-reference">{{ receipt.reference }}</dd></div>
+            {% endif %}
+        </dl>
+        <div class="ym-pay-total">
+            <span>المبلغ {% if receipt %}المحاكى{% else %}الإجمالي{% endif %}</span>
+            <strong>{% if receipt %}{{ receipt.amount|floatformat:"2u" }}{% else %}{{ booking.total_price|floatformat:"2u" }}{% endif %} ر.س</strong>
+        </div>
+        <p class="ym-pay-alert"><i class="bi bi-shield-check"></i> هذه عملية تجريبية بحتة؛ لا تُدخل بيانات بطاقة، ولن يتم تحصيل أو رد أي مبلغ حقيقي.</p>
+        {% if receipt and booking.status == "cancelled" %}
+        <p class="ym-pay-alert">الحجز ملغى. الإيصال محفوظ كسجل للمحاكاة فقط.</p>
+        {% endif %}
+        {% if receipt %}<a class="btn btn-primary ym-pay-button" href="?print=1"><i class="bi bi-printer"></i> طباعة فاتورتي التجريبية</a>{% endif %}
+        {% if can_pay %}
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary ym-pay-button">تأكيد محاكاة الدفع</button>
+        </form>
+        {% elif not receipt %}
+        <p class="ym-pay-alert">المحاكاة غير متاحة في حالة الحجز الحالية.</p>
+        {% endif %}
+        <a class="btn btn-outline ym-pay-button" href="{% url 'bookings:detail' booking.pk %}">العودة إلى تفاصيل الحجز</a>
+    </article>
+</section>
+{% endblock %}

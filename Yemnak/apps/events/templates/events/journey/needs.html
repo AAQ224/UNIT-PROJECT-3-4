@@ -10,13 +10,14 @@
 
 {% block content %}
 
-<section class="section">
+<section class="section ym-journey">
 
     <div class="container journey">
+        {% include "events/journey/partials/progress.html" with step=3 %}
 
-        <div class="section-heading">
+        <div class="ym-journey-heading">
 
-            <span class="section-eyebrow">الخطوة 3 من 5</span>
+
 
             <h2>احتياجات {{ event.title }}</h2>
 
@@ -30,13 +31,13 @@
 
             {% for need in needs %}
 
-                <fieldset class="form-group">
+                <fieldset class="form-group ym-need-card">
 
                     <legend>{{ need.get_category_display }}</legend>
 
                     {% for value, label in statuses %}
 
-                        <label>
+                        <label class="ym-need-choice">
                             <input type="radio"
                                    name="need_{{ need.pk }}"
                                    value="{{ value }}"
@@ -54,8 +55,7 @@
 
             {% endfor %}
 
-            <div class="journey-actions">
-                            {% if removals %}
+            {% if removals %}
 
                 <div class="journey-warning">
 
@@ -79,7 +79,8 @@
                 </div>
 
             {% endif %}
-
+            <div class="journey-actions">
+                <a href="{% url 'events:journey_location' event.pk %}" class="btn btn-outline">السابق</a>
                 <button type="submit" class="btn btn-primary">
                     حفظ والمتابعة
                     <i class="bi bi-arrow-left"></i>
@@ -87,7 +88,7 @@
 
                 <a href="{% url 'events:event_detail' event.pk %}"
                    class="btn btn-outline">
-                    تخطي الآن
+                    العودة إلى المناسبة
                 </a>
 
             </div>

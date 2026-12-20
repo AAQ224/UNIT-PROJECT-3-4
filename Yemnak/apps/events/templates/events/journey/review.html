@@ -10,14 +10,15 @@
 
 {% block content %}
 
-<section class="section">
+<section class="section ym-journey">
 
     <div class="container journey">
+        {% if not payload.service_ids %}{% include "events/journey/partials/progress.html" with step=5 %}{% endif %}
 
-        <div class="section-heading">
-            <span class="section-eyebrow">الخطوة 5 من 5</span>
+        <div class="ym-journey-heading">
+
             <h2>مراجعة طلبات {{ event.title }}</h2>
-            <p>راجع كل شي قبل الإرسال. الطلبات تنرسل للمزودين وتنتظر موافقتهم.</p>
+            {% if payload.venue_first %}<p>نرسل طلب القاعة أولاً. باقي الخدمات محفوظة؛ بعد قبول القاعة، ارجع لمراجعتها وإرسالها بالموقع المؤكد.</p>{% elif payload.coordinated %}<p>راجع الطلبات الجديدة فقط قبل إرسالها؛ لن نعيد إرسال الطلبات النشطة.</p>{% else %}<p>راجع كل شي قبل الإرسال. الطلبات تنرسل للمزودين وتنتظر موافقتهم.</p>{% endif %}
         </div>
 
         <div class="journey-section">
@@ -59,7 +60,7 @@
         <div class="journey-summary">
             <h3>المجموع</h3>
             <p>الإجمالي: {{ payload.total|floatformat:2 }} ر.س</p>
-            {% if payload.service_ids %}<p>الحجوزات النشطة الأخرى: {{ payload.already_booked|floatformat:2 }} ر.س</p>{% endif %}
+            {% if payload.service_ids or payload.coordinated %}<p>الحجوزات النشطة الأخرى: {{ payload.already_booked|floatformat:2 }} ر.س</p>{% endif %}
             {% if payload.budget %}
             <p>ميزانيتك: {{ payload.budget|floatformat:2 }} ر.س</p>
             {% endif %}
@@ -85,17 +86,18 @@
         <div class="journey-summary">
             <h3>وش يصير بعد الإرسال؟</h3>
             <ol>
-                 <li>نرسل كل طلب للمزود المعني.</li>
+                 <li>{% if payload.venue_first %}نرسل طلب القاعة فقط الآن.{% else %}نرسل كل طلب للمزود المعني.{% endif %}</li>
                  <li>المزود يقبل الطلب أو يرفضه، ويوصلك إشعار بالنتيجة.</li>
-                 <li>الحجز يتأكد بعد قبول المزود، وما فيه دفع إلكتروني داخل المنصة.</li>
+                 <li>الحجز يتأكد بعد قبول المزود. الدفع الحالي تجريبي فقط، دون خصم حقيقي.</li>
              </ol>
         </div>
             <div class="journey-actions">
+                <a class="btn btn-outline" href="?print=1{% if payload.service_ids %}&amp;direct_service={{ payload.service_ids.0 }}{% endif %}"><i class="bi bi-printer"></i> طباعة عرض السعر</a>
                 <a href="{% url 'events:journey_services' event.pk %}" class="btn btn-outline">
                     رجوع للخدمات
                 </a>
                 <button type="submit" class="btn btn-primary">
-                    إرسال الطلبات
+                    {% if payload.venue_first %}إرسال طلب القاعة{% else %}إرسال الطلبات{% endif %}
                     <i class="bi bi-send"></i>
                 </button>
             </div>

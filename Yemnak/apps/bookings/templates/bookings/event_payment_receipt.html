@@ -1,0 +1,13 @@
+{% extends "events/documents/print_base.html" %}
+{% block title %}فاتورة المناسبة التجريبية | يمناك{% endblock %}
+{% block heading %}<h1>فاتورة مناسبة تجريبية</h1><small class="ref">{{ receipt.reference }}</small>{% endblock %}
+{% block document %}
+<h2>{{ receipt.event_title }}</h2>
+<dl><div><dt>رقم المناسبة</dt><dd>#{{ receipt.event_id }}</dd></div><div><dt>تاريخ المناسبة</dt><dd>{{ receipt.event_date|date:"Y/m/d" }}</dd></div><div><dt>تاريخ المحاكاة</dt><dd>{{ receipt.created_at|date:"Y/m/d H:i" }}</dd></div></dl>
+<table><thead><tr><th>الحجز والخدمة</th><th>المزود</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody>
+{% for line in lines %}<tr><td>#{{ line.booking_id }} · {{ line.booking.service_name }}{% if line.booking.status == "cancelled" %}<small> (ملغى حاليًا)</small>{% endif %}</td><td>{{ line.booking.provider_name }}</td><td>{{ line.booking.quantity }}</td><td>{{ line.booking.unit_price|floatformat:"2u" }}</td><td>{{ line.amount|floatformat:"2u" }}</td></tr>{% endfor %}
+</tbody></table>
+<div class="doc-total"><span>إجمالي المبلغ المحاكى في هذه العملية</span><strong>{{ receipt.amount|floatformat:"2u" }} ر.س</strong></div>
+<p>هذا سجل لهذه المحاكاة فقط؛ لا يشمل الإضافات اللاحقة أو يمثل تسوية للإلغاءات.</p>
+{% endblock %}
+{% block disclaimer %}مستند تجريبي لا يمثل فاتورة ضريبية ولا يثبت تحصيل أو رد أموال حقيقية.{% endblock %}

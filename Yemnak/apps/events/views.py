@@ -5,11 +5,14 @@ from django.core.exceptions import ValidationError
 from django.db.models import ProtectedError, Q, Sum
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateparse import parse_date
 
 from apps.accounts.decorators import customer_required
 from apps.bookings.exceptions import BookingBusyError, BookingError
+from apps.bookings.models import Booking
+from apps.bookings.event_payment import checkout_state
 from apps.bookings.review_token import build_review_payload, sign_review_payload
 from apps.services.availability import get_available_services
 from apps.services.models import Service
@@ -25,11 +28,13 @@ from .forms import EventForm
 from .journey_forms import JourneyDetailsForm, JourneyLocationForm
 from .models import Event, EventNeed, EventService, NEEDS_BY_EVENT_TYPE
 from .needs import ensure_event_needs
+from .coordination import event_progress
 from .need_services import save_event_needs
 from .selection_services import (
     add_event_service,
     get_event_cost_summary,
     remove_event_service,
+    replace_rejected_venue,
     update_event_service_quantity,
 )
 
@@ -77,6 +82,7 @@ def start_journey(request, occasion_slug):
             event = form.save(commit=False)
 
             event.owner = request.user
+            event.coordinated_booking = True
 
             event.save()
 
@@ -96,7 +102,8 @@ def start_journey(request, occasion_slug):
 
         form = JourneyDetailsForm(
             initial={
-                "event_type": occasion_slug
+                "event_type": occasion_slug,
+                "city": "الرياض",
             }
         )
 
@@ -310,8 +317,13 @@ def journey_services(request, pk):
                     Service.objects.public(),
                     pk=_to_int(request.POST.get("service_id")),
                 )
-                add_event_service(actor=request.user, event=event, service=service)
+                add_event_service(actor=request.user, event=event, service=service, quantity=request.POST.get("quantity"))
                 messages.success(request, "تمت إضافة الخدمة.")
+
+            elif action == "replace_venue":
+                service = get_object_or_404(Service.objects.public(), pk=_to_int(request.POST.get("service_id")))
+                replace_rejected_venue(actor=request.user, event=event, service=service, quantity=request.POST.get("quantity", 1))
+                messages.success(request, "تم اختيار القاعة البديلة. راجع الطلب قبل الإرسال.")
 
             elif action == "update":
                 selection = get_object_or_404(
@@ -368,6 +380,7 @@ def journey_services(request, pk):
             .filter(category__slug__in=slugs)
             .exclude(pk__in=selected_ids)
             .select_related("category", "provider")
+            .prefetch_related("images")
         )
         if event.city:
             available = available.filter(Q(city__iexact=event.city) | Q(city=""))
@@ -389,6 +402,7 @@ def journey_services(request, pk):
         "event": event,
         "sections": sections,
         "summary": get_event_cost_summary(actor=request.user, event=event),
+        "coordination": event_progress(event) if event.coordinated_booking else None,
     }
 
     return render(request, "events/journey/services.html", context)
@@ -398,7 +412,7 @@ def journey_services(request, pk):
 def journey_review(request, pk):
     event = get_object_or_404(Event, pk=pk, owner=request.user)
     submission_id = uuid.uuid4()
-    services_url = "events:journey_services"
+    services_url = "events:event_detail" if event.coordinated_booking else "events:journey_services"
 
     try:
         direct_service = request.GET.get("direct_service")
@@ -461,6 +475,13 @@ def journey_review(request, pk):
         "acknowledged_token": acknowledged_token,
     }
 
+    if request.GET.get("print") == "1":
+        context["back_url"] = reverse("events:journey_review", args=[event.pk])
+        if service_ids:
+            context["back_url"] += f"?direct_service={service_ids[0]}"
+        response = render(request, "events/documents/quote.html", context)
+        response["Cache-Control"] = "private, no-store"
+        return response
     return render(request, "events/journey/review.html", context)
 
 
@@ -511,10 +532,22 @@ def event_detail(request, pk):
         event.date - timezone.localdate()
     ).days
 
+    bookings = list(event.bookings.select_related("demo_payment").order_by("-created_at"))
+    active = [b for b in bookings if b.status in (Booking.Status.PENDING, Booking.Status.CONFIRMED, Booking.Status.COMPLETED)]
+    accepted = [b for b in active if b.status in (Booking.Status.CONFIRMED, Booking.Status.COMPLETED)]
+    total = sum((b.total_price for b in active), 0)
     context = {
         "event": event,
         "days_left": days_left,
         "needs": event.needs.all(),
+        "event_bookings": bookings,
+        "active_count": len(active),
+        "accepted_count": len(accepted),
+        "booking_total": total,
+        "remaining_budget": event.budget - total if event.budget is not None else None,
+        "coordination": event_progress(event) if event.coordinated_booking else None,
+        "event_payment": checkout_state(event) if event.coordinated_booking else None,
+        "event_receipts": event.demo_payments.order_by("-pk") if event.coordinated_booking else [],
     }
 
     return render(
@@ -536,6 +569,7 @@ def event_create(request):
             event = form.save(commit=False)
 
             event.owner = request.user
+            event.coordinated_booking = True
 
             event.save()
 

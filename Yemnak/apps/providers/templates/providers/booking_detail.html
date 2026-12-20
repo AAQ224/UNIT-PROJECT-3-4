@@ -28,6 +28,7 @@
         <div><dt>&#x627;&#x644;&#x625;&#x62C;&#x645;&#x627;&#x644;&#x64A;</dt><dd><strong>{{ booking.total_price|floatformat:"2u" }} &#x631;.&#x633;</strong></dd></div>
         <div><dt>&#x62A;&#x627;&#x631;&#x64A;&#x62E; &#x627;&#x644;&#x637;&#x644;&#x628;</dt><dd>{{ booking.created_at|date:"Y-m-d H:i" }}</dd></div>
     </dl>
+    {% include "bookings/partials/demo_payment_status.html" %}
 
     {% if booking.rejection_reason %}
     <p class="bk-note"><strong>&#x633;&#x628;&#x628; &#x627;&#x644;&#x631;&#x641;&#x636;:</strong> {{ booking.rejection_reason }}</p>

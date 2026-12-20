@@ -10,19 +10,26 @@
 
 {% block content %}
 
-<section class="section">
+<section class="section ym-journey">
 
-    <div class="container journey">
+    <div class="container journey" data-ym-region="journey-services">
+        {% include "events/journey/partials/progress.html" with step=4 %}
 
-        <div class="section-heading">
-            <span class="section-eyebrow">الخطوة 4 من 5</span>
+        <div class="ym-journey-heading">
+
             <h2>خدمات {{ event.title }}</h2>
             <p>اختر الخدمات اللي تناسب مناسبتك. تقدر تضيف وتزيل وتعدل الكمية.</p>
         </div>
 
+        {% if coordination.venue_failed %}
+        <div class="journey-warning">تعذر حجز القاعة. اختر بديلًا من قسم القاعات أو <a href="{% url 'events:journey_location' event.pk %}">استخدم موقعًا خاصًا</a>. تبقى بقية اختياراتك محفوظة.</div>
+        {% elif coordination.venue_pending %}
+        <div class="journey-summary">القاعة بانتظار الموافقة؛ يمكنك متابعة التخطيط، لكن لن تُرسل الخدمات المرتبطة بها قبل اعتمادها.</div>
+        {% endif %}
+        <div class="ym-service-layout"><div>
         {% for section in sections %}
 
-        <div class="journey-section">
+        <div class="journey-section" data-ym-anchor="{{ section.need.category }}">
 
             <h3>{{ section.need.get_category_display }}</h3>
 
@@ -38,16 +45,18 @@
                         {{ selection.service.get_pricing_unit_display }}
                     </span>
 
-                    <form method="post" class="journey-inline">
+                    {% if selection.service.pricing_unit == "per_hour" or selection.service.pricing_unit == "per_item" %}
+                    <form method="post" class="journey-inline" data-ym-post>
                         {% csrf_token %}
                         <input type="hidden" name="action" value="update">
                         <input type="hidden" name="selection_id" value="{{ selection.pk }}">
-                        <label>الكمية</label>
-                        <input type="number" name="quantity" min="1" value="{{ selection.quantity }}">
+                        <label for="quantity-{{ selection.pk }}">{% if selection.service.pricing_unit == "per_hour" %}عدد الساعات{% else %}عدد القطع{% endif %}</label>
+                        <input id="quantity-{{ selection.pk }}" type="number" name="quantity" min="1" value="{{ selection.quantity }}">
                         <button type="submit" class="btn btn-outline">تحديث</button>
                     </form>
+                    {% elif selection.service.pricing_unit == "per_guest" %}<span>الكمية محسوبة حسب {{ event.guests_count }} ضيفًا</span>{% endif %}
 
-                    <form method="post" class="journey-inline">
+                    <form method="post" class="journey-inline" data-ym-post>
                         {% csrf_token %}
                         <input type="hidden" name="action" value="remove">
                         <input type="hidden" name="selection_id" value="{{ selection.pk }}">
@@ -63,7 +72,13 @@
             <ul class="journey-available">
                 {% for service in section.available %}
                 <li>
-                    <a href="{% url 'services:detail' service.pk %}">{{ service.name }}</a>
+                    <a class="ym-service-link" href="{% url 'services:detail' service.pk %}">
+                        {% with cover=service.cover_image %}
+                        {% if cover.image %}<img src="{{ cover.image.url }}" alt="" loading="lazy">
+                        {% else %}<span class="ym-service-placeholder"><i class="bi bi-image"></i></span>{% endif %}
+                        {% endwith %}
+                        <strong>{{ service.name }}</strong>
+                    </a>
                     <span>{{ service.provider.business_name }}</span>
                     {% if service.city %}<span>{{ service.city }}</span>{% endif %}
                     <span>
@@ -71,11 +86,15 @@
                         {{ service.get_pricing_unit_display }}
                     </span>
 
-                    <form method="post" class="journey-inline">
+                    <form method="post" class="journey-inline" data-ym-post>
                         {% csrf_token %}
-                        <input type="hidden" name="action" value="add">
+                        <input type="hidden" name="action" value="{% if coordination.venue_failed and section.need.category == 'venue' %}replace_venue{% else %}add{% endif %}">
                         <input type="hidden" name="service_id" value="{{ service.pk }}">
-                        <button type="submit" class="btn btn-primary">إضافة</button>
+                        {% if service.pricing_unit == "per_hour" or service.pricing_unit == "per_item" %}
+                        <label for="add-quantity-{{ service.pk }}">{% if service.pricing_unit == "per_hour" %}عدد الساعات{% else %}عدد القطع{% endif %}</label>
+                        <input id="add-quantity-{{ service.pk }}" type="number" name="quantity" min="1" max="{% if service.pricing_unit == 'per_hour' %}24{% else %}999999{% endif %}" value="1" required>
+                        {% endif %}
+                        <button type="submit" class="btn btn-primary">{% if coordination.venue_failed and section.need.category == 'venue' %}اختيار بديل{% else %}إضافة{% endif %}</button>
                     </form>
                 </li>
                 {% endfor %}
@@ -92,7 +111,8 @@
 
         {% endfor %}
 
-        <div class="journey-summary">
+        </div>
+        <aside class="journey-summary ym-sticky-summary">
             <h3>ملخص التكلفة</h3>
             <p>الإجمالي التقديري: {{ summary.estimated_total|floatformat:2 }} ر.س</p>
             {% if summary.budget %}
@@ -102,16 +122,17 @@
             <p>التكلفة تتجاوز ميزانيتك.</p>
             {% endif %}
             {% endif %}
+        </aside>
         </div>
 
         <div class="journey-actions">
             <a href="{% url 'events:journey_needs' event.pk %}" class="btn btn-outline">
                 رجوع للاحتياجات
             </a>
-            <a href="{% url 'events:journey_review' event.pk %}" class="btn btn-primary">
+            {% if not coordination.venue_pending and not coordination.venue_failed %}<a href="{% url 'events:journey_review' event.pk %}" class="btn btn-primary">
                 المتابعة
                 <i class="bi bi-arrow-left"></i>
-            </a>
+            </a>{% else %}<a href="{% url 'events:event_detail' event.pk %}" class="btn btn-primary">متابعة المناسبة</a>{% endif %}
         </div>
 
     </div>

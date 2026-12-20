@@ -1,4 +1,4 @@
-<section class="section venues-section" id="nearby-venues">
+<section class="section venues-section" id="nearby-venues" data-ym-region="home-venues" data-ym-get>
 
     <div class="container">
 
@@ -14,12 +14,12 @@
 
         <div class="city-chips">
             <a href="{% url 'main:index' %}#nearby-venues"
-               class="city-chip{% if not selected_city %} is-active{% endif %}">
+               class="city-chip{% if not selected_city %} is-active{% endif %}"{% if not selected_city %} aria-current="true"{% endif %}>
                 كل المدن
             </a>
             {% for city in home_cities %}
                 <a href="{% url 'main:index' %}?city={{ city|urlencode }}#nearby-venues"
-                   class="city-chip{% if city == selected_city %} is-active{% endif %}">
+                   class="city-chip{% if city == selected_city %} is-active{% endif %}"{% if city == selected_city %} aria-current="true"{% endif %}>
                     {{ city }}
                 </a>
             {% endfor %}

@@ -4,6 +4,7 @@ from decimal import Decimal
 from django import forms
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
+from django.db.models import prefetch_related_objects
 from django.shortcuts import render
 from django.views.decorators.http import require_http_methods
 
@@ -95,6 +96,7 @@ def collect_options(data):
             if total <= data["budget"]:
                 matching.append(Option(service, need, qty, total))
         candidates.extend(sorted(matching, key=lambda o: (o.total, o.service.pk))[:5])
+    prefetch_related_objects([option.service for option in candidates], "images")
     return needs, candidates
 
 
@@ -133,8 +135,11 @@ def local_selection(options, budget):
 @customer_required
 @require_http_methods(["GET", "POST"])
 def planner(request):
-    form = PlannerForm(request.POST if request.method == "POST" else None,
-                       initial={"date": today_in_riyadh()})
+    initial = {"date": today_in_riyadh()}
+    occasion = request.GET.get("occasion")
+    if occasion in dict(Event.EVENT_TYPES):
+        initial["event_type"] = occasion
+    form = PlannerForm(request.POST if request.method == "POST" else None, initial=initial)
     context = {"form": form, "configured": gemini_client.configured()}
     if request.method == "POST" and form.is_valid():
         data = form.cleaned_data

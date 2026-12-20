@@ -95,6 +95,8 @@ def get_booking_notification_route(
         )
 
     if recipient_type == "customer":
+        if getattr(booking.event, "coordinated_booking", False):
+            return get_optional_notification_route("events:event_detail", {"pk": booking.event_id})
         return get_optional_notification_route(
             "bookings:detail",
             {"pk": booking.pk},

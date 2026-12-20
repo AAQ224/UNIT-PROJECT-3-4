@@ -3,6 +3,8 @@
 {% block title %}إدارة التقييمات | يمناك{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'dashboard/css/reviews.css' %}">{% endblock %}
 {% block content %}
+<div data-ym-region="admin-reviews" data-ym-get>
+
 <section class="ar-page">
     <header class="ar-header"><div><h1>إدارة التقييمات</h1><p>متابعة تقييمات العملاء ومراقبة المحتوى المنشور.</p></div></header>
     <div class="ar-stats">
@@ -48,4 +50,6 @@
         {% include "dashboard/components/pagination.html" %}
     </div>
 </section>
+
+</div>
 {% endblock %}

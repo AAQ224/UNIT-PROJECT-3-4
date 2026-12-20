@@ -96,7 +96,7 @@ def import_event(*, actor, quote, chosen, details):
         event = Event(
             owner=customer, title=details["title"], event_type=quote["event_type"],
             date=day, city="الرياض", guests_count=quote["guests"],
-            budget=Decimal(quote["budget"]), venue_choice=quote["venue"],
+            budget=Decimal(quote["budget"]), venue_choice=quote["venue"], coordinated_booking=True,
             location=(details.get("location") or "موقع محدد في خرائط قوقل") if quote["venue"] == "private" else "",
             location_maps_url=details.get("location_maps_url", "") if quote["venue"] == "private" else "",
         )
