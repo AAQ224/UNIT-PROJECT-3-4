@@ -23,45 +23,47 @@
 
         <div class="journey-section">
             <h3>تفاصيل المناسبة</h3>
-            <p>التاريخ: {{ review_date|date:"Y/m/d" }}</p>
-            <p>المدينة: {{ payload.city|default:"غير محددة" }}</p>
-            <p>عدد الضيوف: {{ payload.guests_count }}</p>
-            {% if payload.venue.venue_name %}
-            <p>القاعة: {{ payload.venue.venue_name }}</p>
-            {% endif %}
-            <p>الموقع: {{ payload.venue.venue_location }}</p>
+            <dl class="bd-list rv-tiles">
+                <div><dt>التاريخ</dt><dd>{{ review_date|date:"Y/m/d" }}</dd></div>
+                <div><dt>المدينة</dt><dd>{{ payload.city|default:"غير محددة" }}</dd></div>
+                <div><dt>عدد الضيوف</dt><dd>{{ payload.guests_count }}</dd></div>
+                {% if payload.venue.venue_name %}
+                <div><dt>القاعة</dt><dd>{{ payload.venue.venue_name }}</dd></div>
+                {% endif %}
+                <div><dt>الموقع</dt><dd>{{ payload.venue.venue_location }}</dd></div>
+            </dl>
             {% if payload.venue.venue_maps_url %}
             <a class="btn btn-outline" href="{{ payload.venue.venue_maps_url }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-geo-alt"></i> فتح الموقع في خرائط قوقل</a>
             {% endif %}
-            {% if payload.service_ids %}<p>تراجع الآن الخدمة الجديدة فقط؛ لن تُرسل حجوزاتك السابقة مجدداً.</p>{% endif %}
+            {% if payload.service_ids %}<p class="field-help">تراجع الآن الخدمة الجديدة فقط؛ لن تُرسل حجوزاتك السابقة مجدداً.</p>{% endif %}
         </div>
 
         <div class="journey-section">
             <h3>الخدمات المطلوبة</h3>
             <ul class="journey-selected">
                 {% for item in items %}
-                <li>
+                <li class="sv-selected rv-item">
                     <strong>{{ item.service.name }}</strong>
-                    <span>{{ item.service.provider.business_name }}</span>
-                    <span>الكمية: {{ item.quantity }}</span>
-                    <span>
-                        السعر: {{ item.unit_price|floatformat:2 }} ر.س
-                        {{ item.pricing_unit_label }}
-                    </span>
-                    <span>الإجمالي: {{ item.total_price|floatformat:2 }} ر.س</span>
+                    <span class="sv-meta"><i class="bi bi-shop"></i> {{ item.service.provider.business_name }}</span>
+                    <dl class="bd-list rv-item-list">
+                        <div><dt>الكمية</dt><dd>{{ item.quantity }}</dd></div>
+                        <div><dt>السعر</dt><dd>{{ item.unit_price|floatformat:2 }} ر.س {{ item.pricing_unit_label }}</dd></div>
+                        <div class="bd-total"><dt>الإجمالي</dt><dd>{{ item.total_price|floatformat:2 }} ر.س</dd></div>
+                    </dl>
                     {% if item.cancellation_terms %}
-                    <p>شروط الإلغاء: {{ item.cancellation_terms }}</p>
+                    <p class="field-help rv-terms">شروط الإلغاء: {{ item.cancellation_terms }}</p>
                     {% endif %}
                 </li>
                 {% endfor %}
             </ul>
         </div>
 
-        <div class="journey-summary">
+        <div class="journey-summary rv-total">
             <h3>المجموع</h3>
-            <p>الإجمالي: {{ payload.total|floatformat:2 }} ر.س</p>
+            <p class="sv-total">الإجمالي: <strong>{{ payload.total|floatformat:2 }} ر.س</strong></p>
             {% if payload.service_ids or payload.coordinated %}<p>الحجوزات النشطة الأخرى: {{ payload.already_booked|floatformat:2 }} ر.س</p>{% endif %}
             {% if payload.budget %}
+            <div class="ev-bar{% if payload.is_over_budget %} is-over{% endif %}" title="نسبة الميزانية المستخدمة"><span style="width: {% widthratio payload.total payload.budget 100 %}%"></span></div>
             <p>ميزانيتك: {{ payload.budget|floatformat:2 }} ر.س</p>
             {% endif %}
         </div>
@@ -83,14 +85,15 @@
             </div>
             {% endif %}
 
-        <div class="journey-summary">
-            <h3>وش يصير بعد الإرسال؟</h3>
-            <ol>
-                 <li>{% if payload.venue_first %}نرسل طلب القاعة فقط الآن.{% else %}نرسل كل طلب للمزود المعني.{% endif %}</li>
-                 <li>المزود يقبل الطلب أو يرفضه، ويوصلك إشعار بالنتيجة.</li>
-                 <li>الحجز يتأكد بعد قبول المزود. الدفع الحالي تجريبي فقط، دون خصم حقيقي.</li>
-             </ol>
-        </div>
+            <div class="journey-summary rv-next">
+                <h3>وش يصير بعد الإرسال؟</h3>
+                <ol class="rv-steps">
+                    <li><span>1</span>{% if payload.venue_first %}نرسل طلب القاعة فقط الآن.{% else %}نرسل كل طلب للمزود المعني.{% endif %}</li>
+                    <li><span>2</span>المزود يقبل الطلب أو يرفضه، ويوصلك إشعار بالنتيجة.</li>
+                    <li><span>3</span>الحجز يتأكد بعد قبول المزود. الدفع الحالي تجريبي فقط، دون خصم حقيقي.</li>
+                </ol>
+            </div>
+
             <div class="journey-actions">
                 <a class="btn btn-outline" href="?print=1{% if payload.service_ids %}&amp;direct_service={{ payload.service_ids.0 }}{% endif %}"><i class="bi bi-printer"></i> طباعة عرض السعر</a>
                 <a href="{% url 'events:journey_services' event.pk %}" class="btn btn-outline">
