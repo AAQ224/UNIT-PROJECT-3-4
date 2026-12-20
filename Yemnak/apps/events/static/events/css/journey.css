@@ -820,3 +820,146 @@ ul.journey-selected {
     margin-top: 16px;
     border-top: none;
 }
+
+
+
+.sv-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.sv-head h3 {
+    margin: 0;
+}
+
+.sv-count {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--surface-secondary);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.journey-available {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sv-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    transition: var(--transition);
+}
+
+.sv-card:hover {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-4px);
+}
+
+.sv-card img,
+.sv-card .ym-service-placeholder {
+    width: 100%;
+    height: 140px;
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+}
+
+.sv-card .journey-inline {
+    margin-top: auto;
+}
+
+.sv-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.sv-price {
+    color: var(--accent-hover);
+    font-weight: 700;
+}
+
+.journey-selected {
+    display: grid;
+    gap: 12px;
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+}
+
+.sv-selected {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    padding: 14px 16px;
+    border: 1px solid var(--accent);
+    border-inline-start-width: 4px;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+}
+
+.sv-total strong {
+    color: var(--accent-hover);
+    font-size: 1.2rem;
+}
+
+.ev-bar.is-over span {
+    background: var(--danger);
+}
+
+.sv-over {
+    color: var(--danger);
+    font-weight: 600;
+}
+
+
+.sv-selected {
+    padding: 16px 22px;
+}
+
+.sv-selected > strong {
+    flex: 0 0 100%;
+    font-size: 1.1rem;
+}
+
+.sv-selected .journey-inline {
+    margin-inline-start: auto;
+}
+
+
+.journey-selected .sv-selected {
+    padding: 18px 24px;
+    border: 1px solid var(--accent);
+    gap: 10px 18px;
+}
+
+.journey-selected .sv-selected > strong {
+    flex: 0 0 100%;
+    font-size: 1.1rem;
+}
+
+.journey-selected .sv-selected .journey-inline {
+    margin-inline-start: auto;
+}
+
+
+
+.ym-steps li.done {
+    border-color: var(--accent);
+}

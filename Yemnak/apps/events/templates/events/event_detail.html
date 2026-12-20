@@ -115,7 +115,7 @@
         <div class="journey-section">
             <h3>متابعة حجوزات المناسبة</h3>
             <div class="ym-hub-stats">
-                <div><small>الطلبات المقبولة من النشطة</small><strong>{{ accepted_count }} / {{ active_count }}</strong></div>
+                <div><small>الطلبات المقبولة من النشطة</small><strong>{{ accepted_count }} من {{ active_count }}</strong></div>
                 <div><small>قيمة الحجوزات النشطة</small><strong>{{ booking_total|floatformat:"2u" }} ر.س</strong></div>
                 {% if remaining_budget != None %}<div><small>المتبقي بعد الحجوزات النشطة</small><strong>{{ remaining_budget|floatformat:"2u" }} ر.س</strong></div>{% endif %}
             </div>
