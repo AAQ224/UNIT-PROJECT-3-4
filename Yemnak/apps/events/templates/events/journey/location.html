@@ -18,7 +18,7 @@
                 {% for radio in form.venue_choice %}
                 <label class="ym-venue-option">
                     {{ radio.tag }}
-                    <span class="ym-option-icon"><i class="bi {% if radio.data.value == 'platform' %}bi-buildings{% elif radio.data.value == 'private' %}bi-geo-alt{% else %}bi-calendar-clock{% endif %}"></i></span>
+                    <span class="ym-option-icon"><i class="bi {% if radio.data.value == 'platform' %}bi-buildings{% elif radio.data.value == 'private' %}bi-geo-alt{% else %}bi-calendar-event{% endif %}"></i></span>
                     <span><strong>{{ radio.choice_label }}</strong>
                     <small>{% if radio.data.value == 'platform' %}اختر من القاعات والاستراحات عند تجهيز الخدمات.{% elif radio.data.value == 'private' %}استخدم مكانًا حجزته مسبقًا أو موقعك الخاص.{% else %}احفظ المناسبة وكمل تجهيزاتك لاحقًا.{% endif %}</small></span>
                 </label>

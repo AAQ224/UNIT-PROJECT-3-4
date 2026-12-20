@@ -1053,3 +1053,24 @@ ul.journey-selected {
 .ym-journey .ym-field-grid input:hover,.ym-journey .ym-field-grid select:hover{border-color:#c9a24b}
 .ym-journey .ym-field-grid input:focus,.ym-journey .ym-field-grid select:focus{outline:none;border-color:#c9a24b;box-shadow:0 0 0 3px rgb(201 162 75 / 25%);background:var(--surface,#fff)}
 .ym-journey .ym-field-grid .errorlist{margin:6px 0 0;padding:0;list-style:none;color:#b3261e;font-size:.85rem}
+
+
+.ym-journey .ym-venue-choices{border:0;padding:0;margin:0 0 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.ym-journey .ym-venue-option{position:relative;display:flex;align-items:flex-start;gap:12px;padding:16px;background:var(--surface,#fff);border:2px solid var(--border,#e2dccb);border-radius:16px;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s,background .2s}
+.ym-journey .ym-venue-option:hover{transform:translateY(-3px);border-color:#c9a24b;box-shadow:0 12px 24px rgb(11 31 58 / 12%)}
+.ym-journey .ym-venue-option:has(input:checked){border-color:#c9a24b;background:rgb(201 162 75 / 12%);box-shadow:0 12px 24px rgb(201 162 75 / 22%)}
+.ym-journey .ym-venue-option input{accent-color:#c9a24b;margin-top:4px}
+.ym-journey .ym-option-icon{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:12px;background:#0b1f3a;color:#e6c777;font-size:1.3rem;transition:background .2s,color .2s}
+.ym-journey .ym-venue-option:has(input:checked) .ym-option-icon{background:#c9a24b;color:#0b1f3a}
+.ym-journey .ym-venue-option strong{display:block;color:var(--text-primary,#1b2433)}
+.ym-journey .ym-venue-option small{display:block;margin-top:4px;color:var(--text-secondary,#5a6270);line-height:1.7}
+
+.ym-journey .ym-private-fields{background:var(--surface,#fff);border:1px solid var(--border,#e2dccb);border-radius:16px;padding:18px;margin-bottom:16px}
+.ym-journey .ym-private-fields label{font-weight:700;color:#12305a;display:block;margin-bottom:6px}
+[data-theme="dark"] .ym-journey .ym-private-fields label{color:#e6c777}
+.ym-journey .ym-private-fields input{width:100%;box-sizing:border-box;transition:border-color .2s,box-shadow .2s}
+.ym-journey .ym-private-fields input:focus{outline:none;border-color:#c9a24b;box-shadow:0 0 0 3px rgb(201 162 75 / 25%)}
+
+.ym-journey .ym-context-note{display:flex;align-items:center;gap:8px;background:rgb(201 162 75 / 12%);border:1px solid rgb(201 162 75 / 40%);border-radius:12px;padding:12px 14px;margin-bottom:16px;color:var(--text-primary,#1b2433)}
+.ym-journey .ym-context-note[hidden]{display:none}
+.ym-journey .ym-context-note i{color:#b38e3c}
