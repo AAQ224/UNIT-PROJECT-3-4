@@ -534,3 +534,200 @@ ul.journey-selected {
 .booking-card.booking-card-empty .btn {
     margin-top: 8px;
 }
+
+
+.bd-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.bd-head h2 {
+    margin: 0;
+    color: var(--primary);
+}
+
+.bd-provider {
+    margin: 0 0 4px;
+    color: var(--accent-hover);
+    font-weight: 600;
+}
+
+.bd-steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 0 0 24px;
+    padding: 0;
+    list-style: none;
+}
+
+.bd-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--text-muted);
+    transition: var(--transition);
+}
+
+.bd-step span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--surface-secondary);
+    font-weight: 700;
+}
+
+.bd-step.is-done {
+    border-color: var(--accent);
+    color: var(--text);
+}
+
+.bd-step.is-done span {
+    background: var(--accent);
+    color: var(--primary);
+}
+
+.bd-layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+.bd-main,
+.bd-side {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.bd-card {
+    margin: 0;
+    transition: var(--transition);
+}
+
+.bd-card:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.bd-card h3 {
+    margin-bottom: 12px;
+}
+
+.bd-card-danger {
+    border-inline-start: 4px solid var(--danger);
+}
+
+.bd-list {
+    margin: 0 0 12px;
+}
+
+.bd-list > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--border);
+}
+
+.bd-list dt {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.bd-list dd {
+    margin: 0;
+    font-weight: 600;
+}
+
+.bd-total dd {
+    color: var(--accent-hover);
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.bd-price {
+    border-top: 4px solid var(--accent);
+}
+
+.bd-back {
+    width: 100%;
+    text-align: center;
+}
+
+@media (max-width: 860px) {
+    .bd-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .bd-steps {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+.bd-head,
+.bd-steps,
+.bd-layout {
+    max-width: 1100px;
+    margin-inline: auto;
+}
+
+.bd-head {
+    justify-content: flex-start;
+    gap: 20px;
+}
+
+.bd-head ~ .journey-summary {
+    max-width: 1100px;
+    margin: 0 auto 24px;
+    border: 1px solid var(--accent);
+    background: rgb(201 162 75 / 14%);
+    color: var(--text);
+}
+
+.bd-layout {
+    grid-template-columns: 1.6fr 1fr;
+}
+
+.bd-main .bd-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.bd-main .bd-list > div {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-secondary);
+}
+
+.bd-main .bd-list dd {
+    font-size: 1.05rem;
+}
+
+@media (max-width: 860px) {
+    .bd-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .bd-main .bd-list {
+        grid-template-columns: 1fr;
+    }
+}
