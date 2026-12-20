@@ -317,3 +317,5 @@ a.cal-cell:hover { border-color: var(--accent); }
 
 .bk-context h3 { margin-top: 0; }
 .bk-note-warn { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, var(--surface)); }
+
+.pv-badge-danger { background: var(--surface-secondary); color: var(--danger); border-color: var(--danger); }
