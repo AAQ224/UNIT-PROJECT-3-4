@@ -1074,3 +1074,30 @@ ul.journey-selected {
 .ym-journey .ym-context-note{display:flex;align-items:center;gap:8px;background:rgb(201 162 75 / 12%);border:1px solid rgb(201 162 75 / 40%);border-radius:12px;padding:12px 14px;margin-bottom:16px;color:var(--text-primary,#1b2433)}
 .ym-journey .ym-context-note[hidden]{display:none}
 .ym-journey .ym-context-note i{color:#b38e3c}
+
+
+
+.ym-journey .nd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:20px}
+.ym-journey .nd-card{background:var(--surface,#fff);border:1px solid var(--border,#e2dccb);border-radius:16px;padding:16px 18px 18px;margin:0;min-width:0;transition:border-color .2s,box-shadow .2s}
+.ym-journey .nd-card:hover{border-color:#c9a24b;box-shadow:0 10px 22px rgb(11 31 58 / 8%)}
+.ym-journey .nd-card legend{float:none;width:auto;padding:0 0 10px;margin:0;font-weight:800;font-size:1.05rem;color:#12305a}
+[data-theme="dark"] .ym-journey .nd-card legend{color:#e6c777}
+
+.ym-journey .nd-options{display:flex;flex-wrap:wrap;gap:8px}
+.ym-journey .nd-option{position:relative;cursor:pointer}
+.ym-journey .nd-option input{position:absolute;opacity:0;pointer-events:none}
+.ym-journey .nd-option span{display:inline-block;padding:8px 16px;border-radius:999px;border:1px solid var(--border,#d9d2c0);background:var(--surface-secondary,#f6f1e7);color:var(--text-primary,#1b2433);font-weight:600;font-size:.9rem;transition:background .2s,border-color .2s,color .2s,transform .15s}
+.ym-journey .nd-option:hover span{border-color:#c9a24b;transform:translateY(-2px)}
+.ym-journey .nd-option input:checked+span{background:#0b1f3a;border-color:#0b1f3a;color:#e6c777}
+.ym-journey .nd-option input:focus-visible+span{outline:2px solid #c9a24b;outline-offset:2px}
+
+.ym-journey .nd-warning{background:rgb(179 38 30 / 8%);border:1px solid rgb(179 38 30 / 35%);border-radius:14px;padding:16px;margin-bottom:20px}
+.ym-journey .nd-warning i{color:#b3261e;margin-left:6px}
+.ym-journey .nd-warning ul{margin:8px 0 12px;padding-right:20px}
+.ym-journey .nd-warning label{font-weight:700;cursor:pointer}
+
+
+
+.ym-journey .nd-card legend{float:left;width:100%;padding:0 0 12px;box-sizing:border-box}
+.ym-journey .nd-options{clear:both;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ym-journey .nd-option span{display:block;text-align:center;padding:9px 10px;border-radius:12px}

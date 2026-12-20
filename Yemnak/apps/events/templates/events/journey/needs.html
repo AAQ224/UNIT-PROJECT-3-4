@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-
 {% load static %}
 
 {% block extra_css %}
@@ -9,94 +8,61 @@
 {% block title %}احتياجات المناسبة | يمناك{% endblock %}
 
 {% block content %}
-
 <section class="section ym-journey">
-
     <div class="container journey">
         {% include "events/journey/partials/progress.html" with step=3 %}
 
         <div class="ym-journey-heading">
-
-
-
-            <h2>احتياجات {{ event.title }}</h2>
-
+            <p>{{ event.title }}</p>
+            <h1>وش تحتاج لمناسبتك؟</h1>
             <p>حدد وش تحتاج. تقدر تتجاوز أي احتياج أو تقرر لاحقاً.</p>
-
         </div>
 
         <form method="post">
-
             {% csrf_token %}
 
-            {% for need in needs %}
-
-                <fieldset class="form-group ym-need-card">
-
+            <div class="nd-grid">
+                {% for need in needs %}
+                <fieldset class="nd-card">
                     <legend>{{ need.get_category_display }}</legend>
-
-                    {% for value, label in statuses %}
-
-                        <label class="ym-need-choice">
-                            <input type="radio"
-                                   name="need_{{ need.pk }}"
-                                   value="{{ value }}"
-                                   {% if need.status == value %}checked{% endif %}>
-                            {{ label }}
+                    <div class="nd-options">
+                        {% for value, label in statuses %}
+                        <label class="nd-option">
+                            <input type="radio" name="need_{{ need.pk }}" value="{{ value }}" {% if need.status == value %}checked{% endif %}>
+                            <span>{{ label }}</span>
                         </label>
-
-                    {% endfor %}
-
-                </fieldset>
-
-            {% empty %}
-
-                <p>ما فيه احتياجات لهذا النوع من المناسبات.</p>
-
-            {% endfor %}
-
-            {% if removals %}
-
-                <div class="journey-warning">
-
-                    <p>تغيير هذي الاحتياجات يزيل الخدمات التالية من اختياراتك:</p>
-
-                    <ul>
-                        {% for selection in removals %}
-                            <li>{{ selection.service.name }}</li>
                         {% endfor %}
-                    </ul>
-
-                    {% for selection in removals %}
-                        <input type="hidden" name="removal_ids" value="{{ selection.pk }}">
-                    {% endfor %}
-
-                    <label>
-                        <input type="checkbox" name="confirm_removal">
-                        أؤكد إزالة هذي الخدمات
-                    </label>
-
-                </div>
-
-            {% endif %}
-            <div class="journey-actions">
-                <a href="{% url 'events:journey_location' event.pk %}" class="btn btn-outline">السابق</a>
-                <button type="submit" class="btn btn-primary">
-                    حفظ والمتابعة
-                    <i class="bi bi-arrow-left"></i>
-                </button>
-
-                <a href="{% url 'events:event_detail' event.pk %}"
-                   class="btn btn-outline">
-                    العودة إلى المناسبة
-                </a>
-
+                    </div>
+                </fieldset>
+                {% empty %}
+                <p class="ym-context-note"><i class="bi bi-info-circle"></i> ما فيه احتياجات لهذا النوع من المناسبات.</p>
+                {% endfor %}
             </div>
 
+            {% if removals %}
+            <div class="journey-warning nd-warning">
+                <p><i class="bi bi-exclamation-triangle"></i> تغيير هذي الاحتياجات يزيل الخدمات التالية من اختياراتك:</p>
+                <ul>
+                    {% for selection in removals %}
+                    <li>{{ selection.service.name }}</li>
+                    {% endfor %}
+                </ul>
+                {% for selection in removals %}
+                <input type="hidden" name="removal_ids" value="{{ selection.pk }}">
+                {% endfor %}
+                <label>
+                    <input type="checkbox" name="confirm_removal">
+                    أؤكد إزالة هذي الخدمات
+                </label>
+            </div>
+            {% endif %}
+
+            <div class="journey-actions">
+                <button type="submit" class="btn btn-primary">حفظ والمتابعة <i class="bi bi-arrow-left"></i></button>
+                <a href="{% url 'events:journey_location' event.pk %}" class="btn btn-outline">السابق</a>
+                <a href="{% url 'events:event_detail' event.pk %}" class="btn btn-outline">العودة إلى المناسبة</a>
+            </div>
         </form>
-
     </div>
-
 </section>
-
 {% endblock %}
