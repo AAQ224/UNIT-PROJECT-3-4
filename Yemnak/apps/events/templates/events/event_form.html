@@ -5,33 +5,51 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'events/css/events.css' %}">
+<link rel="stylesheet" href="{% static 'events/css/event-form.css' %}">
 {% endblock %}
 
 {% block content %}
-<section class="section">
+<section class="ef-page">
     <div class="container">
-        <h1>{% if form.instance.pk %}تعديل المناسبة{% else %}مناسبة جديدة{% endif %}</h1>
+        <div class="ef-card">
 
-        <form method="post" class="event-form">
-            {% csrf_token %}
+            <div class="ef-head">
+                <span class="ef-icon"><i class="bi {% if form.instance.pk %}bi-pencil-square{% else %}bi-calendar-plus{% endif %}"></i></span>
+                <div>
+                    <h1>{% if form.instance.pk %}تعديل المناسبة{% else %}مناسبة جديدة{% endif %}</h1>
+                    <p>{% if form.instance.pk %}عدّل تفاصيل مناسبتك وسيتم حفظها مباشرة.{% else %}عبّي التفاصيل الأساسية وكمل بعدها تجهيز الخدمات.{% endif %}</p>
+                </div>
+            </div>
 
-            {% for field in form %}
-                <div class="form-field">
-                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                    {{ field }}
-                    {% for error in field.errors %}
+            <form method="post" class="event-form ef-form">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="ef-errors">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <div class="ef-grid">
+                    {% for field in form %}
+                    <div class="form-field ef-field">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}
                         <p class="form-error">{{ error }}</p>
+                        {% endfor %}
+                    </div>
                     {% endfor %}
                 </div>
-            {% endfor %}
 
-            <div class="form-actions">
-                <button type="submit" class="btn btn-primary">
-                    {% if form.instance.pk %}حفظ التعديلات{% else %}حفظ المناسبة{% endif %}
-                </button>
-                <a href="{% url 'events:event_list' %}" class="btn btn-outline">إلغاء</a>
-            </div>
-        </form>
+                <div class="form-actions ef-actions">
+                    <button type="submit" class="btn btn-primary">
+                        {% if form.instance.pk %}حفظ التعديلات{% else %}حفظ المناسبة{% endif %}
+                        <i class="bi bi-arrow-left"></i>
+                    </button>
+                    <a href="{% url 'events:event_list' %}" class="btn btn-outline">إلغاء</a>
+                </div>
+            </form>
+
+        </div>
     </div>
 </section>
 {% endblock %}

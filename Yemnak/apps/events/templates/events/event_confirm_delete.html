@@ -5,20 +5,25 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'events/css/events.css' %}">
+<link rel="stylesheet" href="{% static 'events/css/event-form.css' %}">
 {% endblock %}
 
 {% block content %}
-<section class="section">
+<section class="ef-page">
     <div class="container">
-        <div class="confirm-box">
-            <h1>حذف المناسبة</h1>
-            <p>متأكد إنك تبي تحذف مناسبة <strong>{{ event.title }}</strong>؟ ما تقدر ترجع لها بعد الحذف.</p>
+        <div class="ef-card ef-danger">
 
-            <form method="post" class="form-actions">
+            <span class="ef-danger-icon"><i class="bi bi-exclamation-triangle-fill"></i></span>
+
+            <h1>حذف المناسبة</h1>
+            <p class="ef-danger-text">متأكد إنك تبي تحذف مناسبة <strong>{{ event.title }}</strong>؟ ما تقدر ترجع لها بعد الحذف.</p>
+
+            <form method="post" class="form-actions ef-actions ef-actions-center">
                 {% csrf_token %}
-                <button type="submit" class="btn btn-danger">نعم، احذف</button>
+                <button type="submit" class="btn btn-danger ef-delete"><i class="bi bi-trash3"></i> نعم، احذف</button>
                 <a href="{% url 'events:event_list' %}" class="btn btn-outline">إلغاء</a>
             </form>
+
         </div>
     </div>
 </section>
