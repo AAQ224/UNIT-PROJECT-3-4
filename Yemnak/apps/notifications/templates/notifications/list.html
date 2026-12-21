@@ -106,7 +106,7 @@
                     <button type="submit"
                             class="nt-item {% if not notification.is_read %}unread{% endif %}">
 
-                        <span class="nt-icon">
+                        <span class="nt-icon nt-type-{{ notification.notification_type }}">
 
                             {% if notification.notification_type == "booking" %}
 
@@ -156,7 +156,7 @@
 
                             <small>
 
-                                {{ notification.created_at|date:"Y/m/d - H:i" }}
+                                {{ notification.created_at|date:"Y/m/d - H:i" }} · منذ {{ notification.created_at|timesince }}
 
                             </small>
 

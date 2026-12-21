@@ -9,91 +9,129 @@
 <link rel="stylesheet" href="{% static 'services/css/public-calendar.css' %}">
 <link rel="stylesheet" href="{% static 'reviews/css/public-reviews.css' %}">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="{% static 'main/css/service-detail.css' %}">
 {% endblock %}
 
 {% block content %}
-<div class="container pv-public">
+<div class="container sd-page">
 
-    <header class="pv-card">
-        <h1 class="sv-title">{{ service.name }}</h1>
-        <div class="pv-badges">
-            <span class="pv-badge pv-badge-muted">{{ service.category.name }}</span>
-            {% if service.city %}<span class="pv-badge pv-badge-muted"><i class="bi bi-geo-alt"></i> {{ service.city }}</span>{% endif %}
+    <nav class="sd-crumbs">
+        <a href="/services/">الخدمات</a>
+        <span>/</span>
+        <span>{{ service.category.name }}</span>
+    </nav>
+
+    <header class="sd-hero">
+        <div class="sd-badges">
+            <span class="sd-badge sd-badge-navy">{{ service.category.name }}</span>
+            {% if service.city %}<span class="sd-badge"><i class="bi bi-geo-alt"></i> {{ service.city }}</span>{% endif %}
         </div>
-        <p>من <a href="{% url 'providers:public_profile' service.provider.pk %}">{{ service.provider.business_name }}</a></p>
-        <p class="sv-price">{{ service.base_price }} ر.س <small>{{ service.get_pricing_unit_display }}</small></p>
+        <h1>{{ service.name }}</h1>
+        <p class="sd-by">من <a href="{% url 'providers:public_profile' service.provider.pk %}">{{ service.provider.business_name }}</a></p>
         {% include "reviews/partials/rating_summary.html" %}
-
-        <a class="btn btn-primary" href="#availability-calendar">اختر موعد الحجز</a>
     </header>
 
     {% with images=service.images.all %}
     {% if images %}
-    <section class="pv-card">
-        <ul class="sv-image-grid">
-            {% for image in images %}
-            <li class="sv-image-item"><img src="{{ image.image.url }}" alt="{{ image.alt_text }}"></li>
-            {% endfor %}
-        </ul>
+    <section class="sd-gallery">
+        {% for image in images %}
+        <figure class="sd-shot"><img src="{{ image.image.url }}" alt="{{ image.alt_text }}"></figure>
+        {% endfor %}
     </section>
     {% endif %}
     {% endwith %}
 
-    <section class="pv-card sv-preview">
-        <h2>عن الخدمة</h2>
-        <p>{{ service.description }}</p>
+    <div class="sd-layout">
 
-        {% if detail_rows %}
-        <h3>التفاصيل</h3>
-        <dl class="pv-dl">
-            {% for row in detail_rows %}<div><dt>{{ row.label }}</dt><dd>{{ row.value }}</dd></div>{% endfor %}
-        </dl>
-        {% endif %}
+        <div class="sd-main">
 
-        {% if service.features %}
-        <h3>المميزات</h3>
-        <ul class="sv-features">
-            {% for feature in service.features %}<li><i class="bi bi-check2"></i> {{ feature }}</li>{% endfor %}
-        </ul>
-        {% endif %}
+            <section class="sd-card">
+                <h2>عن الخدمة</h2>
+                <p>{{ service.description }}</p>
 
-        {% if service.coverage_radius_km %}
-        <h3>التغطية</h3>
-        <p>تخدم حتى {{ service.coverage_radius_km }} كم{% if service.city %} حول {{ service.city }}{% endif %}.</p>
-        {% endif %}
+                {% if detail_rows %}
+                <h3>التفاصيل</h3>
+                <dl class="sd-details">
+                    {% for row in detail_rows %}<div><dt>{{ row.label }}</dt><dd>{{ row.value }}</dd></div>{% endfor %}
+                </dl>
+                {% endif %}
 
-        {% if service.booking_terms %}<h3>شروط الحجز</h3><p>{{ service.booking_terms }}</p>{% endif %}
-        {% if service.cancellation_terms %}<h3>شروط الإلغاء</h3><p>{{ service.cancellation_terms }}</p>{% endif %}
-    </section>
+                {% if service.features %}
+                <h3>المميزات</h3>
+                <ul class="sd-features">
+                    {% for feature in service.features %}<li><i class="bi bi-check2"></i> {{ feature }}</li>{% endfor %}
+                </ul>
+                {% endif %}
 
-    {% if location %}
-    <section class="pv-card sv-location">
-        <h2>الموقع</h2>
-        {% if location.address or location.city %}
-        <p><i class="bi bi-geo-alt"></i> {{ location.address }}{% if location.address and location.city %}، {% endif %}{{ location.city }}</p>
-        {% endif %}
-        {% if location.has_point %}
-        <div class="sv-map" data-service-map data-lat="{{ location.lat }}" data-lng="{{ location.lng }}" role="img" aria-label="خريطة موقع الخدمة"></div>
-        {% endif %}
-        <a class="btn btn-gold" href="{{ location.maps_url }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-map"></i> فتح في خرائط قوقل</a>
-        {% if location.has_point %}
-        <button type="button" class="btn btn-outline" data-my-location
-            data-unit-km="كم" data-unit-m="م"
-            data-msg-loading="جاري تحديد موقعك..."
-            data-msg-result="المسافة بينك وبين الموقع: {d} (خط مستقيم وليست مسافة الطريق)."
-            data-msg-denied="لم يتم السماح بتحديد الموقع. فعّل الإذن من إعدادات المتصفح ثم أعد المحاولة."
-            data-msg-error="تعذر تحديد موقعك الآن. حاول مرة أخرى."
-            data-msg-unsupported="متصفحك لا يدعم تحديد الموقع."><i class="bi bi-crosshair"></i> موقعي</button>
-        <p class="sv-distance" data-distance role="status" aria-live="polite"></p>
-        <p class="pv-muted sv-privacy">لا نحفظ موقعك، ويُستخدم فقط لحساب المسافة في هذه الصفحة.</p>
-        {% endif %}
-    </section>
-    {% endif %}
+                {% if service.coverage_radius_km %}
+                <h3>التغطية</h3>
+                <p>تخدم حتى {{ service.coverage_radius_km }} كم{% if service.city %} حول {{ service.city }}{% endif %}.</p>
+                {% endif %}
+            </section>
 
-    {% include "services/partials/public_calendar.html" %}
+            {% if service.booking_terms or service.cancellation_terms %}
+            <section class="sd-card">
+                <h2>الشروط</h2>
+                {% if service.booking_terms %}<h3>شروط الحجز</h3><p>{{ service.booking_terms }}</p>{% endif %}
+                {% if service.cancellation_terms %}<h3>شروط الإلغاء</h3><p>{{ service.cancellation_terms }}</p>{% endif %}
+            </section>
+            {% endif %}
 
-    {% include "reviews/partials/service_reviews.html" %}
+            {% if location %}
+            <section class="sd-card sv-location">
+                <h2>الموقع</h2>
+                {% if location.address or location.city %}
+                <p><i class="bi bi-geo-alt"></i> {{ location.address }}{% if location.address and location.city %}، {% endif %}{{ location.city }}</p>
+                {% endif %}
+                {% if location.has_point %}
+                <div class="sv-map" data-service-map data-lat="{{ location.lat }}" data-lng="{{ location.lng }}" role="img" aria-label="خريطة موقع الخدمة"></div>
+                {% endif %}
+                <div class="sd-loc-actions">
+                    <a class="btn btn-gold" href="{{ location.maps_url }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-map"></i> فتح في خرائط قوقل</a>
+                    {% if location.has_point %}
+                    <button type="button" class="btn btn-outline" data-my-location
+                        data-unit-km="كم" data-unit-m="م"
+                        data-msg-loading="جاري تحديد موقعك..."
+                        data-msg-result="المسافة بينك وبين الموقع: {d} (خط مستقيم وليست مسافة الطريق)."
+                        data-msg-denied="لم يتم السماح بتحديد الموقع. فعّل الإذن من إعدادات المتصفح ثم أعد المحاولة."
+                        data-msg-error="تعذر تحديد موقعك الآن. حاول مرة أخرى."
+                        data-msg-unsupported="متصفحك لا يدعم تحديد الموقع."><i class="bi bi-crosshair"></i> موقعي</button>
+                    {% endif %}
+                </div>
+                {% if location.has_point %}
+                <p class="sv-distance" data-distance role="status" aria-live="polite"></p>
+                <p class="pv-muted sv-privacy">لا نحفظ موقعك، ويُستخدم فقط لحساب المسافة في هذه الصفحة.</p>
+                {% endif %}
+            </section>
+            {% endif %}
 
+            {% include "services/partials/public_calendar.html" %}
+
+            {% include "reviews/partials/service_reviews.html" %}
+
+        </div>
+
+        <aside class="sd-side">
+            <div class="sd-book">
+                <p class="sd-book-label">السعر يبدأ من</p>
+                <p class="sd-book-price">{{ service.base_price|floatformat:2 }} <span>ر.س</span></p>
+                <p class="sd-book-unit">{{ service.get_pricing_unit_display }}</p>
+                <a class="btn btn-primary sd-book-btn" href="#availability-calendar">اختر موعد الحجز</a>
+                <ul class="sd-book-points">
+                    <li><i class="bi bi-calendar-check"></i> اختر التاريخ من التقويم</li>
+                    <li><i class="bi bi-shield-check"></i> الحجز يوصل لمزود الخدمة للموافقة</li>
+                </ul>
+            </div>
+            <a class="sd-provider" href="{% url 'providers:public_profile' service.provider.pk %}">
+                <span class="sd-provider-icon"><i class="bi bi-person-badge"></i></span>
+                <span>
+                    <small>مزود الخدمة</small>
+                    <strong>{{ service.provider.business_name }}</strong>
+                </span>
+            </a>
+        </aside>
+
+    </div>
 </div>
 {% endblock %}
 

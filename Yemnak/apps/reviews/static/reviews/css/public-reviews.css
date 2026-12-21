@@ -161,3 +161,12 @@
     }
 
 }
+
+
+.rv-review-card{background:var(--surface-secondary,#f6f1e7);border-color:var(--border,#e2dccb);transition:transform .2s,box-shadow .2s,border-color .2s}
+.rv-review-card:hover{transform:translateY(-3px);border-color:#c9a24b;box-shadow:0 12px 22px rgb(11 31 58 / 10%)}
+.rv-avatar{background:#0b1f3a;color:#e6c777}
+.rv-star{color:#c9a24b}
+.rv-pagination a{background:#0b1f3a;color:#e6c777;border-color:#0b1f3a;font-weight:700;transition:background .2s}
+.rv-pagination a:hover{background:#12305a}
+.rv-empty>i{color:#c9a24b}

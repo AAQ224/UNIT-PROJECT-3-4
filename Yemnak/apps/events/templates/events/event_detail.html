@@ -15,12 +15,19 @@
             <i class="bi bi-arrow-right"></i> العودة لمناسباتي
         </a>
 
-        <div class="detail-header">
+        <div class="detail-header ev-hero">
             <span class="event-type">{{ event.get_event_type_display }}</span>
             <h1>{{ event.title }}</h1>
-            <p class="detail-countdown">
-                {% if days_left > 0 %}
+            <p class="detail-countdown ev-countdown">
+                <i class="bi bi-hourglass-split"></i>
+                {% if days_left > 10 %}
                     باقي {{ days_left }} يوم على المناسبة
+                {% elif days_left > 2 %}
+                    باقي {{ days_left }} أيام على المناسبة
+                {% elif days_left == 2 %}
+                    باقي يومان على المناسبة
+                {% elif days_left == 1 %}
+                    باقي يوم واحد على المناسبة
                 {% elif days_left == 0 %}
                     المناسبة اليوم
                 {% else %}
@@ -52,6 +59,23 @@
                     {% if event.budget %}{{ event.budget|floatformat:0 }} ر.س{% else %}غير محددة{% endif %}
                 </strong>
             </div>
+        </div>
+
+        <div class="event-actions ev-actions">
+            <a href="{% url 'events:journey_services' event.pk %}" class="btn btn-primary">
+                <i class="bi bi-bag-check"></i> متابعة الخدمات
+            </a>
+            <a href="{% url 'events:journey_location' event.pk %}" class="btn btn-outline"><i class="bi bi-geo-alt"></i> الموقع</a>
+            <a href="{% url 'events:journey_needs' event.pk %}" class="btn btn-outline"><i class="bi bi-list-check"></i> الاحتياجات</a>
+            <a href="{% url 'bookings:list' %}" class="btn btn-outline">
+                <i class="bi bi-journal-check"></i> حجوزاتي
+            </a>
+            <a href="{% url 'events:event_update' event.pk %}" class="btn btn-outline">
+                <i class="bi bi-pencil"></i> تعديل
+            </a>
+            <a href="{% url 'events:event_delete' event.pk %}" class="btn btn-outline btn-danger-outline">
+                <i class="bi bi-trash"></i> حذف
+            </a>
         </div>
 
         {% if coordination %}
@@ -87,13 +111,17 @@
             </section>
         </div>
         {% endif %}
+
         <div class="journey-section">
             <h3>متابعة حجوزات المناسبة</h3>
             <div class="ym-hub-stats">
-                <div><small>الطلبات المقبولة من النشطة</small><strong>{{ accepted_count }} / {{ active_count }}</strong></div>
+                <div><small>الطلبات المقبولة من النشطة</small><strong>{{ accepted_count }} من {{ active_count }}</strong></div>
                 <div><small>قيمة الحجوزات النشطة</small><strong>{{ booking_total|floatformat:"2u" }} ر.س</strong></div>
                 {% if remaining_budget != None %}<div><small>المتبقي بعد الحجوزات النشطة</small><strong>{{ remaining_budget|floatformat:"2u" }} ر.س</strong></div>{% endif %}
             </div>
+            {% if event.budget %}
+            <div class="ev-bar" title="نسبة الميزانية المحجوزة"><span style="width: {% widthratio booking_total event.budget 100 %}%"></span></div>
+            {% endif %}
             <div class="booking-list">
             {% for booking in event_bookings %}
                 <article class="booking-card">
@@ -129,23 +157,6 @@
             {% else %}
                 <p>ما حددت احتياجات للمناسبة للحين.</p>
             {% endif %}
-        </div>
-
-        <div class="event-actions">
-            <a href="{% url 'events:journey_location' event.pk %}" class="btn btn-outline"><i class="bi bi-geo-alt"></i> الموقع</a>
-            <a href="{% url 'events:journey_needs' event.pk %}" class="btn btn-outline"><i class="bi bi-list-check"></i> الاحتياجات</a>
-            <a href="{% url 'events:journey_services' event.pk %}" class="btn btn-primary">
-                <i class="bi bi-bag-check"></i> متابعة الخدمات
-            </a>
-            <a href="{% url 'bookings:list' %}" class="btn btn-outline">
-                <i class="bi bi-journal-check"></i> حجوزاتي
-            </a>
-            <a href="{% url 'events:event_update' event.pk %}" class="btn btn-outline">
-                <i class="bi bi-pencil"></i> تعديل
-            </a>
-            <a href="{% url 'events:event_delete' event.pk %}" class="btn btn-outline btn-danger-outline">
-                <i class="bi bi-trash"></i> حذف
-            </a>
         </div>
     </div>
 </section>

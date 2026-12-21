@@ -1,0 +1,62 @@
+.ef-page{padding:36px 0 64px}
+.ef-card{max-width:760px;margin:0 auto;background:var(--surface,#fff);border:1px solid rgb(201 162 75 / 35%);border-radius:20px;padding:28px;box-shadow:0 18px 38px rgb(11 31 58 / 12%);animation:ef-rise .55s ease both}
+@keyframes ef-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ef-card{animation:none}}
+
+.ef-head{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.ef-icon{display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#0b1f3a,#12305a);color:#e6c777;font-size:1.6rem;transition:transform .3s}
+.ef-card:hover .ef-icon{transform:rotate(-8deg) scale(1.06)}
+.ef-head h1{margin:0 0 4px;font-size:1.5rem;color:#12305a}
+[data-theme="dark"] .ef-head h1{color:#e6c777}
+.ef-head p{margin:0;color:var(--text-secondary,#5a6270);font-size:.9rem}
+
+.ef-card .event-form,
+.ef-card .ef-form{background:none;border:0;box-shadow:none;padding:0;margin:0;max-width:none;width:100%;border-radius:0}
+
+.ef-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.ef-field,
+.ef-card .form-field{display:flex;flex-direction:column;gap:6px;min-width:0;margin:0}
+.ef-field:has(textarea){grid-column:1 / -1}
+.ef-field:nth-child(5){grid-column:1 / -1}
+.ef-field label{font-weight:700;color:#12305a;font-size:.92rem;transition:color .2s}
+[data-theme="dark"] .ef-field label{color:#e6c777}
+.ef-field:focus-within label{color:#b38e3c}
+
+.ef-field input,
+.ef-field select,
+.ef-field textarea{width:100%;box-sizing:border-box;padding:11px 14px;border:1px solid var(--border,#d9d2c0);border-radius:12px;background:var(--surface-secondary,#f6f1e7);color:var(--text-primary,#1b2433);font:inherit;transition:border-color .2s,box-shadow .2s,background .2s}
+.ef-field input,
+.ef-field select{height:46px}
+.ef-field input[type="date"]{height:46px;min-height:46px;padding-block:0}
+.ef-field textarea{min-height:110px;line-height:1.8;resize:vertical}
+.ef-field input:hover,
+.ef-field select:hover,
+.ef-field textarea:hover{border-color:#c9a24b}
+.ef-field input:focus,
+.ef-field select:focus,
+.ef-field textarea:focus{outline:none;border-color:#c9a24b;background:var(--surface,#fff);box-shadow:0 0 0 3px rgb(201 162 75 / 25%)}
+
+.ef-field .form-error,
+.ef-field .errorlist{margin:0;padding:0;list-style:none;color:#b3261e;font-size:.85rem}
+.ef-errors{background:rgb(179 38 30 / 8%);border:1px solid rgb(179 38 30 / 35%);border-radius:12px;padding:10px 14px;margin-bottom:14px;color:#b3261e}
+.ef-errors .errorlist{margin:0;padding:0;list-style:none}
+
+.ef-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;padding-top:18px;border-top:1px dashed var(--border,#d9d2c0)}
+.ef-actions .btn i{transition:transform .2s}
+.ef-actions .btn:hover i{transform:translateX(-4px)}
+.ef-actions-center{justify-content:center;border-top:0;padding-top:0}
+
+.ef-danger{text-align:center;max-width:520px;border-color:rgb(179 38 30 / 40%)}
+.ef-danger-icon{display:grid;place-items:center;width:72px;height:72px;margin:0 auto 14px;border-radius:50%;background:rgb(179 38 30 / 12%);color:#b3261e;font-size:2rem;animation:ef-shake 3s ease-in-out infinite}
+@keyframes ef-shake{0%,86%,100%{transform:rotate(0)}89%{transform:rotate(-9deg)}92%{transform:rotate(8deg)}95%{transform:rotate(-5deg)}}
+@media (prefers-reduced-motion:reduce){.ef-danger-icon{animation:none}}
+.ef-danger h1{margin:0 0 8px;color:#b3261e}
+.ef-danger-text{line-height:1.9;color:var(--text-primary,#1b2433)}
+.ef-delete{background:#b3261e;border-color:#b3261e;color:#fff;font-weight:700;transition:transform .2s,box-shadow .2s,background .2s}
+.ef-delete:hover{background:#8f1d17;transform:translateY(-2px);box-shadow:0 10px 20px rgb(179 38 30 / 30%)}
+
+@media (max-width:640px){
+.ef-grid{grid-template-columns:1fr}
+.ef-field:nth-child(5){grid-column:auto}
+.ef-card{padding:20px}
+}

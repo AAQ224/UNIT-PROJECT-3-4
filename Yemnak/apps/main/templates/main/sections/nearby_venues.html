@@ -2,27 +2,23 @@
 
     <div class="container">
 
-        <div class="section-heading reveal">
+        <div class="venues-head reveal">
 
-            <span class="section-eyebrow">اختر مدينتك</span>
+            <h2>قاعات واستراحات قريبة منك</h2>
 
-            <h2>القاعات حسب المدينة</h2>
-
-            <p>استعرض القاعات حسب مدينتك.</p>
-
-        </div>
-
-        <div class="city-chips">
-            <a href="{% url 'main:index' %}#nearby-venues"
-               class="city-chip{% if not selected_city %} is-active{% endif %}"{% if not selected_city %} aria-current="true"{% endif %}>
-                كل المدن
-            </a>
-            {% for city in home_cities %}
-                <a href="{% url 'main:index' %}?city={{ city|urlencode }}#nearby-venues"
-                   class="city-chip{% if city == selected_city %} is-active{% endif %}"{% if city == selected_city %} aria-current="true"{% endif %}>
-                    {{ city }}
+            <div class="city-chips">
+                <a href="{% url 'main:index' %}#nearby-venues"
+                   class="city-chip{% if not selected_city %} is-active{% endif %}"{% if not selected_city %} aria-current="true"{% endif %}>
+                    كل المدن
                 </a>
-            {% endfor %}
+                {% for city in home_cities %}
+                    <a href="{% url 'main:index' %}?city={{ city|urlencode }}#nearby-venues"
+                       class="city-chip{% if city == selected_city %} is-active{% endif %}"{% if city == selected_city %} aria-current="true"{% endif %}>
+                        {{ city }}
+                    </a>
+                {% endfor %}
+            </div>
+
         </div>
 
         {% if nearby_venues %}

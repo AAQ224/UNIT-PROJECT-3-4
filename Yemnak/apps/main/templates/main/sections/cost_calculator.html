@@ -1,0 +1,85 @@
+<section class="section calc-section" id="cost-calculator">
+
+    <div class="container">
+
+        <div class="calc-card reveal">
+
+            <div class="calc-main">
+
+                <h2>احسب تكلفة مناسبتك</h2>
+
+                <p>حرّك عدد الضيوف واختر خدماتك، والمبلغ يتحدث قدامك.</p>
+
+                <label class="calc-label" for="calc-guests">
+                    عدد الضيوف:
+                    <b id="calc-guests-value">150</b>
+                </label>
+
+                <input type="range"
+                       id="calc-guests"
+                       min="20"
+                       max="500"
+                       step="10"
+                       value="150">
+
+                <div class="calc-total">
+
+                    <span>الإجمالي التقديري</span>
+
+                    <strong dir="ltr"><span id="calc-total">0</span> <small>ر.س</small></strong>
+
+                    <em id="calc-count"></em>
+
+                    <a href="#occasions" class="btn btn-gold">ابدأ تخطيط مناسبتك</a>
+
+                    <p class="calc-note">أرقام تقديرية للتوضيح، والأسعار الفعلية حسب الخدمات التي تختارها.</p>
+
+                </div>
+
+            </div>
+
+            <div class="calc-list" role="group" aria-label="الخدمات">
+
+                <button type="button" class="calc-item is-on" data-base="3000" data-per="33.33" aria-pressed="true">
+                    <span class="calc-mark"></span>
+                    <span class="calc-name">قاعة أو استراحة</span>
+                    <span class="calc-price" dir="ltr"></span>
+                </button>
+
+                <button type="button" class="calc-item is-on" data-base="2000" data-per="0" aria-pressed="true">
+                    <span class="calc-mark"></span>
+                    <span class="calc-name">تصوير احترافي</span>
+                    <span class="calc-price" dir="ltr"></span>
+                </button>
+
+                <button type="button" class="calc-item" data-base="0" data-per="70" aria-pressed="false">
+                    <span class="calc-mark"></span>
+                    <span class="calc-name">تموين ووجبات</span>
+                    <span class="calc-price" dir="ltr"></span>
+                </button>
+
+                <button type="button" class="calc-item" data-base="3000" data-per="0" aria-pressed="false">
+                    <span class="calc-mark"></span>
+                    <span class="calc-name">كوشة وديكور</span>
+                    <span class="calc-price" dir="ltr"></span>
+                </button>
+
+                <button type="button" class="calc-item" data-base="1000" data-per="10" aria-pressed="false">
+                    <span class="calc-mark"></span>
+                    <span class="calc-name">صوت وإضاءة</span>
+                    <span class="calc-price" dir="ltr"></span>
+                </button>
+
+                <button type="button" class="calc-item" data-base="800" data-per="0" aria-pressed="false">
+                    <span class="calc-mark"></span>
+                    <span class="calc-name">ورود وهدايا</span>
+                    <span class="calc-price" dir="ltr"></span>
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>

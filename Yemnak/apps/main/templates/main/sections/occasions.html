@@ -13,53 +13,67 @@
             <h2>وش مناسبتك؟</h2>
 
             <p>
-                اختر مناسبتك، وخلنا نرتب تفاصيلها
-                معك خطوة بخطوة.
+                اضغط على مناسبتك وشوف وش نجهز لك.
             </p>
 
         </div>
 
-        <div class="occasions-grid">
+        {% if occasions %}
 
-            {% for occasion in occasions %}
+            <div class="occ-layout">
 
-                <a href="{% url 'events:start' occasion.slug %}"
-                   class="occasion-card reveal"
-                   data-occasion="{{ occasion.slug }}"
-                   style="--delay: {{ forloop.counter0 }}">
+                <div class="occ-grid">
 
-                    <img src="{% static occasion.image %}"
-                         alt="{{ occasion.name }}"
-                         class="occasion-img"
-                         loading="lazy">
+                    {% for occasion in occasions %}
 
-                    <div class="occasion-overlay"></div>
+                        <a href="{% url 'events:start' occasion.slug %}"
+                           class="occ-tile reveal{% if forloop.first %} is-active{% endif %}"
+                           data-occasion="{{ occasion.slug }}"
+                           data-name="{{ occasion.name }}"
+                           data-desc="{{ occasion.description }}"
+                           data-image="{% static occasion.image %}"
+                           style="--delay: {{ forloop.counter0 }}; --img: url('{% static occasion.image %}')">
 
-                    <div class="occasion-icon">
-                        <i class="bi {{ occasion.icon }}"></i>
-                    </div>
+                            <i class="bi {{ occasion.icon }}"></i>
 
-                    <div class="occasion-content">
+                            <h3>{{ occasion.name }}</h3>
 
-                        <h3>{{ occasion.name }}</h3>
+                            <p>{{ occasion.description }}</p>
 
-                        <p>{{ occasion.description }}</p>
+                        </a>
 
-                        <div class="occasion-action">
+                    {% endfor %}
 
-                            <span>ابدأ الرحلة</span>
+                </div>
 
-                            <i class="bi bi-arrow-left"></i>
+                {% with first=occasions.0 %}
 
-                        </div>
+                    <aside class="occ-panel reveal"
+                           data-occasion="{{ first.slug }}"
+                           style="--img: url('{% static first.image %}')"
+                           aria-live="polite">
 
-                    </div>
+                        <span class="occ-panel-label">مناسبتك المختارة</span>
 
-                </a>
+                        <h3 id="occ-name">{{ first.name }}</h3>
 
-            {% endfor %}
+                        <p id="occ-text">{{ first.description }}</p>
 
-        </div>
+                        <div class="occ-chips" id="occ-chips"></div>
+
+                        <a href="{% url 'events:start' first.slug %}"
+                           class="btn btn-gold"
+                           id="occ-go">
+                            ابدأ الرحلة
+                        </a>
+
+                    </aside>
+
+                {% endwith %}
+
+            </div>
+
+        {% endif %}
 
     </div>
 

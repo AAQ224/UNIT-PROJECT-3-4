@@ -31,16 +31,19 @@
 
         <div class="journey-section" data-ym-anchor="{{ section.need.category }}">
 
-            <h3>{{ section.need.get_category_display }}</h3>
+            <div class="sv-head">
+                <h3>{{ section.need.get_category_display }}</h3>
+                <span class="sv-count">{{ section.selected|length }} مختارة · {{ section.available|length }} متاحة</span>
+            </div>
 
             {% if section.selected %}
             <h4>اللي اخترته</h4>
             <ul class="journey-selected">
                 {% for selection in section.selected %}
-                <li>
+                <li class="sv-selected">
                     <strong>{{ selection.service.name }}</strong>
-                    <span>{{ selection.service.provider.business_name }}</span>
-                    <span>
+                    <span class="sv-meta"><i class="bi bi-shop"></i> {{ selection.service.provider.business_name }}</span>
+                    <span class="sv-price">
                         {{ selection.service.base_price|floatformat:2 }} ر.س
                         {{ selection.service.get_pricing_unit_display }}
                     </span>
@@ -54,13 +57,13 @@
                         <input id="quantity-{{ selection.pk }}" type="number" name="quantity" min="1" value="{{ selection.quantity }}">
                         <button type="submit" class="btn btn-outline">تحديث</button>
                     </form>
-                    {% elif selection.service.pricing_unit == "per_guest" %}<span>الكمية محسوبة حسب {{ event.guests_count }} ضيفًا</span>{% endif %}
+                    {% elif selection.service.pricing_unit == "per_guest" %}<span class="sv-meta">الكمية محسوبة حسب {{ event.guests_count }} ضيفًا</span>{% endif %}
 
                     <form method="post" class="journey-inline" data-ym-post>
                         {% csrf_token %}
                         <input type="hidden" name="action" value="remove">
                         <input type="hidden" name="selection_id" value="{{ selection.pk }}">
-                        <button type="submit" class="btn btn-outline">إزالة</button>
+                        <button type="submit" class="btn btn-outline btn-danger-outline">إزالة</button>
                     </form>
                 </li>
                 {% endfor %}
@@ -71,7 +74,7 @@
             <h4>خدمات متاحة</h4>
             <ul class="journey-available">
                 {% for service in section.available %}
-                <li>
+                <li class="sv-card">
                     <a class="ym-service-link" href="{% url 'services:detail' service.pk %}">
                         {% with cover=service.cover_image %}
                         {% if cover.image %}<img src="{{ cover.image.url }}" alt="" loading="lazy">
@@ -79,9 +82,9 @@
                         {% endwith %}
                         <strong>{{ service.name }}</strong>
                     </a>
-                    <span>{{ service.provider.business_name }}</span>
-                    {% if service.city %}<span>{{ service.city }}</span>{% endif %}
-                    <span>
+                    <span class="sv-meta"><i class="bi bi-shop"></i> {{ service.provider.business_name }}</span>
+                    {% if service.city %}<span class="sv-meta"><i class="bi bi-geo-alt"></i> {{ service.city }}</span>{% endif %}
+                    <span class="sv-price">
                         {{ service.base_price|floatformat:2 }} ر.س
                         {{ service.get_pricing_unit_display }}
                     </span>
@@ -114,12 +117,13 @@
         </div>
         <aside class="journey-summary ym-sticky-summary">
             <h3>ملخص التكلفة</h3>
-            <p>الإجمالي التقديري: {{ summary.estimated_total|floatformat:2 }} ر.س</p>
+            <p class="sv-total">الإجمالي التقديري: <strong>{{ summary.estimated_total|floatformat:2 }} ر.س</strong></p>
             {% if summary.budget %}
+            <div class="ev-bar{% if summary.is_over_budget %} is-over{% endif %}" title="نسبة الميزانية المستخدمة"><span style="width: {% widthratio summary.estimated_total summary.budget 100 %}%"></span></div>
             <p>ميزانيتك: {{ summary.budget|floatformat:2 }} ر.س</p>
             <p>المتبقي: {{ summary.remaining_budget|floatformat:2 }} ر.س</p>
             {% if summary.is_over_budget %}
-            <p>التكلفة تتجاوز ميزانيتك.</p>
+            <p class="sv-over">التكلفة تتجاوز ميزانيتك.</p>
             {% endif %}
             {% endif %}
         </aside>

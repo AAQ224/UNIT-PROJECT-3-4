@@ -1,33 +1,61 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}{{ page_title }}{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'reviews/css/review-form.css' %}">
+{% endblock %}
+
 {% block content %}
-<section class="review-form">
-    <h1>{{ page_title }}</h1>
+<section class="rf-page">
+    <div class="container">
+        <div class="rf-card">
 
-    <p>الخدمة: {{ booking.service_name }}</p>
-    <p>المزود: {{ booking.provider_name }}</p>
+            <div class="rf-head">
+                <span class="rf-icon"><i class="bi bi-star-fill"></i></span>
+                <div>
+                    <h1>{{ page_title }}</h1>
+                    <p>رأيك يساعد غيرك يختار صح، ويساعد المزود يتطور.</p>
+                </div>
+            </div>
 
-    <form method="post">
-        {% csrf_token %}
+            <div class="rf-info">
+                <div><i class="bi bi-bag-check"></i><span>الخدمة</span><strong>{{ booking.service_name }}</strong></div>
+                <div><i class="bi bi-shop"></i><span>المزود</span><strong>{{ booking.provider_name }}</strong></div>
+            </div>
 
-        {{ form.non_field_errors }}
+            <form method="post" class="rf-form">
+                {% csrf_token %}
 
-        <div>
-            {{ form.rating.label_tag }}
-            {{ form.rating }}
-            {{ form.rating.errors }}
+                {% if form.non_field_errors %}
+                <div class="rf-errors">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <div class="rf-field">
+                    <span class="rf-label">{{ form.rating.label }}</span>
+                    <div class="rf-stars">
+                        {% for n in "54321" %}
+                        <input type="radio" name="rating" id="rating-{{ n }}" value="{{ n }}" {% if form.rating.value|stringformat:"s" == n %}checked{% endif %}>
+                        <label for="rating-{{ n }}" title="{{ n }} من 5"><i class="bi bi-star-fill"></i></label>
+                        {% endfor %}
+                    </div>
+                    <div class="rf-error">{{ form.rating.errors }}</div>
+                </div>
+
+                <div class="rf-field">
+                    <label class="rf-label" for="{{ form.comment.id_for_label }}">{{ form.comment.label }}</label>
+                    {{ form.comment }}
+                    <div class="rf-error">{{ form.comment.errors }}</div>
+                </div>
+
+                <div class="rf-actions">
+                    <button type="submit" class="btn btn-primary">حفظ التقييم <i class="bi bi-arrow-left"></i></button>
+                    <a href="{% url 'bookings:detail' booking.pk %}" class="btn btn-outline">رجوع</a>
+                </div>
+            </form>
+
         </div>
-
-        <div>
-            {{ form.comment.label_tag }}
-            {{ form.comment }}
-            {{ form.comment.errors }}
-        </div>
-
-        <button type="submit">حفظ التقييم</button>
-        <a href="{% url 'bookings:detail' booking.pk %}">رجوع</a>
-    </form>
+    </div>
 </section>
 {% endblock %}

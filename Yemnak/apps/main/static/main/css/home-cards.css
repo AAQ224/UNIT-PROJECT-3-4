@@ -220,7 +220,7 @@
 
 .venues-section .ym-home-card-provider,
 .venues-section .ym-home-card-city {
-    color: #d6e2dc;
+    color: #d9e2f0;
     opacity: 1;
 }
 
@@ -234,7 +234,7 @@
 }
 
 .venues-section .ym-home-card-price small {
-    color: #d6e2dc;
+    color: #d9e2f0;
     opacity: 1;
 }
 
@@ -268,7 +268,7 @@
 
 .venues-section .city-chip.is-active {
     background: #d4b67f;
-    color: #173e35;
+    color: #0b1f3a;
     border-color: #d4b67f;
     font-weight: 700;
 }
