@@ -149,17 +149,23 @@ python manage.py runserver
 أنشئ ملف .env في مجلد manage.py من .env.example إن وجد، ولا ترفع الملف أو المفاتيح إلى GitHub. هذه قيم توضيحية فارغة وليست بيانات اعتماد:
 
 ```dotenv
+SECRET_KEY=''
+DEBUG=True
+ALLOWED_HOSTS=localhost,127.0.0.1
 GEMINI_API_KEY=
 GEMINI_MODEL=gemini-3.5-flash-lite
-
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=587
+EMAIL_USE_TLS=True
 EMAIL_HOST_USER=
 EMAIL_HOST_PASSWORD=
-DEFAULT_FROM_EMAIL=
-YEMNAK_EMAIL_ENABLED=0
-YEMNAK_EMAIL_ALLOWED_RECIPIENTS=
+DEFAULT_FROM_EMAIL="يمناك | YEMNAK <your_email@gmail.com>"
+YEMNAK_EMAIL_ENABLED=1
 YEMNAK_PUBLIC_BASE_URL=http://127.0.0.1:8000
+YEMNAK_EMAIL_ALLOWED_RECIPIENTS=*
 YEMNAK_EMAIL_ACTION_SECRET=
-YEMNAK_EMAIL_ACTIONS_ENABLED=0
+YEMNAK_EMAIL_ACTIONS_ENABLED='1'
+
 ```
 
 - Gemini: يقرأ المفتاح واسم الموديل من البيئة؛ عند غياب المفتاح أو فشل استجابة الموديل يعمل التقدير المحلي. اسم الموديل أعلاه افتراضي الكود ويجب مطابقته للموديلات المتاحة للحساب.
