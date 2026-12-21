@@ -1,6 +1,15 @@
 # يمناك | YEMNAK
 **منصة سعودية لتنظيم المناسبات وحجز خدماتها في مكان واحد**
 
+## 🎬 الفيديو التعريفي | Project Demo
+
+قصة تطوير منصة يمناك، من الفكرة والتخطيط إلى التنفيذ والتكامل والاختبار النهائي.
+
+[![YEMNAK - The Story Behind the Platform](https://img.youtube.com/vi/7ouFhD68V48/maxresdefault.jpg)](https://youtu.be/7ouFhD68V48)
+
+**اضغط على الصورة لمشاهدة الفيلم التعريفي للمشروع.**
+
+
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 ![Django](https://img.shields.io/badge/Django-6.1.4-092E20?logo=django&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-Database-003B57?logo=sqlite&logoColor=white)
