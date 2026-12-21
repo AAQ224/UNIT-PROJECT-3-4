@@ -153,6 +153,7 @@ def _deliver(
     message,
     kind,
     target_url="",
+    target_label="عرض التفاصيل في يمناك",
     booking=None,
     actions=(),
     payment_url="",
@@ -206,6 +207,7 @@ def _deliver(
             "message": message,
             "kind": kind,
             "target_url": _absolute_url(target_url),
+            "target_label": target_label,
             "booking": booking,
             "actions": actions,
             "payment_url": payment_url,
@@ -216,7 +218,7 @@ def _deliver(
 
         if context["target_url"]:
             plain += (
-                "\n\nعرض التفاصيل: "
+                "\n\n" + target_label + ": "
                 + context["target_url"]
             )
 
@@ -333,6 +335,7 @@ def send_test_email(recipient=None):
         ),
         kind="رسالة اختبار",
         target_url="/",
+        target_label="زيارة يمناك",
     )
 
 
@@ -355,6 +358,7 @@ def _send_notification(notification):
             checkout_path_for_notification,
         )
         from .email_actions import links_for_notification
+        from .email_navigation import navigation_for_notification
         from apps.events.coordination import coordination_email
 
         coordination = coordination_email(notification)
@@ -393,12 +397,15 @@ def _send_notification(notification):
                     "url": url,
                 })
 
+        target_url, target_label = navigation_for_notification(notification)
+
         _deliver(
             recipient=recipient,
             title=notification.title,
             message=notification.message,
             kind=notification.get_notification_type_display(),
-            target_url=notification.target_url,
+            target_url=target_url,
+            target_label=target_label,
             booking=booking,
             actions=actions,
             payment_url=_absolute_url(

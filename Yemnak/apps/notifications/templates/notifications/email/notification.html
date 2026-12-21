@@ -1,63 +1,191 @@
+
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+
 <body style="margin:0;background:#f5f1e8;color:#183a31;font-family:Tahoma,Arial,sans-serif;direction:rtl">
+
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f5f1e8">
-<tr><td align="center" style="padding:32px 12px">
+<tr>
+<td align="center" style="padding:32px 12px">
+
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:#ffffff;border:1px solid #e5dfd1;border-radius:16px;overflow:hidden">
-<tr><td align="center" style="background:#163d33;padding:28px;color:#ffffff;border-bottom:4px solid #c5a46b">
-<div style="font-size:36px;font-weight:bold">يمناك</div>
-<div style="font-size:12px;letter-spacing:4px;color:#dbc28e" dir="ltr">YEMNAK</div>
-</td></tr>
-<tr><td dir="rtl" style="padding:28px;text-align:right;line-height:1.9">
-<span style="color:#78603c;font-size:13px">{{ kind }}</span>
-<h1 style="font-size:23px;margin:8px 0 18px;color:#163d33">{{ title }}</h1>
-<p style="font-size:16px;margin:0 0 22px;overflow-wrap:anywhere">{{ message|linebreaksbr }}</p>
-{% if booking %}
-<table role="presentation" width="100%" cellspacing="0" cellpadding="8" style="border:1px solid #c5a46b;border-radius:8px;margin-bottom:18px">
-<tr><td>رقم الحجز</td><td dir="ltr" align="left">#{{ booking.number }}</td></tr>
-<tr><td>الخدمة</td><td align="left">{{ booking.service }}</td></tr>
-<tr><td>التاريخ</td><td dir="ltr" align="left">{{ booking.date }}</td></tr>
-<tr><td>المدينة</td><td align="left">{{ booking.city }}</td></tr>
-<tr><td>عدد الضيوف</td><td align="left">{{ booking.guests }}</td></tr>
-<tr><td>الإجمالي</td><td align="left"><strong>{{ booking.total }} ر.س</strong></td></tr>
+
+<tr>
+    <td align="center" style="background:#163d33;padding:28px;color:#ffffff;border-bottom:4px solid #c5a46b">
+        <div style="font-size:36px;font-weight:bold">يمناك</div>
+        <div style="font-size:12px;letter-spacing:4px;color:#dbc28e" dir="ltr">YEMNAK</div>
+    </td>
+</tr>
+
+<tr>
+<td dir="rtl" style="padding:28px;text-align:right;line-height:1.9">
+
+    <span style="color:#78603c;font-size:13px">{{ kind }}</span>
+
+    <h1 style="font-size:23px;margin:8px 0 18px;color:#163d33">
+        {{ title }}
+    </h1>
+
+    <p style="font-size:16px;margin:0 0 22px;overflow-wrap:anywhere">
+        {{ message|linebreaksbr }}
+    </p>
+
+    {% if booking %}
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="8" style="border:1px solid #c5a46b;border-radius:8px;margin-bottom:18px">
+            <tr><td>رقم الحجز</td><td dir="ltr" align="left">#{{ booking.number }}</td></tr>
+            <tr><td>الخدمة</td><td align="left">{{ booking.service }}</td></tr>
+            <tr><td>التاريخ</td><td dir="ltr" align="left">{{ booking.date }}</td></tr>
+            <tr><td>المدينة</td><td align="left">{{ booking.city }}</td></tr>
+            <tr><td>عدد الضيوف</td><td align="left">{{ booking.guests }}</td></tr>
+            <tr><td>الإجمالي</td><td align="left"><strong>{{ booking.total }} ر.س</strong></td></tr>
+        </table>
+    {% endif %}
+
+    {% for item in actions %}
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-bottom:12px">
+            <tr>
+                <td align="center" style="background:{% if item.action == 'reject' %}#963c3c{% else %}#163d33{% endif %};border-radius:8px;padding:13px">
+                    <a href="{{ item.url }}" style="color:#ffffff;text-decoration:none;font-weight:bold;display:block">
+                        {{ item.label }}
+                    </a>
+                </td>
+            </tr>
+        </table>
+    {% endfor %}
+
+    {% if actions %}
+        <p style="font-size:13px;line-height:1.8;margin:0 0 18px">
+            الرابط خاص بالمستلم وصالح لمدة 24 ساعة ما دام الطلب بانتظار الموافقة.
+            لا تشارك الرسالة مع الآخرين.
+        </p>
+    {% endif %}
+
+    {% if coordination %}
+
+        <h2 style="font-size:18px">{{ coordination.title }}</h2>
+
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="8" style="border:1px solid #c5a46b;margin-bottom:18px">
+            {% for row in coordination.rows %}
+                <tr>
+                    <td>{{ row.name }}</td>
+                    <td align="left" style="color:{% if row.state == 'rejected' or row.state == 'cancelled' %}#963c3c{% elif row.state == 'confirmed' or row.state == 'completed' %}#163d33{% else %}#78603c{% endif %}">
+                        {{ row.label }}
+                    </td>
+                </tr>
+            {% endfor %}
+        </table>
+
+        {% if coordination.venue_pending %}
+            <p>بانتظار موافقة القاعة قبل إرسال الخدمات الأخرى.</p>
+        {% endif %}
+
+        {% if coordination.venue_failed %}
+
+            <p>تعذر حجز القاعة، اختر بديلًا أو أضف موقعًا خاصًا.</p>
+
+            {% if coordination.services_url %}
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-bottom:10px">
+                    <tr>
+                        <td align="center" style="border:1px solid #163d33;border-radius:8px;padding:12px">
+                            <a href="{{ coordination.services_url }}" style="color:#163d33;font-weight:bold;text-decoration:none;display:block">
+                                اختيار قاعة بديلة
+                            </a>
+                        </td>
+                    </tr>
+                </table>
+            {% endif %}
+
+            {% if coordination.location_url %}
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-bottom:10px">
+                    <tr>
+                        <td align="center" style="border:1px solid #163d33;border-radius:8px;padding:12px">
+                            <a href="{{ coordination.location_url }}" style="color:#163d33;font-weight:bold;text-decoration:none;display:block">
+                                استخدام موقع خاص
+                            </a>
+                        </td>
+                    </tr>
+                </table>
+            {% endif %}
+
+        {% endif %}
+
+        {% if coordination.review_url %}
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-bottom:10px">
+                <tr>
+                    <td align="center" style="border:1px solid #163d33;border-radius:8px;padding:12px">
+                        <a href="{{ coordination.review_url }}" style="color:#163d33;font-weight:bold;text-decoration:none;display:block">
+                            مراجعة الطلبات المتبقية
+                        </a>
+                    </td>
+                </tr>
+            </table>
+        {% endif %}
+
+        {% if coordination.event_url %}
+            <table role="presentation" cellspacing="0" cellpadding="0" style="margin-bottom:12px">
+                <tr>
+                    <td style="background:#163d33;border-radius:8px;padding:12px 24px">
+                        <a href="{{ coordination.event_url }}" style="color:#ffffff;text-decoration:none;font-weight:bold">
+                            متابعة المناسبة
+                        </a>
+                    </td>
+                </tr>
+            </table>
+        {% endif %}
+
+    {% endif %}
+
+    {% if payment_url %}
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-bottom:12px">
+            <tr>
+                <td align="center" style="background:#163d33;border-radius:8px;padding:13px">
+                    <a href="{{ payment_url }}" style="color:#ffffff;text-decoration:none;font-weight:bold;display:block">
+                        {% if coordination %}
+                            الدفع التجريبي للمناسبة
+                        {% else %}
+                            الدفع التجريبي
+                        {% endif %}
+                    </a>
+                </td>
+            </tr>
+        </table>
+
+        <p style="font-size:13px">
+            محاكاة فقط، لا خصم حقيقي. يتطلب الدخول بحساب صاحب الحجز.
+        </p>
+    {% endif %}
+
+    {% if target_url %}
+        <table role="presentation" cellspacing="0" cellpadding="0">
+            <tr>
+                <td style="background:#163d33;border-radius:8px;padding:12px 24px">
+                    <a href="{{ target_url }}" style="color:#ffffff;text-decoration:none;font-weight:bold">
+                        {{ target_label|default:"عرض التفاصيل في يمناك" }}
+                    </a>
+                </td>
+            </tr>
+        </table>
+    {% endif %}
+
+</td>
+</tr>
+
+<tr>
+    <td dir="rtl" style="background:#f8f6f0;padding:20px;text-align:center;color:#6b726e;font-size:12px;line-height:1.8">
+        من أول فكرة إلى آخر تفاصيل المناسبة، يمناك معك.<br>
+        هذه رسالة آلية من منصة يمناك، يرجى عدم الرد عليها.
+    </td>
+</tr>
+
 </table>
-{% endif %}
-{% for item in actions %}
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-bottom:12px">
-<tr><td align="center" style="background:{% if item.action == 'reject' %}#963c3c{% else %}#163d33{% endif %};border-radius:8px;padding:13px">
-<a href="{{ item.url }}" style="color:#ffffff;text-decoration:none;font-weight:bold;display:block">{{ item.label }}</a>
-</td></tr></table>
-{% endfor %}
-{% if actions %}<p style="font-size:13px;line-height:1.8;margin:0 0 18px">الرابط خاص بالمستلم وصالح لمدة 24 ساعة ما دام الطلب بانتظار الموافقة. لا تشارك الرسالة مع الآخرين.</p>{% endif %}
-{% if coordination %}
-<h2 style="font-size:18px">{{ coordination.title }}</h2>
-<table role="presentation" width="100%" cellspacing="0" cellpadding="8" style="border:1px solid #c5a46b;margin-bottom:18px">
-{% for row in coordination.rows %}<tr><td>{{ row.name }}</td><td align="left" style="color:{% if row.state == 'rejected' or row.state == 'cancelled' %}#963c3c{% elif row.state == 'confirmed' or row.state == 'completed' %}#163d33{% else %}#78603c{% endif %}">{{ row.label }}</td></tr>{% endfor %}
+
+</td>
+</tr>
 </table>
-{% if coordination.venue_pending %}<p>بانتظار موافقة القاعة قبل إرسال الخدمات الأخرى.</p>{% endif %}
-{% if coordination.venue_failed %}<p>تعذر حجز القاعة، اختر بديلًا أو أضف موقعًا خاصًا.</p>
-{% if coordination.services_url %}<p><a href="{{ coordination.services_url }}" style="color:#163d33;font-weight:bold">اختيار قاعة بديلة</a></p>{% endif %}
-{% if coordination.location_url %}<p><a href="{{ coordination.location_url }}" style="color:#163d33;font-weight:bold">استخدام موقع خاص</a></p>{% endif %}{% endif %}
-{% if coordination.review_url %}<p><a href="{{ coordination.review_url }}" style="color:#163d33;font-weight:bold">مراجعة الطلبات المتبقية</a></p>{% endif %}
-{% if coordination.event_url %}<table role="presentation" cellspacing="0" cellpadding="0"><tr><td style="background:#163d33;border-radius:8px;padding:12px 24px"><a href="{{ coordination.event_url }}" style="color:#ffffff;text-decoration:none;font-weight:bold">متابعة المناسبة</a></td></tr></table>{% endif %}
-{% endif %}
-{% if payment_url %}
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-bottom:12px">
-<tr><td align="center" style="background:#163d33;border-radius:8px;padding:13px">
-<a href="{{ payment_url }}" style="color:#ffffff;text-decoration:none;font-weight:bold;display:block">{% if coordination %}الدفع التجريبي للمناسبة{% else %}الدفع التجريبي{% endif %}</a>
-</td></tr></table>
-<p style="font-size:13px">محاكاة فقط، لا خصم حقيقي. يتطلب الدخول بحساب صاحب الحجز.</p>
-{% endif %}
-{% if target_url %}
-<table role="presentation" cellspacing="0" cellpadding="0"><tr><td style="background:#163d33;border-radius:8px;padding:12px 24px"><a href="{{ target_url }}" style="color:#ffffff;text-decoration:none;font-weight:bold">عرض التفاصيل في يمناك</a></td></tr></table>
-{% endif %}
-</td></tr>
-<tr><td dir="rtl" style="background:#f8f6f0;padding:20px;text-align:center;color:#6b726e;font-size:12px;line-height:1.8">
-من أول فكرة إلى آخر تفاصيل المناسبة، يمناك معك.<br>
-هذه رسالة آلية من منصة يمناك، يرجى عدم الرد عليها.
-</td></tr>
-</table>
-</td></tr></table>
+
 </body>
 </html>
