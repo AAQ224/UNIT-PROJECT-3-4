@@ -576,3 +576,56 @@
     }
 
 }
+
+
+
+.public-notification-toggle:hover i{animation:bell-ring .7s ease}
+@keyframes bell-ring{0%,100%{transform:rotate(0)}20%{transform:rotate(16deg)}40%{transform:rotate(-14deg)}60%{transform:rotate(9deg)}80%{transform:rotate(-6deg)}}
+
+.public-notification-toggle:hover,
+.public-notification-toggle[aria-expanded="true"]{background:#0b1f3a;border-color:#c9a24b;color:#e6c777}
+.public-notification-badge{background:#c9a24b;color:#0b1f3a;animation:badge-pulse 2s ease-in-out infinite}
+@keyframes badge-pulse{0%,100%{box-shadow:0 0 0 0 rgb(201 162 75 / 55%)}50%{box-shadow:0 0 0 6px rgb(201 162 75 / 0%)}}
+
+.public-notification-dropdown{border-radius:20px;border-color:rgb(201 162 75 / 35%);box-shadow:0 22px 60px rgb(11 31 58 / 22%);transform-origin:top left}
+.public-notification-header{background:linear-gradient(135deg,#0b1f3a,#12305a);border-bottom:2px solid #c9a24b}
+.public-notification-heading h3{color:#fff}
+.public-notification-heading p{color:#d9e2f0}
+.public-notification-close{background:rgb(255 255 255 / 10%);color:#e6c777;transition:transform .25s,background .2s}
+.public-notification-close:hover{background:rgb(255 255 255 / 20%);color:#fff;transform:rotate(90deg)}
+
+.public-notification-read-all{color:#8a6a1f}
+.public-notification-read-all:hover{background:rgb(201 162 75 / 14%)}
+
+.public-notification-item{transition:background .2s,padding-inline-start .2s}
+.public-notification-item.is-unread{background:rgb(201 162 75 / 10%);box-shadow:inset 3px 0 0 #c9a24b}
+.public-notification-item:hover{background:rgb(201 162 75 / 16%);padding-inline-start:22px}
+.public-notification-unread-dot{background:#c9a24b;animation:badge-pulse 2s ease-in-out infinite}
+
+.public-notification-icon{background:#e6ebf3;color:#0b1f3a;transition:transform .2s}
+.public-notification-item:hover .public-notification-icon{transform:scale(1.08) rotate(-4deg)}
+.public-notification-icon.type-event,
+.public-notification-icon.type-review,
+.public-notification-icon.type-system{background:rgb(201 162 75 / 18%);color:#8a6a1f}
+
+.public-notification-empty-icon{background:rgb(201 162 75 / 14%);color:#c9a24b}
+.public-notification-footer a{color:#0b1f3a;background:rgb(201 162 75 / 12%)}
+.public-notification-footer a:hover{background:#0b1f3a;color:#e6c777}
+
+[data-theme="dark"] .public-notification-icon{background:#1b4177;color:#e6c777}
+[data-theme="dark"] .public-notification-icon.type-event,
+[data-theme="dark"] .public-notification-icon.type-review,
+[data-theme="dark"] .public-notification-icon.type-system{background:rgb(201 162 75 / 22%);color:#e6c777}
+[data-theme="dark"] .public-notification-item.is-unread{background:rgb(201 162 75 / 10%)}
+[data-theme="dark"] .public-notification-read-all{color:#e6c777}
+[data-theme="dark"] .public-notification-footer a{color:#e6c777}
+[data-theme="dark"] .public-notification-footer a:hover{background:#c9a24b;color:#0b1f3a}
+
+@media (prefers-reduced-motion:reduce){
+.public-notification-toggle:hover i,.public-notification-badge,.public-notification-unread-dot{animation:none}
+}
+
+
+
+.public-notification-icon.type-booking{background:#e6ebf3;color:#0b1f3a}
+[data-theme="dark"] .public-notification-icon.type-booking{background:#1b4177;color:#e6c777}
