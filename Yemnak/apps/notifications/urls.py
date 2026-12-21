@@ -6,6 +6,7 @@ from . import views, email_action_views
 app_name = "notifications"
 
 urlpatterns = [
+    path("snapshot/", views.notification_snapshot, name="snapshot"),
     path(
         "email-booking/<int:booking_id>/<str:action>/",
         email_action_views.email_booking_action,

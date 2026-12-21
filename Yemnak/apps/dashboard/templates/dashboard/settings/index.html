@@ -61,7 +61,7 @@
             {% else %}
             <span class="ar-badge ps-neutral">بيانات SMTP غير مكتملة</span>
             {% endif %}
-            <p>الإرسال التلقائي: {% if email_status.enabled %}مفعّل{% else %}متوقف{% endif %} — عناوين التجربة المسموحة: {{ email_status.allowed_count }}</p>
+            <p>الإرسال التلقائي: {% if email_status.enabled %}مفعّل{% else %}متوقف{% endif %} — {% if email_status.all_users %}المستلمون: جميع الحسابات النشطة المسجلة{% else %}عناوين التجربة المسموحة: {{ email_status.allowed_count }}{% endif %}</p>
             <p class="ar-muted">تُرسل الإشعارات إلى العناوين المسموحة فقط بعد نجاح العملية. الإشعارات الداخلية مستقلة عن البريد.</p>
             {% if email_status.configured %}
             <form method="post" action="{% url 'dashboard:email_test' %}">

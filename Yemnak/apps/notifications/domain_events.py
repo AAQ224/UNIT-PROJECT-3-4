@@ -142,9 +142,10 @@ def create_booking_event_notification(
         deduplication_key=(
             f"booking:{booking.pk}:{event}"
         ),
-        **get_booking_notification_route(
-            booking,
-            recipient_type,
+        **(
+            get_optional_notification_route("reviews:create", {"booking_pk": booking.pk})
+            if event == "completed" and recipient_type == "customer"
+            else get_booking_notification_route(booking, recipient_type)
         ),
     )
 
@@ -175,7 +176,7 @@ def notify_provider_submitted(provider, transition_id):
                 f"طلبًا جديدًا للاعتماد."
             ),
             notification_type=Notification.Type.PROVIDER,
-            url_name="dashboard:provider_detail",
+            url_name="dashboard:provider_approval_detail",
             url_kwargs={"pk": provider.pk},
             deduplication_key=(
                 f"provider:{provider.pk}:"
@@ -594,12 +595,11 @@ def notify_booking_completed(booking):
         recipient=customer,
         recipient_type="customer",
         sender=provider,
-        title="تم إكمال الحجز",
+        title="تم تنفيذ الخدمة بنجاح",
         message=(
-            f"تم إكمال حجزك رقم "
-            f"#{booking.pk} "
-            f"لخدمة {service_name}. "
-            "يمكنك الآن تقييم تجربتك مع الخدمة."
+            f"تم إنهاء تنفيذ خدمة {service_name} "
+            f"للحجز رقم #{booking.pk}. "
+            "شاركنا تقييم تجربتك بعد تنفيذ الخدمة."
         ),
     )
 
