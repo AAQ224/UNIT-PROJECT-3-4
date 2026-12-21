@@ -9,7 +9,7 @@
 
         </a>
 
-                <nav class="nav-links"
+        <nav class="nav-links"
              id="nav-links"
              aria-label="القائمة الرئيسية">
 
@@ -22,6 +22,8 @@
             <a href="/services/"{% if '/services/' in request.path %} class="is-active" aria-current="page"{% endif %}>
                 الخدمات
             </a>
+
+            <a href="/#cost-calculator" class="nav-extra">احسب تكلفتك</a>
 
             <a href="{% url 'main:ai_planner' %}"{% if request.resolver_match.view_name == 'main:ai_planner' %} class="is-active" aria-current="page"{% endif %}>
 
@@ -53,16 +55,13 @@
 
         </nav>
 
-        
-
         <div class="nav-actions">
-
-            <!-- Theme Toggle -->
 
             <button type="button"
                     id="theme-toggle"
                     class="icon-button"
-                    aria-label="تغيير المظهر">
+                    aria-label="تغيير المظهر"
+                    title="تغيير المظهر">
 
                 <i class="bi bi-moon-stars"
                    id="theme-icon"></i>
@@ -71,30 +70,22 @@
 
             {% if user.is_authenticated %}
 
-                <!-- Notification Bell -->
-
                 {% include "notifications/components/notification_bell.html" %}
 
-                <!-- Account -->
+                <span class="nav-divider" aria-hidden="true"></span>
 
                 <a href="{% url 'accounts:redirect' %}"
-                   class="btn btn-outline">
+                   class="btn nav-btn-gold">
 
                     <i class="bi bi-person-circle"></i>
 
                     {% if user.is_superuser %}
-
                         لوحة الإدارة
-
                     {% else %}
-
                         حسابي
-
                     {% endif %}
 
                 </a>
-
-                <!-- Logout -->
 
                 <form method="post"
                       action="{% url 'accounts:logout' %}">
@@ -115,22 +106,20 @@
             {% else %}
 
                 <a href="{% url 'accounts:login' %}"
-                   class="btn btn-outline">
+                   class="btn nav-btn-ghost">
 
                     تسجيل الدخول
 
                 </a>
 
                 <a href="{% url 'accounts:register' %}"
-                   class="btn btn-primary">
+                   class="btn nav-btn-gold">
 
                     إنشاء حساب
 
                 </a>
 
             {% endif %}
-
-            <!-- Mobile Menu -->
 
             <button type="button"
                     id="menu-toggle"

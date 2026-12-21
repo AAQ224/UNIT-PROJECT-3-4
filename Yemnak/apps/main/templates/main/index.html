@@ -8,13 +8,13 @@
 {% block extra_css %}
 
 <link rel="stylesheet"
-      href="{% static 'main/css/home.css' %}">
-
-<link rel="stylesheet"
       href="{% static 'reviews/css/public-reviews.css' %}">
 
 <link rel="stylesheet"
       href="{% static 'main/css/home-cards.css' %}">
+
+<link rel="stylesheet"
+      href="{% static 'main/css/home.css' %}">
 
 {% endblock %}
 
@@ -22,7 +22,11 @@
 
     {% include "main/sections/hero.html" %}
 
+    {% include "main/sections/stats.html" %}
+
     {% include "main/sections/occasions.html" %}
+
+    {% include "main/sections/cost_calculator.html" %}
 
     {% include "main/sections/ai_planner.html" %}
 
@@ -39,5 +43,6 @@
 {% block extra_js %}
 
 <script src="{% static 'main/js/home.js' %}"></script>
+<script src="{% static 'main/js/home-fx.js' %}"></script>
 
 {% endblock %}

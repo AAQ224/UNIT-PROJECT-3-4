@@ -745,3 +745,34 @@ p {
 [data-ym-region][aria-busy="true"]{cursor:progress}
 [data-ym-region][aria-busy="true"] button:disabled{opacity:.7;cursor:progress}
 [data-ym-region] [tabindex="-1"]:focus:not(:focus-visible),[data-ym-region][tabindex="-1"]:focus:not(:focus-visible){outline:none}
+
+
+.navbar{background:rgb(11 31 58 / 94%);color:#ffffff;border-bottom:1px solid rgb(201 162 75 / 30%)}
+[data-theme="dark"] .navbar{background:rgb(8 26 48 / 94%)}
+.brand-ar{color:#e6c777}
+.brand-en{color:#c9a24b}
+.nav-links a{color:#e6ebf3}
+.nav-links a:hover,.nav-links a.is-active{color:#e6c777}
+.nav-links a:hover i{transform:scale(1.18)}
+.nav-divider{width:1px;height:22px;background:rgb(201 162 75 / 45%)}
+
+.navbar .icon-button{border:1px solid rgb(255 255 255 / 16%);background:rgb(255 255 255 / 7%);color:#e6ebf3;transition:transform .35s cubic-bezier(.22,1,.36,1),background .3s ease,border-color .3s ease,color .3s ease,box-shadow .3s ease}
+.navbar .icon-button:hover{background:rgb(201 162 75 / 18%);border-color:#c9a24b;color:#e6c777;transform:translateY(-2px);box-shadow:0 8px 18px rgb(201 162 75 / 25%)}
+.navbar .nav-actions form .icon-button:hover{background:rgb(218 98 98 / 18%);border-color:#da6262;color:#ff9a9a;box-shadow:0 8px 18px rgb(218 98 98 / 25%)}
+.navbar .public-notification-toggle:hover,.navbar .public-notification-toggle[aria-expanded="true"]{background:rgb(201 162 75 / 22%);border-color:#c9a24b;color:#e6c777}
+.navbar .public-notification-badge{border-color:#0b1f3a}
+
+.nav-btn-gold{background:#c9a24b;border-color:#c9a24b;color:#0b1f3a;font-weight:700}
+.nav-btn-gold:hover{background:#e6c777;border-color:#e6c777;color:#0b1f3a;transform:translateY(-2px);box-shadow:0 10px 22px rgb(201 162 75 / 30%)}
+.nav-btn-ghost{background:transparent;border-color:rgb(201 162 75 / 60%);color:#e6c777}
+.nav-btn-ghost:hover{background:rgb(201 162 75 / 16%);border-color:#c9a24b;color:#ffffff}
+
+@media (max-width:1250px){
+.nav-links a.nav-extra{display:none}
+}
+@media (max-width:1024px){
+.nav-links{background:#0f2a4d;border-color:rgb(201 162 75 / 30%)}
+.nav-links a:hover,.nav-links a.is-active{background:rgb(201 162 75 / 14%)}
+.nav-links a.nav-extra{display:inline-flex}
+.nav-divider{display:none}
+}
