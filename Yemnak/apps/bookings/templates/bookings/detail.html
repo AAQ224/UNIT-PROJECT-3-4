@@ -13,10 +13,21 @@
 
     <div class="container">
 
-        <div class="section-heading">
-            <h2>{{ booking.service_name }}</h2>
-            <p><span class="status-badge status-{{ booking.status }}">{{ booking.get_status_display }}</span></p>
+        <div class="bd-head">
+            <div>
+                <p class="bd-provider">{{ booking.provider_name }}</p>
+                <h2>{{ booking.service_name }}</h2>
+            </div>
+            <span class="status-badge status-{{ booking.status }}">{{ booking.get_status_display }}</span>
         </div>
+
+        {% if booking.status == "pending" or booking.status == "confirmed" or booking.status == "completed" %}
+        <ol class="bd-steps">
+            <li class="bd-step is-done"><span>1</span>تم إرسال الطلب</li>
+            <li class="bd-step {% if booking.status == 'confirmed' or booking.status == 'completed' %}is-done{% endif %}"><span>2</span>موافقة المزود</li>
+            <li class="bd-step {% if booking.status == 'completed' %}is-done{% endif %}"><span>3</span>اكتمال الخدمة</li>
+        </ol>
+        {% endif %}
 
         {% if booking.status == "pending" %}
         <div class="journey-summary">
@@ -25,102 +36,121 @@
         </div>
         {% endif %}
 
-        <div class="journey-section">
-            <h3>معلومات الحجز</h3>
-            <p>المزود: {{ booking.provider_name }}</p>
-            <p>المناسبة: <a href="{% url 'events:event_detail' booking.event.pk %}">{{ booking.event.title }}</a></p>
-            <p>التاريخ: {{ booking.event_date|date:"Y/m/d" }}</p>
-            <p>المدينة: {{ booking.event_city }}</p>
-            <p>عدد الضيوف: {{ booking.guests_count }}</p>
-            {% if booking.venue_name %}
-            <p>القاعة: {{ booking.venue_name }}</p>
-            {% endif %}
-            <p>الموقع: {{ booking.venue_location }}</p>
-            {% if booking.venue_maps_url and booking.venue_choice %}
-            <a class="btn btn-outline" href="{{ booking.venue_maps_url }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-geo-alt"></i> فتح الموقع في خرائط قوقل</a>
-            {% endif %}
-        </div>
+        <div class="bd-layout">
 
-        <div class="journey-section">
-            <h3>السعر</h3>
-            <p>الكمية: {{ booking.quantity }}</p>
-            <p>سعر الوحدة: {{ booking.unit_price|floatformat:2 }} ر.س {{ booking.get_pricing_unit_display }}</p>
-            <p>الإجمالي: {{ booking.total_price|floatformat:2 }} ر.س</p>
-        </div>
+            <div class="bd-main">
 
-        {% if booking.cancellation_terms %}
-        <div class="journey-section">
-            <h3>شروط الإلغاء</h3>
-            <p>{{ booking.cancellation_terms }}</p>
-        </div>
-        {% endif %}
+                <div class="journey-section bd-card">
+                    <h3>معلومات الحجز</h3>
+                    <dl class="bd-list">
+                        <div><dt>المزود</dt><dd>{{ booking.provider_name }}</dd></div>
+                        <div><dt>المناسبة</dt><dd><a href="{% url 'events:event_detail' booking.event.pk %}">{{ booking.event.title }}</a></dd></div>
+                        <div><dt>التاريخ</dt><dd>{{ booking.event_date|date:"Y/m/d" }}</dd></div>
+                        <div><dt>المدينة</dt><dd>{{ booking.event_city }}</dd></div>
+                        <div><dt>عدد الضيوف</dt><dd>{{ booking.guests_count }}</dd></div>
+                        {% if booking.venue_name %}
+                        <div><dt>القاعة</dt><dd>{{ booking.venue_name }}</dd></div>
+                        {% endif %}
+                        <div><dt>الموقع</dt><dd>{{ booking.venue_location }}</dd></div>
+                    </dl>
+                    {% if booking.venue_maps_url and booking.venue_choice %}
+                    <a class="btn btn-outline" href="{{ booking.venue_maps_url }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-geo-alt"></i> فتح الموقع في خرائط قوقل</a>
+                    {% endif %}
+                </div>
 
-        {% if booking.rejection_reason %}
-        <div class="journey-section">
-            <h3>سبب الرفض</h3>
-            <p>{{ booking.rejection_reason }}</p>
-        </div>
-        {% endif %}
+                {% if booking.cancellation_terms %}
+                <div class="journey-section bd-card">
+                    <h3>شروط الإلغاء</h3>
+                    <p>{{ booking.cancellation_terms }}</p>
+                </div>
+                {% endif %}
 
-        {% if booking.cancellation_reason %}
-        <div class="journey-section">
-            <h3>سبب الإلغاء</h3>
-            <p>{{ booking.cancellation_reason }}</p>
-        </div>
-        {% endif %}
+                {% if booking.rejection_reason %}
+                <div class="journey-section bd-card bd-card-danger">
+                    <h3>سبب الرفض</h3>
+                    <p>{{ booking.rejection_reason }}</p>
+                </div>
+                {% endif %}
 
-        {% if booking.demo_payment %}
-        <div class="journey-section">
-            <h3>الدفع التجريبي</h3>
-            <p>تم تسجيل المحاكاة بمبلغ {{ booking.demo_payment.amount|floatformat:"2u" }} ر.س. لم يتم خصم مبلغ حقيقي.</p>
-            {% if booking.demo_payment.event_payment_id %}<a class="btn btn-outline" href="{% url 'bookings:event_payment_receipt' booking.demo_payment.event_payment_id %}">طباعة فاتورة المناسبة</a>{% else %}<a class="btn btn-outline" href="{% url 'bookings:demo_payment' booking.pk %}">عرض الإيصال التجريبي</a>{% endif %}
-        </div>
-        {% elif booking.event.coordinated_booking %}
-        <div class="journey-section"><h3>متابعة المناسبة</h3><p>الدفع للمناسبة المتكاملة بعد اكتمال الموافقات.</p><a class="btn btn-outline" href="{% url 'events:event_detail' booking.event.pk %}">متابعة المناسبة</a></div>
-        {% elif booking.status == "confirmed" %}
-        <div class="journey-section">
-            <h3>الدفع التجريبي</h3>
-            <p>وافق المزود على الحجز. يمكنك محاكاة الدفع دون خصم أي مبلغ حقيقي.</p>
-            <a class="btn btn-primary" href="{% url 'bookings:demo_payment' booking.pk %}">محاكاة الدفع</a>
-        </div>
-        {% endif %}
-        {% if can_cancel %}
-        <div class="journey-section">
-            <h3>إلغاء الحجز</h3>
-            <form method="post" action="{% url 'bookings:cancel' booking.pk %}">
-                {% csrf_token %}
-                <label for="reason">سبب الإلغاء</label>
-                <textarea name="reason" id="reason" rows="3" required></textarea>
-                <button type="submit" class="btn btn-outline">إلغاء الحجز</button>
-            </form>
-        </div>
-        {% endif %}
+                {% if booking.cancellation_reason %}
+                <div class="journey-section bd-card bd-card-danger">
+                    <h3>سبب الإلغاء</h3>
+                    <p>{{ booking.cancellation_reason }}</p>
+                </div>
+                {% endif %}
 
-        {% if review %}
-        <div class="journey-section">
-            <h3>التقييم</h3>
-            {% if review.is_visible %}
-            <p>التقييم: {{ review.rating }} / 5</p>
-            {% if review.comment %}
-            <p>{{ review.comment }}</p>
-            {% endif %}
-            {% if is_review_owner %}
-            <a href="{% url 'reviews:update' review.pk %}" class="btn btn-outline">تعديل التقييم</a>
-            {% endif %}
-            {% else %}
-            <p>هذا التقييم مخفي من قبل إدارة المنصة.</p>
-            {% endif %}
-        </div>
-        {% elif can_review %}
-        <div class="journey-section">
-            <h3>قيّم الخدمة</h3>
-            <p>تم إكمال الحجز، شاركنا رأيك في الخدمة.</p>
-            <a href="{% url 'reviews:create' booking.pk %}" class="btn btn-outline">قيّم الخدمة</a>
-        </div>
-        {% endif %}
+                {% if review %}
+                <div class="journey-section bd-card">
+                    <h3>التقييم</h3>
+                    {% if review.is_visible %}
+                    <p class="bd-rating">التقييم: {{ review.rating }} / 5</p>
+                    {% if review.comment %}
+                    <p>{{ review.comment }}</p>
+                    {% endif %}
+                    {% if is_review_owner %}
+                    <a href="{% url 'reviews:update' review.pk %}" class="btn btn-outline">تعديل التقييم</a>
+                    {% endif %}
+                    {% else %}
+                    <p>هذا التقييم مخفي من قبل إدارة المنصة.</p>
+                    {% endif %}
+                </div>
+                {% elif can_review %}
+                <div class="journey-section bd-card">
+                    <h3>قيّم الخدمة</h3>
+                    <p>تم إكمال الحجز، شاركنا رأيك في الخدمة.</p>
+                    <a href="{% url 'reviews:create' booking.pk %}" class="btn btn-outline">قيّم الخدمة</a>
+                </div>
+                {% endif %}
 
-        <div class="journey-actions">
-            <a href="{% url 'bookings:list' %}" class="btn btn-outline">رجوع لحجوزاتي</a>
+            </div>
+
+            <aside class="bd-side">
+
+                <div class="journey-section bd-card bd-price">
+                    <h3>السعر</h3>
+                    <dl class="bd-list">
+                        <div><dt>الكمية</dt><dd>{{ booking.quantity }}</dd></div>
+                        <div><dt>سعر الوحدة</dt><dd>{{ booking.unit_price|floatformat:2 }} ر.س {{ booking.get_pricing_unit_display }}</dd></div>
+                        <div class="bd-total"><dt>الإجمالي</dt><dd>{{ booking.total_price|floatformat:2 }} ر.س</dd></div>
+                    </dl>
+                </div>
+
+                {% if booking.demo_payment %}
+                <div class="journey-section bd-card">
+                    <h3>الدفع التجريبي</h3>
+                    <p>تم تسجيل المحاكاة بمبلغ {{ booking.demo_payment.amount|floatformat:"2u" }} ر.س. لم يتم خصم مبلغ حقيقي.</p>
+                    {% if booking.demo_payment.event_payment_id %}<a class="btn btn-outline" href="{% url 'bookings:event_payment_receipt' booking.demo_payment.event_payment_id %}">طباعة فاتورة المناسبة</a>{% else %}<a class="btn btn-outline" href="{% url 'bookings:demo_payment' booking.pk %}">عرض الإيصال التجريبي</a>{% endif %}
+                </div>
+                {% elif booking.event.coordinated_booking %}
+                <div class="journey-section bd-card">
+                    <h3>متابعة المناسبة</h3>
+                    <p>الدفع للمناسبة المتكاملة بعد اكتمال الموافقات.</p>
+                    <a class="btn btn-outline" href="{% url 'events:event_detail' booking.event.pk %}">متابعة المناسبة</a>
+                </div>
+                {% elif booking.status == "confirmed" %}
+                <div class="journey-section bd-card">
+                    <h3>الدفع التجريبي</h3>
+                    <p>وافق المزود على الحجز. يمكنك محاكاة الدفع دون خصم أي مبلغ حقيقي.</p>
+                    <a class="btn btn-primary" href="{% url 'bookings:demo_payment' booking.pk %}">محاكاة الدفع</a>
+                </div>
+                {% endif %}
+
+                {% if can_cancel %}
+                <div class="journey-section bd-card">
+                    <h3>إلغاء الحجز</h3>
+                    <form method="post" action="{% url 'bookings:cancel' booking.pk %}">
+                        {% csrf_token %}
+                        <label for="reason">سبب الإلغاء</label>
+                        <textarea name="reason" id="reason" rows="3" required></textarea>
+                        <button type="submit" class="btn btn-outline">إلغاء الحجز</button>
+                    </form>
+                </div>
+                {% endif %}
+
+                <a href="{% url 'bookings:list' %}" class="btn btn-outline bd-back">رجوع لحجوزاتي</a>
+
+            </aside>
+
         </div>
 
     </div>

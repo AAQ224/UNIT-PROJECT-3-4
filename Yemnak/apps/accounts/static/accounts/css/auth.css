@@ -361,3 +361,149 @@
         grid-column: 1 / -1;
     }
 }
+
+
+@keyframes auth-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.auth-layout{animation:auth-rise .6s ease both;box-shadow:0 24px 50px rgb(11 31 58 / 16%);border-color:rgb(201 162 75 / 35%)}
+@media (prefers-reduced-motion:reduce){.auth-layout{animation:none}}
+
+.auth-visual{background-color:#0b1f3a;background-image:linear-gradient(to top,rgb(8 26 48 / 97%),rgb(18 48 90 / 55%)),var(--auth-image);overflow:hidden}
+.auth-visual::before{content:"";position:absolute;left:-90px;top:-90px;width:320px;height:320px;border-radius:50%;background:rgb(201 162 75 / 14%)}
+.auth-visual::after{content:"";position:absolute;right:-60px;bottom:-60px;width:220px;height:220px;border-radius:50%;border:2px solid rgb(201 162 75 / 30%)}
+.auth-visual-content{position:relative;z-index:1}
+.auth-brand{color:#e6c777}
+.auth-visual h2{color:#fff}
+.auth-visual h2::after{content:"";display:block;width:70px;height:4px;border-radius:4px;background:#c9a24b;margin-top:16px}
+.auth-visual p{color:#d9e2f0}
+
+.auth-eyebrow{color:#b38e3c}
+.auth-heading h1{color:#12305a}
+[data-theme="dark"] .auth-heading h1{color:#e6c777}
+.auth-field label{color:#12305a}
+[data-theme="dark"] .auth-field label{color:#e6c777}
+
+.auth-input{transition:border-color .2s,box-shadow .2s,background .2s}
+.auth-input:hover{border-color:#c9a24b}
+.auth-input:focus{border-color:#c9a24b;outline:none;box-shadow:0 0 0 3px rgb(201 162 75 / 28%);background:var(--surface,#fff)}
+
+.auth-submit{background:#0b1f3a;border-color:#0b1f3a;color:#e6c777;font-weight:800;transition:transform .2s,box-shadow .2s,background .2s}
+.auth-submit:hover{background:#12305a;transform:translateY(-2px);box-shadow:0 12px 22px rgb(11 31 58 / 28%)}
+.auth-submit i{transition:transform .2s}
+.auth-submit:hover i{transform:translateX(-5px)}
+
+.auth-switch a{color:#b38e3c}
+.auth-switch a:hover{color:#8a6a1f;text-decoration:underline}
+
+.role-card{transition:transform .2s,border-color .2s,box-shadow .2s,background .2s}
+.role-card:hover{transform:translateY(-3px);border-color:#c9a24b;box-shadow:0 10px 20px rgb(11 31 58 / 10%)}
+.role-card i{color:#12305a;transition:transform .25s,color .25s}
+[data-theme="dark"] .role-card i{color:#e6c777}
+.role-card:hover i{transform:scale(1.15)}
+.role-card:has(input:checked){border-color:#c9a24b;background:rgb(201 162 75 / 12%);box-shadow:0 10px 20px rgb(201 162 75 / 22%)}
+.role-card:has(input:checked) i{color:#b38e3c}
+.role-card input{accent-color:#c9a24b}
+.role-card:focus-within{outline-color:#c9a24b}
+
+
+@keyframes auth-float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(18px,14px) scale(1.07)}}
+@keyframes auth-ring{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.12);opacity:.4}}
+@keyframes auth-slide{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes auth-fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.auth-visual::before{animation:auth-float 9s ease-in-out infinite}
+.auth-visual::after{animation:auth-ring 7s ease-in-out infinite}
+.auth-brand,.auth-brand-en,.auth-visual h2,.auth-visual p{animation:auth-slide .7s ease both}
+.auth-brand-en{animation-delay:.1s}
+.auth-visual h2{animation-delay:.2s}
+.auth-visual p{animation-delay:.35s}
+
+.auth-heading>*{animation:auth-fade .6s ease both}
+.auth-heading h1{animation-delay:.08s}
+.auth-heading p{animation-delay:.16s}
+.auth-form>*{animation:auth-fade .6s ease both}
+.auth-form>*:nth-child(3){animation-delay:.12s}
+.auth-form>*:nth-child(4){animation-delay:.2s}
+.auth-form>*:nth-child(5){animation-delay:.28s}
+.auth-form>*:nth-child(6){animation-delay:.36s}
+
+.auth-field label{transition:color .2s,transform .2s}
+.auth-field:focus-within label{color:#b38e3c;transform:translateX(-4px)}
+
+.auth-submit{position:relative;overflow:hidden}
+.auth-submit::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgb(230 199 119 / 35%),transparent);transform:skewX(-20deg);transition:left .6s}
+.auth-submit:hover::after{left:130%}
+.auth-submit:active{transform:translateY(0) scale(.985)}
+
+@media (prefers-reduced-motion:reduce){
+.auth-visual::before,.auth-visual::after,.auth-brand,.auth-brand-en,.auth-visual h2,.auth-visual p,.auth-heading>*,.auth-form>*{animation:none}
+}
+
+
+.auth-pass{position:relative}
+.auth-pass .auth-input,.auth-pass input{padding-inline-end:48px}
+.auth-eye{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:#5a6270;font-size:1.15rem;cursor:pointer;transition:background .2s,color .2s}
+.auth-eye:hover{background:rgb(201 162 75 / 18%);color:#b38e3c}
+.auth-eye:focus-visible{outline:2px solid #c9a24b}
+
+
+
+.role-card input{opacity:0}
+.role-card::before{content:"";position:absolute;top:12px;left:12px;width:20px;height:20px;border-radius:50%;border:2px solid #cfc7b3;background:transparent;transition:background .2s,border-color .2s,box-shadow .2s}
+.role-card:has(input:checked)::before{background:#c9a24b;border-color:#c9a24b;box-shadow:inset 0 0 0 4px #fff}
+.role-card strong{color:#12305a;font-size:1.05rem}
+[data-theme="dark"] .role-card strong{color:#e6c777}
+.role-card i{display:grid;place-items:center;width:58px;height:58px;border-radius:16px;background:rgb(11 31 58 / 8%);font-size:1.9rem;transition:transform .25s,background .25s,color .25s}
+.role-card:hover i{transform:scale(1.1) rotate(-4deg)}
+.role-card:has(input:checked) i{background:#0b1f3a;color:#e6c777}
+
+.register-fields>.auth-field{animation:auth-fade .6s ease both}
+.register-fields>.auth-field:nth-child(1){animation-delay:.12s}
+.register-fields>.auth-field:nth-child(2){animation-delay:.18s}
+.register-fields>.auth-field:nth-child(3){animation-delay:.24s}
+.register-fields>.auth-field:nth-child(4){animation-delay:.3s}
+.register-fields>.auth-field:nth-child(5){animation-delay:.36s}
+.register-fields>.auth-field:nth-child(6){animation-delay:.42s}
+.register-fields>.auth-field:nth-child(7){animation-delay:.48s}
+.role-fieldset legend{color:#12305a;font-weight:800}
+[data-theme="dark"] .role-fieldset legend{color:#e6c777}
+.field-help{line-height:1.7}
+@media (prefers-reduced-motion:reduce){.register-fields>.auth-field{animation:none}}
+
+
+
+
+.auth-layout{overflow:clip;min-height:0}
+.auth-visual{overflow:clip;align-items:flex-start;padding:clamp(24px,3vw,44px)}
+.auth-visual-content{position:sticky;top:120px}
+.auth-visual h2{font-size:clamp(28px,3vw,42px);margin-block:20px 12px}
+.auth-brand{font-size:42px}
+
+.auth-panel{padding:clamp(20px,3vw,40px)}
+.auth-heading{margin-bottom:18px}
+.auth-heading h1{font-size:clamp(26px,2.6vw,34px);margin-block:4px}
+.auth-form{gap:14px}
+.register-fields{gap:12px 14px}
+.auth-input{min-height:46px;padding:10px 14px}
+.auth-submit{min-height:48px;margin-top:4px}
+.auth-switch{margin-top:16px;padding-top:16px}
+
+.role-fieldset legend{margin-bottom:8px}
+.role-options{gap:12px}
+.role-card{padding:16px 10px;gap:4px}
+.role-card i{width:46px;height:46px;font-size:1.5rem;border-radius:13px}
+
+.register-fields>.auth-field:nth-child(n+3){grid-column:span 1}
+.register-fields>.auth-field:nth-child(3),
+.register-fields>.auth-field:nth-child(4){grid-column:span 1}
+
+.auth-field .field-help{max-height:0;opacity:0;overflow:hidden;margin:0;transition:max-height .35s ease,opacity .25s ease}
+.auth-field:focus-within .field-help{max-height:220px;opacity:1}
+.auth-field .field-help ul{margin:4px 0;padding-inline-start:18px}
+
+@media (max-width:900px){
+.auth-visual-content{position:static}
+.auth-visual{min-height:200px;align-items:flex-end}
+}
+@media (max-width:640px){
+.register-fields>.auth-field:nth-child(n+3){grid-column:1 / -1}
+}
