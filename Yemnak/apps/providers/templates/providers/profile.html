@@ -68,8 +68,18 @@
             <div><dt>العنوان</dt><dd>{{ provider.address|default:"—" }}</dd></div>
             <div><dt>نطاق التغطية</dt><dd>{% if provider.coverage_radius_km %}{{ provider.coverage_radius_km }} كم{% else %}—{% endif %}</dd></div>
         </dl>
-        <div class="pv-map-placeholder" id="provider-map" aria-label="مكان الخريطة">
-            <i class="bi bi-geo-alt"></i> الخريطة ستظهر هنا
+        <div class="pv-map-link" id="provider-map">
+            <i class="bi bi-geo-alt" aria-hidden="true"></i>
+            <div>
+                {% if maps_url %}
+                <strong>موقع النشاط التجاري</strong>
+                <p class="pv-muted">{% if provider.latitude != None and provider.longitude != None %}تم حفظ الإحداثيات.{% else %}البحث باستخدام العنوان المسجل.{% endif %}</p>
+                <a href="{{ maps_url }}" class="btn btn-outline" target="_blank" rel="noopener noreferrer">فتح الموقع في خرائط Google <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>
+                {% else %}
+                <strong>لم يحدد الموقع بعد</strong>
+                <a href="{% url 'providers:profile_edit' %}" class="btn btn-outline">تحديد الموقع</a>
+                {% endif %}
+            </div>
         </div>
     </section>
 

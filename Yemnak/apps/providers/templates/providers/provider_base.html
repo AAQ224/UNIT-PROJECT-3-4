@@ -1,15 +1,22 @@
-{% extends "base.html" %}
+{% extends "dashboard/base.html" %}
 {% load static %}
-
+{% block title %}لوحة مزود الخدمة | يمناك{% endblock %}
+{% block portal_body_class %} provider-body{% endblock %}
+{% block portal_content_class %} pv-shell{% endblock %}
 {% block extra_css %}
+{{ block.super }}
 <link rel="stylesheet" href="{% static 'providers/css/style.css' %}">
+<link rel="stylesheet" href="{% static 'notifications/css/notification-bell.css' %}">
 {% endblock %}
-
+{% block portal_css %}
+<link rel="stylesheet" href="{% static 'providers/css/portal.css' %}">
+{% endblock %}
+{% block portal_sidebar %}{% include "providers/partials/sidebar.html" %}{% endblock %}
+{% block portal_header %}{% include "providers/partials/header.html" %}{% endblock %}
+{% block portal_footer %}يمناك — لوحة مزود الخدمة{% endblock %}
 {% block content %}
-<div class="container pv-shell">
-    {% include "providers/partials/sidebar.html" %}
-    <section class="pv-main">
-        {% block provider_content %}{% endblock %}
-    </section>
-</div>
+<div class="pv-main">{% block provider_content %}{% endblock %}</div>
+{% endblock %}
+{% block portal_scripts %}
+<script src="{% static 'notifications/js/notification-bell.js' %}"></script>
 {% endblock %}

@@ -1,0 +1,73 @@
+{% load humanize %}
+<section class="admin-panel" id="activity-bookings">
+    <div class="admin-panel-header">
+        <div>
+            <h2>الحجوزات ({{ activity_booking_page.paginator.count }})</h2>
+            <p>طلبات الحجز المرتبطة بهذا السجل، بجميع حالاتها.</p>
+        </div>
+        <i class="bi bi-calendar-check" aria-hidden="true"></i>
+    </div>
+    {% if activity_booking_page.object_list %}
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead><tr>
+                <th>الحجز</th><th>الخدمة</th><th>العميل</th><th>المزود</th>
+                <th>المناسبة</th><th>حالة الحجز</th><th>القيمة</th><th>الإجراءات</th>
+            </tr></thead>
+            <tbody>
+            {% for booking in activity_booking_page %}
+                <tr>
+                    <td>#{{ booking.pk }}</td>
+                    <td>{{ booking.service_name }}</td>
+                    <td>{{ booking.event.owner.get_full_name|default:booking.event.owner.username }}</td>
+                    <td>{{ booking.provider_name }}</td>
+                    <td><a href="{% url 'dashboard:event_detail' booking.event_id %}">{{ booking.event.title }}</a></td>
+                    <td><span class="admin-status {% if booking.status == 'confirmed' or booking.status == 'completed' %}green{% elif booking.status == 'pending' %}gold{% elif booking.status == 'rejected' %}red{% else %}neutral{% endif %}">{{ booking.get_status_display }}</span></td>
+                    <td>{{ booking.total_price|floatformat:2|intcomma }} ر.س</td>
+                    <td><a class="admin-btn secondary" href="{% url 'dashboard:booking_detail' booking.pk %}"><i class="bi bi-eye" aria-hidden="true"></i> عرض الحجز</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "dashboard/components/pagination.html" with page_obj=activity_booking_page page_key="booking_page" page_anchor="activity-bookings" page_label="صفحات الحجوزات" %}
+    {% else %}
+    <div class="admin-list-empty"><i class="bi bi-calendar2-x" aria-hidden="true"></i><h3>لا توجد حجوزات مرتبطة</h3></div>
+    {% endif %}
+</section>
+
+<section class="admin-panel" id="activity-reviews">
+    <div class="admin-panel-header">
+        <div>
+            <h2>التقييمات ({{ activity_review_page.paginator.count }})</h2>
+            <p>الظاهرة: {{ activity_review_statistics.visible }} · المخفية: {{ activity_review_statistics.hidden }} · متوسط التقييمات الظاهرة: {% if activity_review_statistics.average is not None %}{{ activity_review_statistics.average|floatformat:1 }} / 5{% else %}—{% endif %}</p>
+        </div>
+        <i class="bi bi-star" aria-hidden="true"></i>
+    </div>
+    {% if activity_review_page.object_list %}
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead><tr>
+                <th>الخدمة</th><th>العميل</th><th>المزود</th><th>التقييم</th><th>التعليق</th><th>الحالة</th><th>التاريخ</th><th>الإجراءات</th>
+            </tr></thead>
+            <tbody>
+            {% for review in activity_review_page %}
+                <tr>
+                    <td>{{ review.booking.service_name }}</td>
+                    <td>{{ review.booking.event.owner.get_full_name|default:review.booking.event.owner.username }}</td>
+                    <td>{{ review.booking.provider_name }}</td>
+                    <td>{{ review.rating }} / 5 <i class="bi bi-star-fill" aria-hidden="true"></i></td>
+                    <td>{{ review.comment|default:"—"|truncatechars:60 }}</td>
+                    <td>{% if review.is_visible %}<span class="admin-status green">ظاهر</span>{% else %}<span class="admin-status neutral">مخفي</span>{% endif %}</td>
+                    <td>{{ review.created_at|date:"Y/m/d" }}</td>
+                    <td><a class="admin-btn secondary" href="{% url 'dashboard:review_detail' review.pk %}"><i class="bi bi-eye" aria-hidden="true"></i> عرض التقييم</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "dashboard/components/pagination.html" with page_obj=activity_review_page page_key="review_page" page_anchor="activity-reviews" page_label="صفحات التقييمات" %}
+    {% else %}
+    <div class="admin-list-empty"><i class="bi bi-star" aria-hidden="true"></i><h3>لا توجد تقييمات مرتبطة</h3></div>
+    {% endif %}
+</section>

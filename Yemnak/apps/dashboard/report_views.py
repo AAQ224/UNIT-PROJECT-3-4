@@ -2,6 +2,7 @@ import csv
 from decimal import Decimal
 
 from django import forms
+from django.core.paginator import Paginator
 from django.contrib.auth import get_user_model
 from django.db.models import Avg, Count, Sum
 from django.http import HttpResponse
@@ -124,9 +125,11 @@ def reports(request):
     report = build_report(form.cleaned_data if valid else {}, valid=valid)
     params = request.GET.copy()
     params.pop("export", None)
+    params.pop("category_page", None)
     return render(request, "dashboard/reports/index.html", {
         "breadcrumb": "التقارير والإحصائيات", "form": form, "report": report,
         "query_params": params.urlencode(), "valid": valid,
+        "service_rows_page": Paginator(report["service_rows"], 10).get_page(request.GET.get("category_page")),
     })
 
 

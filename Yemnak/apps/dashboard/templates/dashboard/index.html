@@ -141,11 +141,11 @@
             <i class="bi bi-calendar-check"></i>
         </div>
 
-        <span>الحجوزات</span>
+        <span>إجمالي المناسبات</span>
 
-        <strong>—</strong>
+        <strong>{{ event_statistics.total_events }}</strong>
 
-        <small>بانتظار ربط نظام الحجوزات</small>
+        <small>المناسبات المسجلة في المنصة</small>
 
     </article>
 
@@ -156,7 +156,7 @@
     <div class="admin-panel-header">
 
         <div>
-            <h2>آخر الحسابات المسجلة</h2>
+            <h2 id="recent-users">آخر الحسابات المسجلة</h2>
             <p>أحدث المستخدمين المنضمين إلى يمناك</p>
         </div>
 
@@ -180,7 +180,7 @@
 
             <tbody>
 
-                {% for account in recent_users %}
+                {% for account in recent_users_page %}
 
                 <tr>
 
@@ -277,6 +277,7 @@
         </table>
 
     </div>
+    {% include "dashboard/components/pagination.html" with page_obj=recent_users_page page_key="users_page" page_anchor="recent-users" page_label="صفحات الحسابات" %}
 
 </section>
 
@@ -286,7 +287,7 @@
 
         <div>
             <h2>أنظمة المنصة</h2>
-            <p>حالة جاهزية الأنظمة والتكامل</p>
+            <p>الأنظمة المنفذة والوصول السريع إلى إدارتها</p>
         </div>
 
         <i class="bi bi-diagram-3"></i>
@@ -295,61 +296,101 @@
 
     <div class="admin-system-grid">
 
-        <article class="admin-system-card">
+        <a class="admin-system-card" href="{% url 'dashboard:users_list' %}">
 
-            <i class="bi bi-shield-check"></i>
+            <i class="bi bi-shield-check" aria-hidden="true"></i>
 
             <h3>نظام الحسابات</h3>
 
-            <p>التسجيل والمصادقة والأدوار والصلاحيات</p>
+            <p>التسجيل والمصادقة والأدوار وإدارة المستخدمين</p>
 
-            <span class="admin-status green">
-                متاح
-            </span>
+            <span class="admin-status green">متاح</span>
 
-        </article>
+        </a>
 
-        <article class="admin-system-card">
+        <a class="admin-system-card" href="{% url 'dashboard:providers_list' %}">
 
-            <i class="bi bi-shop"></i>
+            <i class="bi bi-shop" aria-hidden="true"></i>
 
             <h3>مزودو الخدمات</h3>
 
-            <p>الملفات التجارية وإدارة الخدمات</p>
+            <p>الملفات التجارية واعتماد المزودين وإدارة حالاتهم</p>
 
-            <span class="admin-status gold">
-                بانتظار التكامل
-            </span>
+            <span class="admin-status green">متاح</span>
 
-        </article>
+        </a>
 
-        <article class="admin-system-card">
+        <a class="admin-system-card" href="{% url 'dashboard:services_list' %}">
 
-            <i class="bi bi-calendar-event"></i>
+            <i class="bi bi-box-seam" aria-hidden="true"></i>
+
+            <h3>الخدمات والتصنيفات</h3>
+
+            <p>كتالوج الخدمات والأسعار ومراجعة المحتوى</p>
+
+            <span class="admin-status green">متاح</span>
+
+        </a>
+
+        <a class="admin-system-card" href="{% url 'dashboard:bookings_list' %}">
+
+            <i class="bi bi-calendar-check" aria-hidden="true"></i>
 
             <h3>المناسبات والحجوزات</h3>
 
-            <p>رحلة العميل وتنظيم المناسبات</p>
+            <p>تنظيم المناسبات ومتابعة الحجوزات والدفع التجريبي</p>
 
-            <span class="admin-status gold">
-                بانتظار التكامل
-            </span>
+            <span class="admin-status green">متاح</span>
 
-        </article>
+        </a>
 
-        <article class="admin-system-card">
+        <a class="admin-system-card" href="{% url 'dashboard:reviews_list' %}">
 
-            <i class="bi bi-stars"></i>
+            <i class="bi bi-star" aria-hidden="true"></i>
+
+            <h3>التقييمات</h3>
+
+            <p>تقييم الخدمات ومراجعة التقييمات والإشراف عليها</p>
+
+            <span class="admin-status green">متاح</span>
+
+        </a>
+
+        <a class="admin-system-card" href="{% url 'dashboard:notifications_list' %}">
+
+            <i class="bi bi-bell" aria-hidden="true"></i>
+
+            <h3>الإشعارات والبريد</h3>
+
+            <p>إشعارات داخلية محدثة تلقائيًا، والبريد حسب الإعداد</p>
+
+            <span class="admin-status green">متاح</span>
+
+        </a>
+
+        <a class="admin-system-card" href="{% url 'dashboard:reports' %}">
+
+            <i class="bi bi-bar-chart" aria-hidden="true"></i>
+
+            <h3>التقارير والإحصائيات</h3>
+
+            <p>متابعة أداء المنصة وتصدير التقارير بصيغة CSV</p>
+
+            <span class="admin-status green">متاح</span>
+
+        </a>
+
+        <a class="admin-system-card" href="{% url 'dashboard:settings' %}">
+
+            <i class="bi bi-stars" aria-hidden="true"></i>
 
             <h3>مساعد يمناك</h3>
 
-            <p>الذكاء الاصطناعي وتخطيط المناسبات</p>
+            <p>تخطيط من كتالوج الخدمات، وGemini حسب إعداد الاتصال</p>
 
-            <span class="admin-status neutral">
-                قريبًا
-            </span>
+            <span class="admin-status blue">متاح ببديل محلي</span>
 
-        </article>
+        </a>
 
     </div>
 

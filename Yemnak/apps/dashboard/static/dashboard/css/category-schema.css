@@ -24,7 +24,7 @@
 
 .schema-notice > i {
     font-size: 24px;
-    color: #b79a60;
+    color: #c9a24b;
 }
 
 .schema-notice strong {
@@ -95,7 +95,7 @@
 
 .schema-tab.active {
     background: rgba(183, 154, 96, 0.13);
-    color: #b79a60;
+    color: #c9a24b;
     border-color: rgba(183, 154, 96, 0.35);
     font-weight: 700;
 }
@@ -266,7 +266,7 @@
     width: 18px;
     height: 18px;
     flex-shrink: 0;
-    accent-color: #b79a60;
+    accent-color: #c9a24b;
 }
 
 .schema-required-option strong,
@@ -332,8 +332,8 @@
     overflow: auto;
     padding: 20px;
     margin: 0;
-    background: #142820;
-    color: #d8e6dc;
+    background: #081a30;
+    color: #d9e2f0;
     border-radius: 12px;
     font-family: Consolas, monospace;
     font-size: 13px;
@@ -369,7 +369,7 @@
 }
 
 .schema-change-status.has-changes {
-    color: #b79a60;
+    color: #c9a24b;
     opacity: 1;
     font-weight: 600;
 }
@@ -379,7 +379,7 @@
 
 .schema-tab:focus-visible,
 .schema-icon-button:focus-visible {
-    outline: 2px solid #b79a60;
+    outline: 2px solid #c9a24b;
     outline-offset: 3px;
 }
 

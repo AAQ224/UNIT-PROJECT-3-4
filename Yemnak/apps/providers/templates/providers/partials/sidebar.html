@@ -1,12 +1,23 @@
-{% with current=request.resolver_match.url_name %}
-<aside class="pv-sidebar" aria-label="لوحة مزوّد الخدمة">
-    <nav class="pv-nav">
-        <a href="{% url 'providers:dashboard' %}" class="pv-link {% if current == 'dashboard' %}is-active{% endif %}"><i class="bi bi-grid"></i> نظرة عامة</a>
-        <a href="{% url 'providers:profile' %}" class="pv-link {% if current == 'profile' or current == 'profile_edit' %}is-active{% endif %}"><i class="bi bi-shop"></i> ملفي التجاري</a>
-        <a href="{% url 'providers:services' %}" class="pv-link {% if current == 'services' %}is-active{% endif %}"><i class="bi bi-briefcase"></i> خدماتي</a>
-        <a href="{% url 'providers:bookings' %}" class="pv-link {% if current == 'bookings' %}is-active{% endif %}"><i class="bi bi-inbox"></i> طلبات الحجز</a>
-        <a href="{% url 'providers:calendar' %}" class="pv-link {% if current == 'calendar' %}is-active{% endif %}"><i class="bi bi-calendar3"></i> تقويم الحجوزات</a>
-        <a href="{% url 'providers:analytics' %}" class="pv-link {% if current == 'analytics' %}is-active{% endif %}"><i class="bi bi-bar-chart"></i> الإحصائيات</a>
+{% with current=request.resolver_match.url_name|default:"" namespace=request.resolver_match.namespace %}
+<aside class="admin-sidebar" id="admin-sidebar" aria-label="لوحة مزود الخدمة">
+    <a href="{% url 'providers:dashboard' %}" class="admin-brand" aria-label="يمناك، لوحة مزود الخدمة">
+        <strong>يمناك</strong><span>YEMNAK</span><small>لوحة مزود الخدمة</small>
+    </a>
+    <nav class="admin-navigation" aria-label="قائمة المزود">
+        <span class="admin-nav-label">إدارة النشاط</span>
+        <a href="{% url 'providers:dashboard' %}" class="admin-nav-link {% if namespace == 'providers' and current == 'dashboard' %}active{% endif %}" {% if namespace == 'providers' and current == 'dashboard' %}aria-current="page"{% endif %} aria-label="نظرة عامة" title="نظرة عامة"><i class="bi bi-grid-1x2" aria-hidden="true"></i><span>نظرة عامة</span></a>
+        <a href="{% url 'providers:profile' %}" class="admin-nav-link {% if namespace == 'providers' and current == 'profile' or current == 'profile_edit' %}active{% endif %}" {% if namespace == 'providers' and current == 'profile' or current == 'profile_edit' %}aria-current="page"{% endif %} aria-label="ملفي التجاري" title="ملفي التجاري"><i class="bi bi-shop" aria-hidden="true"></i><span>ملفي التجاري</span></a>
+        <a href="{% url 'providers:services' %}" class="admin-nav-link {% if namespace == 'providers' and current == 'services' or current|slice:':8' == 'service_' %}active{% endif %}" {% if namespace == 'providers' and current == 'services' or current|slice:':8' == 'service_' %}aria-current="page"{% endif %} aria-label="خدماتي" title="خدماتي"><i class="bi bi-box-seam" aria-hidden="true"></i><span>خدماتي</span></a>
+        <a href="{% url 'providers:bookings' %}" class="admin-nav-link {% if namespace == 'providers' and current == 'bookings' or current|slice:':8' == 'booking_' %}active{% endif %}" {% if namespace == 'providers' and current == 'bookings' or current|slice:':8' == 'booking_' %}aria-current="page"{% endif %} aria-label="طلبات الحجز" title="طلبات الحجز"><i class="bi bi-calendar-check" aria-hidden="true"></i><span>طلبات الحجز</span></a>
+        <a href="{% url 'providers:calendar' %}" class="admin-nav-link {% if namespace == 'providers' and current == 'calendar' %}active{% endif %}" {% if namespace == 'providers' and current == 'calendar' %}aria-current="page"{% endif %} aria-label="تقويم الحجوزات" title="تقويم الحجوزات"><i class="bi bi-calendar3" aria-hidden="true"></i><span>تقويم الحجوزات</span></a>
+        <span class="admin-nav-label">المتابعة</span>
+        <a href="{% url 'providers:analytics' %}" class="admin-nav-link {% if namespace == 'providers' and current == 'analytics' %}active{% endif %}" {% if namespace == 'providers' and current == 'analytics' %}aria-current="page"{% endif %} aria-label="الإحصائيات" title="الإحصائيات"><i class="bi bi-bar-chart" aria-hidden="true"></i><span>الإحصائيات</span></a>
+        <a href="{% url 'providers:reviews' %}" class="admin-nav-link {% if namespace == 'providers' and current == 'reviews' %}active{% endif %}" {% if namespace == 'providers' and current == 'reviews' %}aria-current="page"{% endif %} aria-label="تقييمات العملاء" title="تقييمات العملاء"><i class="bi bi-star" aria-hidden="true"></i><span>تقييمات العملاء</span></a>
+        <a href="{% url 'notifications:list' %}" class="admin-nav-link {% if namespace == 'notifications' %}active{% endif %}" {% if namespace == 'notifications' %}aria-current="page"{% endif %} aria-label="الإشعارات" title="الإشعارات"><i class="bi bi-bell" aria-hidden="true"></i><span>الإشعارات</span></a>
     </nav>
+    <div class="admin-sidebar-bottom">
+        <a href="{% url 'main:index' %}" class="admin-nav-link" title="زيارة الموقع" aria-label="زيارة الموقع"><i class="bi bi-globe" aria-hidden="true"></i><span>زيارة الموقع</span></a>
+        <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit" class="admin-nav-link admin-logout" title="تسجيل الخروج" aria-label="تسجيل الخروج"><i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>تسجيل الخروج</span></button></form>
+    </div>
 </aside>
 {% endwith %}

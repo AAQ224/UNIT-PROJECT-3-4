@@ -16,8 +16,8 @@
 [data-theme="dark"] .ar-filters select { color-scheme:dark; }
 .ar-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .ar-btn { display:inline-flex; justify-content:center; align-items:center; color:inherit; border:1px solid var(--border,#8885); border-radius:8px; padding:8px 13px; font:inherit; text-decoration:none; background:transparent; cursor:pointer; white-space:nowrap; }
-.ar-btn:hover { border-color:var(--accent,#b99a62); }
-.ar-primary { background:#174b3d;color:#fff;border-color:#174b3d; }
+.ar-btn:hover { border-color:var(--accent,#c9a24b); }
+.ar-primary { background:#0b1f3a;color:#fff;border-color:#0b1f3a; }
 .ar-danger { background:#992f36;color:#fff;border-color:#992f36; }
 .ar-table-wrap { overflow-x:auto; }
 .ar-table { width:100%; border-collapse:collapse; text-align:start; font-size:.92rem; }

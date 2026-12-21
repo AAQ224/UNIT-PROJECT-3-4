@@ -90,17 +90,7 @@
         </table>
     </div>
 
-    {% if page_obj.has_other_pages %}
-    <nav class="sv-pagination" aria-label="التنقل بين الصفحات">
-        {% if page_obj.has_previous %}
-        <a class="btn btn-outline" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}">السابق</a>
-        {% endif %}
-        <span>صفحة {{ page_obj.number }} من {{ paginator.num_pages }}</span>
-        {% if page_obj.has_next %}
-        <a class="btn btn-outline" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}">التالي</a>
-        {% endif %}
-    </nav>
-    {% endif %}
+    {% include "dashboard/components/pagination.html" with page_obj=page_obj page_key="page" page_anchor="" page_label="صفحات الخدمات" %}
 
     {% elif has_filters %}
 

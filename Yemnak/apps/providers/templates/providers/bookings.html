@@ -1,54 +1,28 @@
 {% extends "providers/provider_base.html" %}
-
-{% block title %}&#x637;&#x644;&#x628;&#x627;&#x62A; &#x627;&#x644;&#x62D;&#x62C;&#x632; | &#x64A;&#x645;&#x646;&#x627;&#x643;{% endblock %}
-
+{% load static %}
+{% block title %}طلبات الحجز | يمناك{% endblock %}
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'services/css/style.css' %}">{% endblock %}
 {% block provider_content %}
-<header class="pv-header"><h1>&#x637;&#x644;&#x628;&#x627;&#x62A; &#x627;&#x644;&#x62D;&#x62C;&#x632;</h1></header>
-
-<nav class="bk-tabs" aria-label="&#x62A;&#x635;&#x641;&#x64A;&#x629; &#x62D;&#x633;&#x628; &#x627;&#x644;&#x62D;&#x627;&#x644;&#x629;">
-    <a class="bk-tab{% if not status %} is-active{% endif %}" href="{% url 'providers:bookings' %}">&#x627;&#x644;&#x643;&#x644; <span>{{ total }}</span></a>
-    {% for tab in tabs %}
-    <a class="bk-tab{% if tab.value == status %} is-active{% endif %}" href="?status={{ tab.value }}">{{ tab.label }} <span>{{ tab.count }}</span></a>
-    {% endfor %}
-</nav>
-
-{% if page.object_list %}
-<section class="bk-list">
-    {% for booking in page.object_list %}
-    <article class="pv-card bk-row">
-        <div class="bk-main">
-            <h3>{{ booking.service_name }}</h3>
-            <p class="pv-muted">{{ booking.event.title }} &#xB7; {{ booking.event.owner.get_full_name|default:booking.event.owner.username }}</p>
-            <p class="bk-meta">
-                <span><i class="bi bi-calendar-event"></i> {{ booking.event_date|date:"Y-m-d" }}</span>
-                <span><i class="bi bi-geo-alt"></i> {{ booking.event_city }}</span>
-                <span><i class="bi bi-people"></i> {{ booking.guests_count }}</span>
-                <span><i class="bi bi-cash"></i> {{ booking.total_price|floatformat:"2u" }} &#x631;.&#x633;</span>
-            </p>
-        </div>
-        <div class="bk-side">
-            <span class="pv-badge pv-badge-muted bk-status-{{ booking.status }}">{{ booking.get_status_display }}</span>
-            <a href="{% url 'providers:booking_detail' booking.pk %}" class="btn btn-outline">&#x627;&#x644;&#x62A;&#x641;&#x627;&#x635;&#x64A;&#x644;</a>
-        </div>
-    </article>
-    {% endfor %}
+<header class="pv-header"><h1>طلبات الحجز</h1><p>متابعة طلبات العملاء وحالة الحجوزات على خدماتك.</p></header>
+<section class="pv-card pv-bookings-table-panel" aria-label="قائمة الحجوزات">
+    <h2>قائمة طلبات الحجز</h2>
+    <nav class="bk-tabs" aria-label="تصفية بحسب الحالة">
+        <a class="bk-tab{% if not status %} is-active{% endif %}" {% if not status %}aria-current="page"{% endif %} href="{% url 'providers:bookings' %}">الكل <span>{{ total }}</span></a>
+        {% for tab in tabs %}<a class="bk-tab{% if tab.value == status %} is-active{% endif %}" {% if tab.value == status %}aria-current="page"{% endif %} href="?status={{ tab.value }}">{{ tab.label }} <span>{{ tab.count }}</span></a>{% endfor %}
+    </nav>
+    {% if page.object_list %}
+    <div class="sv-table-wrap"><table class="sv-table pv-bookings-table">
+        <thead><tr><th scope="col">الخدمة / الحجز</th><th scope="col">المناسبة</th><th scope="col">العميل</th><th scope="col">تاريخ المناسبة</th><th scope="col">المدينة</th><th scope="col">الضيوف</th><th scope="col">القيمة</th><th scope="col">الحالة</th><th scope="col">الإجراءات</th></tr></thead>
+        <tbody>{% for booking in page %}<tr>
+            <td><strong>{{ booking.service_name }}</strong><small class="pv-muted pv-booking-number">#{{ booking.pk }}</small></td>
+            <td>{{ booking.event.title }}</td><td>{{ booking.event.owner.get_full_name|default:booking.event.owner.username }}</td>
+            <td>{{ booking.event_date|date:"Y-m-d" }}</td><td>{{ booking.event_city }}</td><td>{{ booking.guests_count }}</td>
+            <td>{{ booking.total_price|floatformat:"2u" }} ر.س</td>
+            <td><span class="pv-badge pv-badge-muted bk-status-{{ booking.status }}">{{ booking.get_status_display }}</span></td>
+            <td><a class="btn btn-outline" href="{% url 'providers:booking_detail' booking.pk %}"><i class="bi bi-eye" aria-hidden="true"></i> التفاصيل</a></td>
+        </tr>{% endfor %}</tbody>
+    </table></div>
+    {% include "dashboard/components/pagination.html" with page_obj=page page_key="page" page_anchor="" page_label="صفحات طلبات الحجز" %}
+    {% else %}<div class="pv-empty"><i class="bi bi-inbox" aria-hidden="true"></i><h3>لا توجد طلبات حجز</h3><p>لا توجد طلبات مطابقة للحالة المحددة.</p>{% if status %}<a class="btn btn-outline" href="{% url 'providers:bookings' %}">عرض جميع الطلبات</a>{% endif %}</div>{% endif %}
 </section>
-
-{% if page.has_other_pages %}
-<nav class="bk-pages">
-    {% if page.has_previous %}<a class="btn btn-outline" href="?{% if status %}status={{ status }}&{% endif %}page={{ page.previous_page_number }}">&#x627;&#x644;&#x633;&#x627;&#x628;&#x642;</a>{% endif %}
-    <span>{{ page.number }} / {{ page.paginator.num_pages }}</span>
-    {% if page.has_next %}<a class="btn btn-outline" href="?{% if status %}status={{ status }}&{% endif %}page={{ page.next_page_number }}">&#x627;&#x644;&#x62A;&#x627;&#x644;&#x64A;</a>{% endif %}
-</nav>
-{% endif %}
-
-{% else %}
-<section class="pv-card">
-    <div class="pv-empty">
-        <i class="bi bi-inbox" aria-hidden="true"></i>
-        <h3>&#x644;&#x627; &#x62A;&#x648;&#x62C;&#x62F; &#x637;&#x644;&#x628;&#x627;&#x62A; &#x62D;&#x62C;&#x632;</h3>
-        <p>&#x633;&#x62A;&#x638;&#x647;&#x631; &#x647;&#x646;&#x627; &#x627;&#x644;&#x637;&#x644;&#x628;&#x627;&#x62A; &#x627;&#x644;&#x62C;&#x62F;&#x64A;&#x62F;&#x629; &#x648;&#x627;&#x644;&#x645;&#x624;&#x643;&#x62F;&#x629; &#x648;&#x627;&#x644;&#x645;&#x643;&#x62A;&#x645;&#x644;&#x629;.</p>
-    </div>
-</section>
-{% endif %}
 {% endblock %}

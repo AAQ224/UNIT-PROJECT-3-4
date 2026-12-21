@@ -9,6 +9,7 @@ from django.views.decorators.http import require_POST
 from apps.accounts.decorators import provider_required
 from apps.bookings.exceptions import BookingError
 from apps.bookings.models import Booking
+from apps.reviews.models import Review
 from apps.bookings.selectors import (
     ACTIVE_STATUSES,
     OPEN_STATUSES,
@@ -18,7 +19,7 @@ from apps.bookings.selectors import (
 from apps.bookings.services import complete_booking, confirm_booking, reject_booking
 from apps.events.category_mapping import VENUE_SLUGS
 
-PAGE_SIZE = 15
+PAGE_SIZE = 10
 STATUS_ORDER = ("pending", "confirmed", "completed", "rejected", "cancelled")
 
 MSG_CONFIRMED = "\u062a\u0645 \u062a\u0623\u0643\u064a\u062f \u0627\u0644\u062d\u062c\u0632."
@@ -68,7 +69,10 @@ def venue_context(booking):
             "venue_booking": None,
         }
     venues = others.filter(service__category__slug__in=VENUE_SLUGS).order_by("-created_at")
-    venue = venues.filter(status__in=ACTIVE_STATUSES).first() or venues.first()
+    if booking.event.coordinated_booking and booking.event.venue_choice == "platform":
+        venues = venues.filter(venue_location=booking.venue_location, venue_maps_url=booking.venue_maps_url)
+    venue = (venues.filter(status__in=[Booking.Status.CONFIRMED, Booking.Status.COMPLETED]).first()
+             or venues.filter(status__in=ACTIVE_STATUSES).first() or venues.first())
     return {"is_venue": False, "linked_count": 0, "venue_booking": venue}
 
 
@@ -76,10 +80,24 @@ def venue_context(booking):
 def booking_detail(request, pk):
     # Other providers' bookings give 404, never a hint that they exist.
     booking = get_booking_for_actor(actor=request.user, booking_id=pk)
+    venue_info = venue_context(booking)
+    requires_venue = (
+        booking.event.coordinated_booking
+        and booking.event.venue_choice == "platform"
+        and booking.service.category.slug not in VENUE_SLUGS
+    )
+    awaiting_venue = requires_venue and not booking.event.bookings.filter(
+        service__category__slug__in=VENUE_SLUGS,
+        status__in=[Booking.Status.CONFIRMED, Booking.Status.COMPLETED],
+        venue_location=booking.venue_location,
+        venue_maps_url=booking.venue_maps_url,
+    ).exists()
     context = {
         "booking": booking,
+        "awaiting_venue": awaiting_venue,
+        "visible_review": Review.objects.filter(booking=booking, is_visible=True).first(),
         "can_complete": booking.event_date <= timezone.localdate(),
-        "venue_info": venue_context(booking),
+        "venue_info": venue_info,
     }
     return render(request, "providers/booking_detail.html", context)
 

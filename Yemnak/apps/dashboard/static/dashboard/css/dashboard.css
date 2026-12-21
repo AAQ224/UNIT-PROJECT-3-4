@@ -3,13 +3,13 @@
 ========================================= */
 
 .admin-body {
-    --admin-bg: #f5f6f4;
-    --admin-surface: #ffffff;
-    --admin-text: #18231f;
-    --admin-muted: #78827e;
-    --admin-border: #e4e9e5;
-    --admin-sidebar: #173e35;
-    --admin-hover: #f4f7f5;
+    --admin-bg: var(--background);
+    --admin-surface: var(--surface);
+    --admin-text: var(--text);
+    --admin-muted: var(--text-muted);
+    --admin-border: var(--border);
+    --admin-sidebar: #0b1f3a;
+    --admin-hover: var(--surface-secondary);
 
     margin: 0;
     background: var(--admin-bg);
@@ -18,13 +18,13 @@
 }
 
 [data-theme="dark"] .admin-body {
-    --admin-bg: #101814;
-    --admin-surface: #1b2822;
-    --admin-text: #e7eee9;
-    --admin-muted: #a2b0a8;
-    --admin-border: #304239;
-    --admin-sidebar: #132e25;
-    --admin-hover: #24382e;
+    --admin-bg: var(--background);
+    --admin-surface: var(--surface);
+    --admin-text: var(--text);
+    --admin-muted: var(--text-muted);
+    --admin-border: var(--border);
+    --admin-sidebar: #081a30;
+    --admin-hover: var(--surface-secondary);
 }
 
 .admin-body *,
@@ -87,14 +87,14 @@
 }
 
 .admin-brand > span {
-    color: #bd9b60;
+    color: #c9a24b;
     font-size: 10px;
     letter-spacing: 6px;
 }
 
 .admin-brand small {
     margin-top: 15px;
-    color: #b1c9bc;
+    color: #d9e2f0;
     font-size: 12px;
 }
 
@@ -106,7 +106,7 @@
 
 .admin-nav-label {
     padding: 16px 12px 6px;
-    color: #9bb5a7;
+    color: #a9b6cc;
     font-size: 11px;
     font-weight: 600;
 }
@@ -119,7 +119,7 @@
     min-height: 45px;
     padding: 10px 13px;
 
-    color: #dce8e0;
+    color: #e6ebf3;
     text-decoration: none;
     font-size: 14px;
 
@@ -141,7 +141,7 @@
 .admin-nav-link:not(.disabled):hover,
 .admin-nav-link.active {
     background: #ffffff15;
-    color: #e4c58b;
+    color: #e6c777;
 }
 
 .admin-nav-link.disabled {
@@ -256,8 +256,8 @@
     height: 42px;
     flex-shrink: 0;
 
-    background: #173e35;
-    color: #e4c58b;
+    background: #0b1f3a;
+    color: #e6c777;
 
     border-radius: 12px;
 
@@ -296,7 +296,7 @@
 }
 
 .admin-eyebrow {
-    color: #ad915a;
+    color: var(--admin-gold-text);
     font-size: 13px;
     font-weight: 600;
 }
@@ -391,8 +391,8 @@
 }
 
 .admin-body .gold {
-    background: #bd9b6025;
-    color: #9c7838;
+    background: #c9a24b25;
+    color: var(--admin-gold-text);
 }
 
 .admin-body .blue {
@@ -420,7 +420,7 @@
 }
 
 [data-theme="dark"] .admin-body .gold {
-    color: #e4c58b;
+    color: #e6c777;
 }
 
 [data-theme="dark"] .admin-body .blue {
@@ -469,7 +469,7 @@
 }
 
 .admin-panel-header > i {
-    color: #bd9b60;
+    color: #c9a24b;
     font-size: 24px;
 }
 
@@ -570,7 +570,7 @@
 
 .admin-system-card > i {
     font-size: 28px;
-    color: #bd9b60;
+    color: #c9a24b;
 }
 
 .admin-system-card h3 {
@@ -625,7 +625,7 @@
 }
 
 .admin-body :focus-visible {
-    outline: 2px solid #bd9b60;
+    outline: 2px solid #c9a24b;
     outline-offset: 3px;
 }
 
@@ -799,7 +799,7 @@
 
 .admin-filter-field input:focus,
 .admin-filter-field select:focus {
-    border-color: #bd9b60;
+    border-color: #c9a24b;
 }
 
 .admin-search-input {
@@ -857,12 +857,12 @@
 }
 
 .admin-btn.primary {
-    background: #173e35;
+    background: #0b1f3a;
     color: #ffffff;
 }
 
 .admin-btn.primary:hover {
-    background: #245747;
+    background: #12305a;
 }
 
 .admin-btn.secondary {
@@ -930,10 +930,10 @@
 }
 
 .admin-current-page {
-    background: #173e35;
+    background: #0b1f3a;
     color: #ffffff;
 
-    border-color: #173e35;
+    border-color: #0b1f3a;
 }
 
 /* Empty state */
@@ -952,7 +952,7 @@
 
 .admin-list-empty > i {
     font-size: 40px;
-    color: #bd9b60;
+    color: #c9a24b;
 }
 
 .admin-list-empty h3 {
@@ -1088,7 +1088,7 @@
 
 .admin-action-button:hover {
     background: var(--admin-hover);
-    color: #bd9b60;
+    color: #c9a24b;
 }
 
 /* Account Status */
@@ -1164,7 +1164,7 @@
 }
 
 .admin-input:focus {
-    border-color: #bd9b60;
+    border-color: #c9a24b;
 }
 
 .admin-form-field small {
@@ -1200,7 +1200,7 @@
 
 .admin-info-box i {
     font-size: 22px;
-    color: #bd9b60;
+    color: #c9a24b;
 }
 
 .admin-edit-actions {
@@ -1329,7 +1329,7 @@
 }
 
 .admin-text-link:hover {
-    color: #bd9b60;
+    color: #c9a24b;
     text-decoration: underline;
 }
 
@@ -1447,8 +1447,8 @@
     min-width: 21px;
     padding: 2px 6px;
     border-radius: 6px;
-    background: #bd9b6030;
-    color: #e4c58b;
+    background: #c9a24b30;
+    color: #e6c777;
     font-size: 10px;
     text-align: center;
 }
@@ -1502,7 +1502,7 @@
     gap: 5px;
     border: 0;
     background: transparent;
-    color: #a48650;
+    color: var(--admin-gold-text);
     font: inherit;
     font-size: 11px;
     font-weight: 600;
@@ -1546,7 +1546,7 @@
 
 .admin-notification-item.unread,
 .admin-notification-row.unread {
-    background: rgba(22, 131, 106, 0.07);
+    background: rgb(201 162 75 / 10%);
 }
 
 .admin-notification-icon {
@@ -1556,8 +1556,8 @@
     height: 38px;
     flex-shrink: 0;
     border-radius: 10px;
-    background: #bd9b6020;
-    color: #a48650;
+    background: #c9a24b20;
+    color: var(--admin-gold-text);
     font-size: 17px;
 }
 
@@ -1593,7 +1593,7 @@
     margin-top: 7px;
     flex-shrink: 0;
     border-radius: 50%;
-    background: #16836a;
+    background: #c9a24b;
 }
 
 /* Dropdown Footer */
@@ -1625,7 +1625,7 @@
 }
 
 .admin-notification-empty i {
-    color: #bd9b60;
+    color: #c9a24b;
     font-size: 32px;
 }
 
@@ -1688,16 +1688,16 @@
 /* Dark Mode */
 
 [data-theme="dark"] .admin-notification-icon {
-    color: #e4c58b;
+    color: #e6c777;
 }
 
 [data-theme="dark"] .admin-notification-read-all {
-    color: #e4c58b;
+    color: #e6c777;
 }
 
 [data-theme="dark"] .admin-notification-item.unread,
 [data-theme="dark"] .admin-notification-row.unread {
-    background: rgba(22, 131, 106, 0.12);
+    background: rgb(201 162 75 / 12%);
 }
 
 /* Collapsed Sidebar */
@@ -1778,7 +1778,7 @@
 }
 
 .admin-notification-navigation a.active {
-    background: #173e35;
+    background: #0b1f3a;
     color: #ffffff;
 }
 
@@ -1819,7 +1819,7 @@
 }
 
 .admin-broadcast-field .admin-input:focus {
-    outline: 2px solid #bd9b60;
+    outline: 2px solid #c9a24b;
     outline-offset: 1px;
 }
 
@@ -1845,12 +1845,12 @@
 }
 
 .admin-audience-option:has(input:checked) {
-    border-color: #bd9b60;
+    border-color: #c9a24b;
     background: rgba(189, 155, 96, 0.08);
 }
 
 .admin-audience-option input {
-    accent-color: #173e35;
+    accent-color: #0b1f3a;
 }
 
 .admin-broadcast-field[hidden] {
@@ -1880,7 +1880,7 @@
 .admin-broadcast-preview {
     margin-top: 28px;
     padding: 22px;
-    border: 1px solid #bd9b60;
+    border: 1px solid #c9a24b;
     border-radius: 12px;
     background: var(--admin-surface);
 }
@@ -2120,7 +2120,7 @@
 }
 
 .category-dialog-notice > i {
-    color: #b79a60;
+    color: #c9a24b;
     font-size: 20px;
 }
 

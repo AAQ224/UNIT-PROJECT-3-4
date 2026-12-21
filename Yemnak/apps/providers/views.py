@@ -1,11 +1,16 @@
 from django.contrib import messages
+from django.core.paginator import Paginator
+from apps.reviews.models import Review
 from django.shortcuts import get_object_or_404, redirect, render
 
 from apps.accounts.decorators import provider_required
 from apps.services.models import Service
+from apps.services.maps import directions_url, search_url
 
 from .dashboard_stats import (
     booking_totals,
+    provider_rating,
+    recent_activity,
     recent_pending,
     service_performance,
     upcoming_confirmed,
@@ -26,15 +31,14 @@ def dashboard(request):
     profile = get_profile(request.user)
     # None تعني لا توجد بيانات بعد (تظهر "—")، ولا نعرض أرقاماً وهمية.
     active_services = (
-        Service.objects.filter(
-            provider=profile, status=Service.Status.PUBLISHED
-        ).count()
+        Service.objects.public().filter(provider=profile).count()
         if profile
         else None
     )
     totals = booking_totals(request.user)
+    rating = provider_rating(profile)
     stats = [
-        {"label": "الخدمات النشطة", "icon": "bi-briefcase", "value": active_services},
+        {"label": "الخدمات المتاحة للعملاء", "icon": "bi-briefcase", "value": active_services},
         {"label": "طلبات جديدة", "icon": "bi-inbox", "value": totals["pending"]},
         {"label": "حجوزات مؤكدة", "icon": "bi-check2-circle", "value": totals["confirmed"]},
         {"label": "حجوزات مكتملة", "icon": "bi-trophy", "value": totals["completed"]},
@@ -44,7 +48,8 @@ def dashboard(request):
             "value": totals["value"],
             "money": True,
         },
-        {"label": "تقييم العملاء", "icon": "bi-star", "value": None},
+        {"label": "تقييم العملاء", "icon": "bi-star", "value": rating["average"],
+         "rating": True, "rating_count": rating["count"]},
     ]
     context = {
         "stats": stats,
@@ -52,6 +57,7 @@ def dashboard(request):
         "completion": profile.completion_percent if profile else 0,
         "recent_requests": recent_pending(request.user),
         "upcoming": upcoming_confirmed(request.user),
+        "recent_activity": recent_activity(request.user),
     }
     return render(request, "providers/dashboard.html", context)
 
@@ -59,7 +65,14 @@ def dashboard(request):
 @provider_required
 def profile(request):
     provider = get_profile(request.user)
+    maps_url = ""
+    if provider:
+        if provider.latitude is not None and provider.longitude is not None:
+            maps_url = directions_url(provider.latitude, provider.longitude)
+        elif provider.address.strip():
+            maps_url = search_url(" ".join(filter(None, (provider.address, provider.city))))
     context = {
+        "maps_url": maps_url,
         "provider": provider,
         "completion": provider.completion_percent if provider else 0,
     }
@@ -104,12 +117,40 @@ def public_profile(request, pk):
         .prefetch_related("images")
         .order_by("name")
     )
-    # التقييمات تنتظر موديل فيصل، فلا نعرض تقييماً وهمياً.
-    context = {"provider": provider, "services": services, "rating": None}
+    rating = provider_rating(provider, service_ids=services.order_by().values("pk"))
+    context = {
+        "provider": provider, "services": services,
+        "rating": rating["average"], "rating_count": rating["count"],
+    }
     return render(request, "providers/public_profile.html", context)
 
 
 @provider_required
 def analytics(request):
     rows = service_performance(request.user)
-    return render(request, "providers/analytics.html", {"rows": rows})
+    totals = booking_totals(request.user)
+    statuses = [
+        {"label": "قيد الانتظار", "key": "pending", "count": totals["pending"]},
+        {"label": "مؤكدة", "key": "confirmed", "count": totals["confirmed"]},
+        {"label": "مكتملة", "key": "completed", "count": totals["completed"]},
+        {"label": "مرفوضة", "key": "rejected", "count": totals["rejected"]},
+        {"label": "ملغاة", "key": "cancelled", "count": totals["cancelled"]},
+    ]
+    return render(request, "providers/analytics.html", {
+        "rows": rows, "rows_page": Paginator(rows, 10).get_page(request.GET.get("page")),
+        "totals": totals, "statuses": statuses,
+        "booking_count": sum(item["count"] for item in statuses),
+    })
+
+
+@provider_required
+def reviews(request):
+    queryset = Review.objects.filter(
+        booking__service__provider__user=request.user,
+        is_visible=True,
+    ).select_related("booking", "booking__service").order_by("-created_at", "-pk")
+    page = Paginator(queryset, 15).get_page(request.GET.get("page"))
+    return render(request, "providers/reviews.html", {
+        "page": page,
+        "rating": provider_rating(get_profile(request.user)),
+    })

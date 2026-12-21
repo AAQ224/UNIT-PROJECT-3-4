@@ -52,7 +52,7 @@
             <thead><tr><th>التاريخ</th><th>المسؤول</th><th>القرار</th></tr></thead>
             <tbody>{% for entry in log_page %}<tr><td>{{ entry.action_time|date:"Y/m/d H:i" }}</td><td>{{ entry.user.username }}</td><td class="ar-comment">{{ entry.get_change_message }}</td></tr>{% empty %}<tr><td colspan="3" class="ar-empty">لا توجد إجراءات إدارية مسجلة.</td></tr>{% endfor %}</tbody>
         </table></div>
-        {% if log_page.has_other_pages %}<nav class="ar-actions">{% if log_page.has_previous %}<a class="ar-btn" href="?log_page={{ log_page.previous_page_number }}">السابق</a>{% endif %}<span>{{ log_page.number }} / {{ log_page.paginator.num_pages }}</span>{% if log_page.has_next %}<a class="ar-btn" href="?log_page={{ log_page.next_page_number }}">التالي</a>{% endif %}</nav>{% endif %}
+        {% include "dashboard/components/pagination.html" with page_obj=log_page page_key="log_page" page_anchor="" page_label="صفحات سجل الإجراءات" %}
     </section>
 </section>
 {% endblock %}

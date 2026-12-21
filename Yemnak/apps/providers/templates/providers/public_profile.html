@@ -76,9 +76,10 @@
                 {% with cover=service.cover_image %}
                 {% if cover %}<img class="pv-service-cover" src="{{ cover.image.url }}" alt="{{ cover.alt_text }}">{% endif %}
                 {% endwith %}
-                <h3>{{ service.name }}</h3>
+                <h3><a href="{% url 'services:detail' service.pk %}">{{ service.name }}</a></h3>
                 <p class="pv-muted">{{ service.category.name }}</p>
                 <strong>{{ service.base_price }} ر.س</strong> <small class="pv-muted">{{ service.get_pricing_unit_display }}</small>
+                <a class="btn btn-outline pv-service-cta" href="{% url 'services:detail' service.pk %}">تفاصيل الخدمة <i class="bi bi-arrow-left" aria-hidden="true"></i></a>
             </article>
             {% endfor %}
         </div>
@@ -90,7 +91,7 @@
     <section class="pv-card">
         <h2>التقييمات</h2>
         {% if rating %}
-        <p><i class="bi bi-star-fill"></i> {{ rating }}</p>
+        <p class="pv-rating-display"><i class="bi bi-star-fill" aria-hidden="true"></i> <strong>{{ rating|floatformat:"1u" }} / 5</strong> <span class="pv-muted">({{ rating_count }} تقييم ظاهر للخدمات المتاحة)</span></p>
         {% else %}
         {% include "providers/partials/empty_state.html" with icon="bi-star" title="لا توجد تقييمات بعد" %}
         {% endif %}

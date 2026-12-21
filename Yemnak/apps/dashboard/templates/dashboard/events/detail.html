@@ -356,7 +356,7 @@
 
         <div>
 
-            <h2>الخدمات والحجوزات</h2>
+            <h2 id="event-bookings">الخدمات والحجوزات</h2>
 
             <p>الخدمات وطلبات الحجز المرتبطة بالمناسبة</p>
 
@@ -366,20 +366,100 @@
 
     </div>
 
-    <div class="admin-list-empty">
-
-        <i class="bi bi-hourglass-split"></i>
-
-        <h3>بانتظار ربط نظام الحجوزات</h3>
-
-        <p>
-
-            ستظهر الخدمات والحجوزات المرتبطة بهذه المناسبة
-            بعد اكتمال التكامل مع نظام مزودي الخدمات والحجوزات.
-
-        </p>
-
+    {% if event_bookings_page.object_list %}
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>الحجز</th>
+                    <th>الخدمة</th>
+                    <th>المزود</th>
+                    <th>الكمية</th>
+                    <th>إجمالي الحجز</th>
+                    <th>حالة الحجز</th>
+                    <th>الدفع التجريبي</th>
+                    <th>التفاصيل</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in event_bookings_page %}
+                <tr>
+                    <td>#{{ booking.pk }}</td>
+                    <td><a href="{% url 'dashboard:service_detail' booking.service_id %}">{{ booking.service_name }}</a></td>
+                    <td><a href="{% url 'dashboard:provider_detail' booking.service.provider_id %}">{{ booking.provider_name }}</a></td>
+                    <td>{{ booking.quantity }}</td>
+                    <td>{{ booking.total_price|floatformat:2|intcomma }} ر.س</td>
+                    <td>
+                        <span class="admin-status {% if booking.status == 'confirmed' or booking.status == 'completed' %}green{% elif booking.status == 'pending' %}gold{% elif booking.status == 'rejected' %}red{% else %}neutral{% endif %}">
+                            {{ booking.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if booking.demo_payment %}
+                            <span class="admin-status green">تمت المحاكاة</span>
+                            <div>{{ booking.demo_payment.amount|floatformat:2|intcomma }} ر.س</div>
+                        {% else %}
+                            <span class="admin-status neutral">لم تُسجّل محاكاة</span>
+                        {% endif %}
+                    </td>
+                    <td><a class="admin-btn secondary" href="{% url 'dashboard:booking_detail' booking.pk %}"><i class="bi bi-eye" aria-hidden="true"></i> عرض الحجز</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
+    {% include "dashboard/components/pagination.html" with page_obj=event_bookings_page page_key="booking_page" page_anchor="event-bookings" page_label="صفحات الحجوزات" %}
+    {% else %}
+    <div class="admin-list-empty">
+        <i class="bi bi-calendar2-x" aria-hidden="true"></i>
+        <h3>لا توجد حجوزات لهذه المناسبة</h3>
+        <p>لم تُرسل طلبات حجز مرتبطة بهذه المناسبة حتى الآن.</p>
+    </div>
+    {% endif %}
+
+</section>
+
+<section class="admin-panel">
+    <div class="admin-panel-header">
+        <div>
+            <h2>الخدمات المختارة في خطة المناسبة</h2>
+            <p>اختيارات العميل الحالية، ولا تعني بالضرورة وجود حجز مؤكد.</p>
+        </div>
+        <i class="bi bi-list-check" aria-hidden="true"></i>
+    </div>
+
+    {% if selected_services_page.object_list %}
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>الخدمة</th>
+                    <th>التصنيف</th>
+                    <th>المزود</th>
+                    <th>الكمية المختارة</th>
+                    <th>التفاصيل</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in selected_services_page %}
+                <tr>
+                    <td>{{ item.service.name }}</td>
+                    <td>{{ item.service.category.name }}</td>
+                    <td>{{ item.service.provider.business_name }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td><a class="admin-btn secondary" href="{% url 'dashboard:service_detail' item.service_id %}"><i class="bi bi-eye" aria-hidden="true"></i> عرض الخدمة</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "dashboard/components/pagination.html" with page_obj=selected_services_page page_key="service_page" page_anchor="" page_label="صفحات الخدمات المختارة" %}
+    {% else %}
+    <div class="admin-list-empty">
+        <i class="bi bi-clipboard" aria-hidden="true"></i>
+        <h3>لا توجد خدمات مختارة حاليًا</h3>
+    </div>
+    {% endif %}
 
 </section>
 

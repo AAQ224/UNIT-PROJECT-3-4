@@ -15,6 +15,8 @@ from django.views.decorators.http import require_POST, require_GET
 
 from apps.accounts.decorators import admin_required
 from apps.events.models import Event
+from apps.bookings.models import Booking
+from .activity import activity_context
 
 from apps.notifications.models import (
     Notification,
@@ -136,6 +138,7 @@ def index(request):
     context = {
         "statistics": statistics,
         "recent_users": recent_users,
+        "recent_users_page": Paginator(User.objects.order_by("-date_joined", "-pk"), 5).get_page(request.GET.get("users_page")),
         "event_statistics": event_statistics,
         "recent_events": recent_events,
         "today": today,
@@ -296,10 +299,17 @@ def user_detail(request, user_id):
         "-pk",
     )[:5]
 
+    related_bookings = Booking.objects.filter(
+        Q(event__owner_id=account.pk) |
+        Q(service__provider__user_id=account.pk)
+    )
+
     context = {
+        **activity_context(request, related_bookings),
         "account": account,
         "event_statistics": event_statistics,
         "recent_events": recent_events,
+        "events_page": Paginator(events.order_by("-created_at", "-pk"), 10).get_page(request.GET.get("events_page")),
         "today": today,
         "breadcrumb": "تفاصيل المستخدم",
     }
@@ -594,10 +604,21 @@ def event_detail(request, event_id):
 
     days_left = (event.date - today).days
 
+    selected_services = event.selected_services.select_related(
+        "service__provider", "service__category",
+    ).order_by("pk")
+    bookings = event.bookings.select_related(
+        "service__provider", "demo_payment",
+    ).order_by("-created_at", "-pk")
+
     context = {
         "event": event,
         "today": today,
         "days_left": days_left,
+        "selected_services": selected_services,
+        "event_bookings": bookings,
+        "event_bookings_page": Paginator(bookings, 10).get_page(request.GET.get("booking_page")),
+        "selected_services_page": Paginator(selected_services, 10).get_page(request.GET.get("service_page")),
         "breadcrumb": "تفاصيل المناسبة",
     }
 

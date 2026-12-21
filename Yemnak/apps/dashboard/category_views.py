@@ -559,6 +559,7 @@ def category_detail(request, pk):
         "service_statistics": service_statistics,
         "schema_statistics": schema_statistics,
         "fields_schema": fields_schema,
+        "schema_page": Paginator(fields_schema, 10).get_page(request.GET.get("schema_page")),
         "page_obj": page_obj,
         "total_results": paginator.count,
         "search": search,

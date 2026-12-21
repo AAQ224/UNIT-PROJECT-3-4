@@ -1,0 +1,156 @@
+/* Portal-only contrast and motion; no new assets or external dependencies. */
+.admin-body .admin-stat-card > div:not(.admin-stat-icon) > :is(span, small) {
+    color: #d9e2f0;
+}
+.admin-body .admin-stat-card > div:not(.admin-stat-icon) > :is(h3, strong) {
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(24px, 2.1vw, 32px);
+    line-height: 1.35;
+}
+.admin-body .admin-stat-card > div:not(.admin-stat-icon) > small {
+    display: block;
+}
+.admin-body .admin-table td a:not(.admin-btn) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.admin-body a.admin-system-card:focus-visible,
+.admin-body a.approval-stat-link:focus-visible,
+.pv-shell .pv-link:focus-visible {
+    outline: 2px solid #c9a24b;
+    outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .admin-body :is(.admin-stat-card, .admin-system-card, .approval-overview-card, .ar-stats .ar-card),
+    .pv-shell :is(.pv-stat, .bk-row) {
+        transition: transform .32s cubic-bezier(.22, 1, .36, 1),
+                    border-color .22s ease, box-shadow .24s ease;
+    }
+    .admin-body :is(.admin-btn, .ar-btn),
+    .pv-shell .btn {
+        transition: transform .22s cubic-bezier(.22, 1, .36, 1),
+                    background-color .2s ease, color .2s ease, border-color .2s ease;
+    }
+    .admin-body .admin-nav-link > i,
+    .pv-shell .pv-link > i {
+        transition: transform .25s cubic-bezier(.22, 1, .36, 1);
+    }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .admin-body :is(.admin-stat-card, .admin-system-card, .approval-overview-card, .ar-stats .ar-card):hover,
+    .pv-shell :is(.pv-stat, .bk-row):hover {
+        transform: translateY(-3px);
+        border-color: #c9a24b;
+        box-shadow: 0 9px 22px rgb(11 31 58 / 14%);
+    }
+    .admin-body :is(a.admin-btn, button.admin-btn, a.ar-btn, button.ar-btn):not(:disabled):not([aria-disabled="true"]):hover,
+    .pv-shell :is(a.btn, button.btn):not(:disabled):not([aria-disabled="true"]):hover {
+        transform: translateY(-1px);
+    }
+    .admin-body .admin-nav-link:not(.disabled):hover > i,
+    .pv-shell .pv-link:hover > i {
+        transform: scale(1.12);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .admin-body :is(.admin-stat-card, .admin-system-card, .approval-overview-card, .ar-card, .admin-btn, .ar-btn),
+    .pv-shell :is(.pv-card, .btn, .pv-link),
+    .admin-body .admin-nav-link > i,
+    .pv-shell .pv-link > i {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+    }
+}
+
+.admin-body :is(#activity-bookings, #activity-reviews, #account-status-panel) {
+    scroll-margin-block-start: 100px;
+}
+.admin-body .admin-table-actions .admin-action-button {
+    flex: 0 0 35px;
+    color: var(--admin-text);
+}
+.admin-body .admin-table-actions .admin-action-button:hover,
+.admin-body .admin-table-actions .admin-action-button:focus-visible {
+    border-color: #c9a24b;
+    color: var(--admin-gold-text);
+}
+
+/* Portal motion inspired by the home page, scoped to dashboard surfaces. */
+.portal-scroll-progress {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #c9a24b, #e6c777, #c9a24b);
+    transform: scaleX(0);
+    transform-origin: right center;
+    pointer-events: none;
+    z-index: 1100;
+}
+.portal-count-original {
+    position: absolute !important;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .admin-body :is(.admin-stat-card, .admin-system-card, .approval-overview-card, .ar-stats .ar-card),
+    .pv-shell :is(.pv-stat, .bk-row) {
+        transition: transform .45s cubic-bezier(.22, 1, .36, 1),
+                    border-color .3s ease, box-shadow .4s ease;
+    }
+    .admin-body :is(.admin-page-heading, .ar-header, .admin-stat-card, .admin-system-card, .ar-stats .ar-card),
+    .pv-shell :is(.pv-header, .pv-stat) {
+        position: relative;
+    }
+    .admin-body :is(.admin-page-heading, .ar-header, .admin-stat-card, .admin-system-card, .ar-stats .ar-card)::after,
+    .pv-shell :is(.pv-header, .pv-stat)::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: radial-gradient(240px circle at var(--portal-x, 50%) var(--portal-y, 50%), rgb(201 162 75 / 16%), transparent 72%);
+        opacity: 0;
+        transition: opacity .35s ease;
+        pointer-events: none;
+    }
+    .admin-body :is(.admin-stat-icon, .admin-system-card > i),
+    .pv-shell .pv-stat > i {
+        transition: transform .45s cubic-bezier(.22, 1, .36, 1);
+    }
+    .admin-body .admin-action-button,
+    .pv-shell :is(.bk-tab, .cal-cell) {
+        transition: transform .25s cubic-bezier(.22, 1, .36, 1), background-color .2s ease, border-color .2s ease;
+    }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .admin-body :is(.admin-page-heading, .ar-header, .admin-stat-card, .admin-system-card, .ar-stats .ar-card):hover::after,
+    .pv-shell :is(.pv-header, .pv-stat):hover::after {
+        opacity: 1;
+    }
+    .admin-body :is(.admin-stat-card, .admin-system-card, .approval-overview-card, .ar-stats .ar-card):hover,
+    .pv-shell .pv-stat:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 14px 30px rgb(11 31 58 / 18%);
+    }
+    .admin-body .admin-stat-card:hover .admin-stat-icon,
+    .admin-body .admin-system-card:hover > i,
+    .pv-shell .pv-stat:hover > i {
+        transform: scale(1.09);
+    }
+    .admin-body .admin-action-button:hover,
+    .pv-shell :is(.bk-tab, .cal-cell):hover {
+        transform: translateY(-2px);
+        border-color: #c9a24b;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .portal-scroll-progress { display: none; }
+}
+
+.admin-body .admin-table td a.admin-action-button { text-decoration: none; }

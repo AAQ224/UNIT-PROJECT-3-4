@@ -499,14 +499,14 @@
 
             <tbody>
 
-                {% for field in fields_schema %}
+                {% for field in schema_page %}
 
                     <tr>
 
                         <!-- Field Number -->
 
                         <td>
-                            {{ forloop.counter }}
+                            {{ schema_page.start_index|add:forloop.counter0 }}
                         </td>
 
 
@@ -644,6 +644,7 @@
         </table>
 
     </div>
+    {% include "dashboard/components/pagination.html" with page_obj=schema_page page_key="schema_page" page_anchor="" page_label="صفحات حقول التصنيف" %}
 
 </section>
 

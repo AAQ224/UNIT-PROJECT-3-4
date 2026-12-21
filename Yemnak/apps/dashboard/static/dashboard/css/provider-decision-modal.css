@@ -5,15 +5,15 @@
 
 .provider-decision-modal {
 
-    --decision-surface: #ffffff;
-    --decision-soft: #f5f7f6;
-    --decision-border: #e1e7e3;
-    --decision-text: #18342b;
-    --decision-muted: #687971;
+    --decision-surface: var(--surface);
+    --decision-soft: var(--surface-secondary);
+    --decision-border: var(--border);
+    --decision-text: var(--text);
+    --decision-muted: var(--text-muted);
 
     --decision-accent: #16845b;
     --decision-accent-soft: rgba(22, 132, 91, 0.09);
-    --decision-button-bg: #153d33;
+    --decision-button-bg: #0b1f3a;
 
     width: min(540px, calc(100% - 28px));
     max-height: calc(100dvh - 36px);
@@ -58,11 +58,11 @@
 
 html[data-theme="dark"] .provider-decision-modal {
 
-    --decision-surface: #1a2922;
-    --decision-soft: #21342a;
-    --decision-border: rgba(180, 200, 188, 0.18);
-    --decision-text: #e7eee9;
-    --decision-muted: #a5b5ab;
+    --decision-surface: var(--surface);
+    --decision-soft: var(--surface-secondary);
+    --decision-border: var(--border);
+    --decision-text: var(--text);
+    --decision-muted: var(--text-muted);
 
     --decision-accent: #5dd3a3;
     --decision-accent-soft: rgba(93, 211, 163, 0.10);
@@ -248,7 +248,7 @@ html[data-theme="dark"] .provider-decision-modal.decision-warning {
 
     border-radius: 12px;
 
-    background: #153d33;
+    background: #0b1f3a;
     color: #dfb66a;
 
     font-size: 22px;

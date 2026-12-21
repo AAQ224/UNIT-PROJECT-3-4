@@ -723,7 +723,7 @@
 
             <tbody>
 
-                {% for category in category_statistics %}
+                {% for category in category_page %}
 
                     <tr>
 
@@ -849,6 +849,7 @@
         </table>
 
     </div>
+    {% include "dashboard/components/pagination.html" with page_obj=category_page page_key="category_page" page_anchor="" page_label="صفحات التصنيفات" %}
 
 </section>
 
@@ -1473,37 +1474,6 @@
      BOOKINGS AND REVIEWS
 ========================================== -->
 
-<section class="admin-panel">
-
-    <div class="admin-panel-header">
-
-        <div>
-
-            <h2>الحجوزات والتقييمات</h2>
-
-            <p>
-                متابعة أداء المزود والعمليات المرتبطة به.
-            </p>
-
-        </div>
-
-        <i class="bi bi-activity"></i>
-
-    </div>
-
-    <div class="admin-list-empty">
-
-        <i class="bi bi-diagram-3"></i>
-
-        <h3>بانتظار اكتمال التكامل</h3>
-
-        <p>
-            ستظهر الحجوزات والتقييمات المرتبطة
-            بخدمات هذا المزود بعد اكتمال الربط.
-        </p>
-
-    </div>
-
-</section>
+{% include "dashboard/components/activity.html" %}
 
 {% endblock %}

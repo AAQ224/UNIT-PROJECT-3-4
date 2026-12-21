@@ -1,0 +1,88 @@
+<header class="admin-header">
+
+    <div class="admin-header-start">
+
+        <button type="button"
+                class="admin-icon-button"
+                id="admin-menu-toggle"
+                aria-label="القائمة الجانبية"
+                aria-controls="admin-sidebar"
+                aria-expanded="false">
+
+            <i class="bi bi-list"></i>
+
+        </button>
+
+        <div class="admin-breadcrumb">
+
+            <span>لوحة المزود</span>
+
+            <i class="bi bi-chevron-left"></i>
+
+            <strong>
+                {% with current=request.resolver_match.url_name namespace=request.resolver_match.namespace %}
+                {% if namespace == 'notifications' %}الإشعارات
+                {% elif current == 'profile' or current == 'profile_edit' %}ملفي التجاري
+                {% elif current == 'services' or current|slice:':8' == 'service_' %}خدماتي
+                {% elif current == 'bookings' or current|slice:':8' == 'booking_' %}طلبات الحجز
+                {% elif current == 'calendar' %}تقويم الحجوزات
+                {% elif current == 'analytics' %}الإحصائيات
+                {% elif current == 'reviews' %}تقييمات العملاء
+                {% else %}نظرة عامة{% endif %}
+                {% endwith %}
+            </strong>
+
+        </div>
+
+    </div>
+
+    <div class="admin-header-actions">
+
+        <!-- Theme Toggle -->
+
+        <button type="button"
+                class="admin-icon-button"
+                id="admin-theme-toggle"
+                aria-label="تغيير مظهر الموقع">
+
+            <i class="bi bi-moon-stars"
+               id="admin-theme-icon"></i>
+
+        </button>
+
+
+        <!-- Notification Bell -->
+
+        {% include "notifications/components/notification_bell.html" %}
+
+
+        <div class="admin-header-divider"></div>
+
+
+        <!-- Admin Profile -->
+
+        <div class="admin-profile">
+
+            <div class="admin-avatar">
+
+                {{ request.user.username|first|upper }}
+
+            </div>
+
+            <div class="admin-profile-info">
+
+                <strong>
+
+                    {{ request.user.first_name|default:request.user.username }}
+
+                </strong>
+
+                <small>مزود الخدمة</small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</header>
