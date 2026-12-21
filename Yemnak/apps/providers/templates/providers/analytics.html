@@ -3,19 +3,37 @@
 {% block title %}الإحصائيات | يمناك{% endblock %}
 
 {% block provider_content %}
-<header class="pv-header"><h1>الإحصائيات</h1></header>
+<header class="pv-header"><h1>الإحصائيات</h1><p>أداء الخدمات والحجوزات وتقييمات العملاء.</p></header>
+<div class="pv-stats">
+    <article class="pv-card pv-stat"><i class="bi bi-calendar-check" aria-hidden="true"></i><span class="pv-stat-label">إجمالي الحجوزات</span><strong class="pv-stat-value">{{ booking_count }}</strong></article>
+    <article class="pv-card pv-stat"><i class="bi bi-cash-stack" aria-hidden="true"></i><span class="pv-stat-label">قيمة الحجوزات المؤكدة والمكتملة</span><strong class="pv-stat-value">{{ totals.value|floatformat:"2u" }} ر.س</strong></article>
+    <article class="pv-card pv-stat"><i class="bi bi-receipt" aria-hidden="true"></i><span class="pv-stat-label">مبالغ المحاكاة المسجلة (ليست تحصيلاً فعلياً)</span><strong class="pv-stat-value">{{ totals.demo_value|floatformat:"2u" }} ر.س</strong></article>
+</div>
+<section class="pv-card pv-status-chart"><h2>توزيع الحجوزات حسب الحالة</h2>
+    {% if booking_count %}
+    {% for item in statuses %}
+    <div class="pv-status-chart-row"><span>{{ item.label }}</span><div class="pv-status-track" aria-hidden="true"><span class="pv-status-fill pv-status-{{ item.key }}" style="width: {% widthratio item.count booking_count 100 %}%"></span></div><strong>{{ item.count }}</strong></div>
+    {% endfor %}
+    {% else %}<p class="pv-muted">لا توجد حجوزات لعرض التوزيع.</p>{% endif %}
+</section>
 <section class="pv-card">
     {% if rows %}
     <h2>أداء الخدمات</h2>
+    <p class="pv-muted pv-analytics-note">النسبة الموضحة تقارن الحجوزات المؤكدة والمكتملة بإجمالي الطلبات. القيمة تقديرية وليست مبالغ محصلة.</p>
     <div class="bk-table-wrap">
     <table class="bk-table">
         <thead><tr><th>الخدمة</th><th>إجمالي الطلبات</th><th>مؤكد / مكتمل</th><th>القيمة التقديرية</th><th>التقييم</th></tr></thead>
         <tbody>
-        {% for row in rows %}
+        {% for row in rows_page %}
         <tr>
             <td>{{ row.service_name }}</td>
             <td>{{ row.total }}</td>
-            <td>{{ row.confirmed }}</td>
+            <td>
+                <div class="pv-performance">
+                    <span>{{ row.confirmed }} / {{ row.total }}</span>
+                    <div class="pv-performance-track" aria-hidden="true"><span style="width: {% widthratio row.confirmed row.total 100 %}%"></span></div>
+                </div>
+            </td>
             <td>{{ row.value|default:0|floatformat:"2u" }} ر.س</td>
             <td>{% if row.rating_count %}{{ row.rating_average|floatformat:"1u" }} / 5 <span class="pv-muted">({{ row.rating_count }})</span>{% else %}<span class="pv-muted">لا تقييمات</span>{% endif %}</td>
         </tr>
@@ -23,6 +41,7 @@
         </tbody>
     </table>
     </div>
+    {% include "dashboard/components/pagination.html" with page_obj=rows_page page_key="page" page_anchor="" page_label="صفحات أداء الخدمات" %}
     {% else %}
     <div class="pv-empty"><i class="bi bi-bar-chart" aria-hidden="true"></i><h3>لا توجد بيانات كافية</h3><p>ستظهر هنا الخدمات الأكثر طلباً وأداء حجوزاتك.</p></div>
     {% endif %}

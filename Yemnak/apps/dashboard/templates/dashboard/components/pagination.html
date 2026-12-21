@@ -1,57 +1,18 @@
+{% load portal_pagination %}
 {% if page_obj.paginator.count %}
-
-<div class="admin-pagination">
-
-    <span class="admin-pagination-info">
-
-        عرض
-        {{ page_obj.start_index }}
-        إلى
-        {{ page_obj.end_index }}
-        من أصل
-        {{ page_obj.paginator.count }}
-
-    </span>
-
-    {% if page_obj.paginator.num_pages > 1 %}
-
-    <nav class="admin-pagination-links"
-         aria-label="التنقل بين الصفحات">
-
-        {% if page_obj.has_previous %}
-
-            <a href="?{% if query_params %}{{ query_params }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"
-               aria-label="الصفحة السابقة">
-
-                <i class="bi bi-chevron-right"></i>
-
-            </a>
-
-        {% endif %}
-
-        <span class="admin-current-page">
-
-            {{ page_obj.number }}
-            /
-            {{ page_obj.paginator.num_pages }}
-
-        </span>
-
-        {% if page_obj.has_next %}
-
-            <a href="?{% if query_params %}{{ query_params }}&amp;{% endif %}page={{ page_obj.next_page_number }}"
-               aria-label="الصفحة التالية">
-
-                <i class="bi bi-chevron-left"></i>
-
-            </a>
-
-        {% endif %}
-
+<div class="admin-pagination portal-pagination">
+    <span class="admin-pagination-info">عرض {{ page_obj.start_index }} إلى {{ page_obj.end_index }} من أصل {{ page_obj.paginator.count }} · صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_other_pages %}
+    <nav class="admin-pagination-links" aria-label="{{ page_label|default:'التنقل بين الصفحات' }}">
+        {% if page_obj.has_previous %}<a href="{% portal_page_url page_obj.previous_page_number page_key|default:'page' page_anchor|default:'' %}" aria-label="الصفحة السابقة" title="السابق"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>{% else %}<span class="portal-page-disabled" aria-hidden="true"><i class="bi bi-chevron-right"></i></span>{% endif %}
+        {% portal_page_numbers page_obj as numbers %}
+        {% for number in numbers %}
+            {% if number == page_obj.number %}<span class="admin-current-page" aria-current="page">{{ number }}</span>
+            {% elif number == page_obj.paginator.ELLIPSIS %}<span class="portal-page-ellipsis" aria-hidden="true">{{ number }}</span>
+            {% else %}<a href="{% portal_page_url number page_key|default:'page' page_anchor|default:'' %}" aria-label="صفحة {{ number }}">{{ number }}</a>{% endif %}
+        {% endfor %}
+        {% if page_obj.has_next %}<a href="{% portal_page_url page_obj.next_page_number page_key|default:'page' page_anchor|default:'' %}" aria-label="الصفحة التالية" title="التالي"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>{% else %}<span class="portal-page-disabled" aria-hidden="true"><i class="bi bi-chevron-left"></i></span>{% endif %}
     </nav>
-
     {% endif %}
-
 </div>
-
 {% endif %}

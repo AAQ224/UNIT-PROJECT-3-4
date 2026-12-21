@@ -1,11 +1,11 @@
 .ps-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:start; }
 .ps-grid .ar-card { display:grid; gap:12px; }
 .ps-grid .ar-card h2 { display:flex; align-items:center; gap:9px; margin:0; }
-.ps-grid .ar-card h2 i { color:var(--accent,#b99a62); }
+.ps-grid .ar-card h2 i { color:var(--accent,#c9a24b); }
 .ps-grid .ar-card p { margin:0; line-height:1.8; overflow-wrap:anywhere; }
 .ps-grid .ar-card>.ar-badge { justify-self:start; }
 .ps-grid .ar-data { margin:0; }
-.ps-neutral { color:inherit; background:color-mix(in srgb,var(--accent,#b99a62) 12%,transparent); border:1px solid var(--border,#8884); }
+.ps-neutral { color:inherit; background:color-mix(in srgb,var(--accent,#c9a24b) 12%,transparent); border:1px solid var(--border,#8884); }
 .ps-tags { display:flex; flex-wrap:wrap; gap:7px; }
 .ps-subheading { margin:0; font-size:.95rem; }
 @media(max-width:850px) { .ps-grid { grid-template-columns:1fr; } }

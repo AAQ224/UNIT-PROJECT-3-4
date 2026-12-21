@@ -7,6 +7,8 @@ from django.views.decorators.http import require_safe
 from apps.accounts.decorators import admin_required
 from apps.providers.models import ProviderProfile
 from apps.services.models import Category, Service
+from apps.bookings.models import Booking
+from .activity import activity_context
 
 
 # ==========================================
@@ -576,7 +578,10 @@ def provider_detail(request, pk):
 
     # Template Context
 
+    related_bookings = Booking.objects.filter(service__provider_id=provider.pk)
+
     context = {
+        **activity_context(request, related_bookings),
 
         "provider": provider,
 
@@ -585,6 +590,7 @@ def provider_detail(request, pk):
         "service_statistics": service_statistics,
 
         "category_statistics": category_statistics,
+        "category_page": Paginator(category_statistics, 10).get_page(request.GET.get("category_page")),
 
         "page_obj": page_obj,
 

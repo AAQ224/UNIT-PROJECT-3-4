@@ -1,0 +1,74 @@
+/* Provider portal uses the same shell as the administration area. */
+.provider-body .admin-content.pv-shell {
+    display: block; width: auto; max-width: none; min-width: 0;
+    padding: 32px; flex: 1; align-items: initial;
+}
+.provider-body .pv-main { gap: 24px; width: 100%; min-width: 0; }
+.provider-body .pv-header { border-radius: 22px; padding: clamp(18px, 2.5vw, 30px); border-block-end: 3px solid #c9a24b; }
+.provider-body .pv-card { border-radius: 20px; box-shadow: var(--admin-card-shadow); }
+.provider-body .pv-stat { border-block-end: 3px solid #c9a24b; }
+.provider-body .pv-stats { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.provider-body .pv-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.provider-body .pv-card h2 { color: var(--text); }
+.provider-body .pv-card :is(.sv-table-wrap,.bk-table-wrap) { max-width: 100%; overflow-x: auto; }
+.provider-body .sv-table thead th { background: #0b1f3a; color: #fff; }
+.provider-body .sv-table tbody tr:hover { background: rgb(201 162 75 / 8%); }
+.provider-body .sv-row-actions { white-space: nowrap; }
+.provider-body .sv-row-actions :is(a,button) { color: var(--text); }
+.provider-body .sv-row-actions .sv-danger { color: var(--danger); }
+.provider-body .sv-row-actions :is(a,button):hover { text-decoration: underline; text-underline-offset: 3px; }
+.provider-body .admin-header .public-notification-toggle {
+    display: grid; place-items: center; border: 1px solid var(--border);
+    border-radius: 50%; width: 42px; height: 42px; background: var(--surface); color: var(--text);
+}
+.provider-body .admin-header .public-notification-toggle:hover { border-color: #c9a24b; color: var(--admin-gold-text); }
+.provider-body .admin-header .public-notification-badge { background: #c9a24b; color: #0b1f3a; border-color: var(--surface); }
+.provider-body .admin-header .public-notification-dropdown { border-color: var(--border); }
+.provider-body .nt-page { width: 100%; max-width: none; margin: 0; padding: 0; }
+.provider-body .nt-heading { background: var(--admin-brand-gradient); color: #fff; padding: clamp(18px,2.5vw,30px); border-radius: 22px; border-block-end: 3px solid #c9a24b; }
+.provider-body .nt-heading h1 { color: #fff; }
+.provider-body .nt-heading p { color: #d9e2f0; }
+.provider-body .nt-eyebrow { color: #e6c777; }
+.provider-body .pv-review-rating { color: var(--admin-gold-text); white-space: nowrap; font-weight: 700; }
+.provider-body .pv-review-comment { min-width: 180px; max-width: 440px; white-space: normal; overflow-wrap: anywhere; }
+.provider-body .pv-pagination { display:flex; gap: 12px; justify-content:center; align-items:center; flex-wrap:wrap; margin-block-start:20px; }
+@media (max-width: 1000px) {
+    .provider-body .admin-content.pv-shell { padding: 24px; }
+    .provider-body .pv-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 768px) {
+    .provider-body .admin-content.pv-shell { padding: 18px; }
+    .provider-body .pv-grid { grid-template-columns: minmax(0,1fr); }
+    .provider-body .public-notification-dropdown { position: fixed; inset-inline: 12px; top: 68px; width: auto; max-width: none; }
+}
+@media (max-width: 480px) {
+    .provider-body .admin-content.pv-shell { padding: 12px; }
+    .provider-body .pv-stats { grid-template-columns: minmax(0,1fr); }
+    .provider-body .pv-main { gap: 16px; }
+    .provider-body .pv-header { padding: 18px; }
+}
+
+.provider-body .pv-status-chart { display: grid; gap: 14px; }
+.provider-body .pv-status-chart h2 { margin:0 0 4px; }
+.provider-body .pv-status-chart-row { display:grid; grid-template-columns: minmax(85px, 120px) minmax(0,1fr) 40px; align-items:center; gap: 12px; }
+.provider-body .pv-status-track { height: 12px; border-radius: 999px; background: var(--surface-secondary); overflow:hidden; }
+.provider-body .pv-status-fill { display:block; height:100%; border-radius:inherit; }
+.provider-body .pv-status-pending { background:#c9a24b; }
+.provider-body .pv-status-confirmed { background:#568bd5; }
+.provider-body .pv-status-completed { background:#36a975; }
+.provider-body .pv-status-rejected { background:#da6262; }
+.provider-body .pv-status-cancelled { background:#929995; }
+.provider-body .pv-status-chart-row strong { text-align:end; font-variant-numeric:tabular-nums; }
+.provider-body .sv-row-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.provider-body .sv-row-actions :is(a,button) { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--border); padding:6px 10px; border-radius:9px; background:var(--surface); font-size:13px; }
+.provider-body .sv-row-actions :is(a,button):hover { border-color:#c9a24b; }
+.provider-body .sv-row-actions .sv-danger { color:var(--danger); }
+.provider-body .sv-filters { align-items:end; }
+.provider-body [data-ym-region="provider-services"] { display:flex; flex-direction:column; gap:20px; min-width:0; }
+@media (max-width:480px) { .provider-body .pv-status-chart-row { grid-template-columns: 80px minmax(0,1fr) 28px; gap:8px; } }
+
+.provider-body .pv-bookings-table-panel .bk-tabs { margin-block: 0 18px; }
+.provider-body .pv-booking-number { display:block; margin-block-start:4px; }
+.provider-body .pv-bookings-table td:first-child { white-space:normal; min-width:170px; }
+.provider-body .pv-bookings-table td:nth-child(2),.provider-body .pv-bookings-table td:nth-child(3) { white-space:normal; min-width:105px; }
+.provider-body .pv-bookings-table .btn { white-space:nowrap; }

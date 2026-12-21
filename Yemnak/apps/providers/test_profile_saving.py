@@ -5,6 +5,7 @@ from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 from PIL import Image
 
 from apps.services.models import Category, Service
@@ -237,6 +238,9 @@ class ProfilePagesTests(TestCase):
         profile = ProviderProfile.objects.create(
             user=self.user, business_name="قاعة الريان"
         )
+        admin = User.objects.create_superuser(
+            username="dashboard_moderator", password="Pass12345!x"
+        )
         category = Category.objects.create(name="ت", slug="test-cat", fields_schema=[])
         common = {
             "provider": profile,
@@ -245,7 +249,62 @@ class ProfilePagesTests(TestCase):
             "base_price": 100,
             "pricing_unit": Service.PricingUnit.PER_EVENT,
         }
-        Service.objects.create(name="منشورة", status=Service.Status.PUBLISHED, **common)
+        published = Service.objects.create(
+            name="منشورة", status=Service.Status.PUBLISHED, **common
+        )
         Service.objects.create(name="مسودة", **common)
-        response = self.client.get(reverse("providers:dashboard"))
-        self.assertEqual(response.context["stats"][0]["value"], 1)
+        Service.objects.create(
+            name="مؤرشفة", status=Service.Status.ARCHIVED, **common
+        )
+        Service.objects.create(
+            name="موقوفة",
+            status=Service.Status.PUBLISHED,
+            moderation_status=Service.ModerationStatus.SUSPENDED,
+            moderation_reason="Test administrative suspension",
+            moderated_at=timezone.now(),
+            moderated_by=admin,
+            **common,
+        )
+
+        def assert_available_count(expected):
+            response = self.client.get(reverse("providers:dashboard"))
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.context["stats"][0]["value"], expected)
+
+        assert_available_count(0)
+
+        # Populate administrative decision metadata in the test fixture.
+        ProviderProfile.objects.filter(pk=profile.pk).update(
+            verification_status=ProviderProfile.Verification.APPROVED,
+            verification_updated_at=timezone.now(),
+            verification_updated_by=admin,
+        )
+        assert_available_count(1)
+
+        Category.objects.filter(pk=category.pk).update(is_active=False)
+        assert_available_count(0)
+        Category.objects.filter(pk=category.pk).update(is_active=True)
+        assert_available_count(1)
+
+        Service.objects.filter(pk=published.pk).update(
+            moderation_status=Service.ModerationStatus.SUSPENDED,
+            moderation_reason="Test administrative suspension",
+            moderated_at=timezone.now(),
+            moderated_by=admin,
+        )
+        assert_available_count(0)
+        Service.objects.filter(pk=published.pk).update(
+            moderation_status=Service.ModerationStatus.ACTIVE,
+            moderation_reason="Test administrative reactivation",
+            moderated_at=timezone.now(),
+            moderated_by=admin,
+        )
+        assert_available_count(1)
+
+        ProviderProfile.objects.filter(pk=profile.pk).update(
+            status=ProviderProfile.Status.SUSPENDED,
+            suspension_reason="Test provider suspension",
+            status_updated_at=timezone.now(),
+            status_updated_by=admin,
+        )
+        assert_available_count(0)

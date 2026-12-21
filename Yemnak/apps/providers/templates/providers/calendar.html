@@ -53,6 +53,7 @@
         </div>
     </div>
 
+    <div class="pv-calendar-scroll" tabindex="0" role="region" aria-label="تقويم الشهر">
     <div class="cal-grid">
         <div class="cal-head">الأحد</div>
         <div class="cal-head">الاثنين</div>
@@ -70,6 +71,9 @@
                 {% if cell.who %}<span class="cal-who">{{ cell.who }}</span>{% endif %}
             {% elif cell.state == "blocked" %}
                 <span class="cal-tag">محظور</span>
+            {% elif cell.state == "available" %}<span class="cal-tag">متاح</span>
+            {% elif cell.state == "past" %}<span class="cal-tag">سابق</span>
+            {% elif cell.state == "ineligible" %}<span class="cal-tag">غير مؤهل</span>
             {% endif %}
             {% if cell.pending %}<span class="cal-pending">{{ cell.pending }} معلق</span>{% endif %}
         </a>
@@ -77,6 +81,8 @@
         <div class="cal-cell cal-out" aria-hidden="true"></div>
         {% endif %}
         {% endfor %}{% endfor %}
+    </div>
+
     </div>
 
     <div class="cal-legend">

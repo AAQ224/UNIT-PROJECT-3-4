@@ -4,11 +4,11 @@
 ========================================== */
 
 .approval-review-page {
-    --review-surface: #ffffff;
-    --review-soft: #f8faf9;
-    --review-border: #e4e9e6;
-    --review-text: #18342b;
-    --review-muted: #64748b;
+    --review-surface: var(--surface);
+    --review-soft: var(--surface-secondary);
+    --review-border: var(--border);
+    --review-text: var(--text);
+    --review-muted: var(--text-muted);
     --review-gold: #a77c31;
     --review-green: #15805b;
     --review-red: #c24141;
@@ -23,11 +23,11 @@
 }
 
 html[data-theme="dark"] .approval-review-page {
-    --review-surface: #1a2922;
-    --review-soft: #21342a;
-    --review-border: rgba(180, 200, 188, 0.15);
-    --review-text: #e7eee9;
-    --review-muted: #a5b5ab;
+    --review-surface: var(--surface);
+    --review-soft: var(--surface-secondary);
+    --review-border: var(--border);
+    --review-text: var(--text);
+    --review-muted: var(--text-muted);
     --review-gold: #dfb66a;
     --review-green: #5dd3a3;
     --review-red: #f38a8a;

@@ -45,23 +45,26 @@
           href="{% static 'dashboard/css/dashboard.css' %}">
 
     {% block extra_css %}{% endblock %}
+    <link rel="stylesheet" href="{% static 'dashboard/css/navy-gold.css' %}">
+    {% block portal_css %}{% endblock %}
+    <link rel="stylesheet" href="{% static 'css/portal-motion.css' %}">
 
 </head>
 
-<body class="admin-body">
+<body class="admin-body{% block portal_body_class %}{% endblock %}">
 
     <div class="admin-overlay"
          id="admin-overlay"></div>
 
     <div class="admin-layout">
 
-        {% include "dashboard/components/sidebar.html" %}
+        {% block portal_sidebar %}{% include "dashboard/components/sidebar.html" %}{% endblock %}
 
         <div class="admin-main">
 
-            {% include "dashboard/components/header.html" %}
+            {% block portal_header %}{% include "dashboard/components/header.html" %}{% endblock %}
 
-            <main class="admin-content">
+            <main class="admin-content{% block portal_content_class %}{% endblock %}">
 
                 {% include "components/messages.html" %}
 
@@ -71,7 +74,7 @@
             </main>
 
             <footer class="admin-footer">
-                يمناك — نظام إدارة المنصة
+                {% block portal_footer %}يمناك — نظام إدارة المنصة{% endblock %}
                 &copy; {% now "Y" %}
             </footer>
 
@@ -80,9 +83,11 @@
     </div>
 
     <script src="{% static 'dashboard/js/dashboard.js' %}"></script>
+    {% block portal_scripts %}{% endblock %}
     <script src="{% static 'notifications/js/notification-live.js' %}" defer></script>
 
     <script src="{% static 'js/partial-navigation.js' %}" defer></script>
+    <script src="{% static 'js/portal-motion.js' %}" defer></script>
     {% block extra_js %}{% endblock %}
 
 </body>

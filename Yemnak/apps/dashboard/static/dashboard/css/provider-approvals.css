@@ -5,15 +5,15 @@
 
 .provider-approvals-page {
 
-    --approval-surface: #ffffff;
+    --approval-surface: var(--surface);
 
-    --approval-border: #e5e7eb;
+    --approval-border: var(--border);
 
-    --approval-soft: #f8fafc;
+    --approval-soft: var(--surface-secondary);
 
-    --approval-text: #1f2937;
+    --approval-text: var(--text);
 
-    --approval-muted: #64748b;
+    --approval-muted: var(--text-muted);
 
     --approval-gold: #a77c31;
 
@@ -38,15 +38,15 @@
 
 html[data-theme="dark"] .provider-approvals-page {
 
-    --approval-surface: #1d2430;
+    --approval-surface: var(--surface);
 
-    --approval-border: rgba(148, 163, 184, 0.18);
+    --approval-border: var(--border);
 
-    --approval-soft: rgba(148, 163, 184, 0.06);
+    --approval-soft: var(--surface-secondary);
 
-    --approval-text: #e5e7eb;
+    --approval-text: var(--text);
 
-    --approval-muted: #a3afbf;
+    --approval-muted: var(--text-muted);
 
     --approval-gold: #dfb66a;
 

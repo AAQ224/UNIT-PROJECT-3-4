@@ -59,15 +59,20 @@
 </section>
 {% endif %}
 
+{% if visible_review %}
+<section class="pv-card"><h2>تقييم العميل</h2><p class="pv-review-rating"><i class="bi bi-star-fill" aria-hidden="true"></i> {{ visible_review.rating }} / 5</p><p class="pv-review-comment">{{ visible_review.comment|default:"بدون تعليق" }}</p><a class="btn btn-outline" href="{% url 'providers:reviews' %}">جميع تقييماتي</a></section>
+{% endif %}
 {% if booking.status == "pending" %}
 <section class="pv-card">
     <h3>&#x627;&#x644;&#x625;&#x62C;&#x631;&#x627;&#x621;&#x627;&#x62A;</h3>
+    {% if awaiting_venue %}<p class="bk-note bk-note-warn" role="status">لا يمكن تأكيد هذه الخدمة حتى يعتمد مزود القاعة موقع المناسبة المرتبط بهذا الطلب.</p>{% else %}
     <div class="bk-actions">
         <form method="post" action="{% url 'providers:booking_confirm' booking.pk %}">
             {% csrf_token %}
             <button type="submit" class="btn btn-gold">&#x62A;&#x623;&#x643;&#x64A;&#x62F; &#x627;&#x644;&#x62D;&#x62C;&#x632;</button>
         </form>
     </div>
+    {% endif %}
     <form method="post" action="{% url 'providers:booking_reject' booking.pk %}" class="pv-form bk-reject">
         {% csrf_token %}
         <label for="reject-reason">&#x633;&#x628;&#x628; &#x627;&#x644;&#x631;&#x641;&#x636;</label>
@@ -75,6 +80,8 @@
         <button type="submit" class="btn btn-outline">&#x631;&#x641;&#x636; &#x627;&#x644;&#x62D;&#x62C;&#x632;</button>
     </form>
 </section>
+{% elif booking.status == "confirmed" and not can_complete %}
+<section class="pv-card"><h3>إكمال الحجز</h3><p class="pv-muted">سيصبح إكمال الحجز متاحًا عند حلول تاريخ المناسبة بعد تنفيذ الخدمة.</p></section>
 {% elif booking.status == "confirmed" and can_complete %}
 <section class="pv-card">
     <h3>&#x627;&#x644;&#x625;&#x62C;&#x631;&#x627;&#x621;&#x627;&#x62A;</h3>

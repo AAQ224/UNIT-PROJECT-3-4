@@ -279,13 +279,29 @@
 
                     </td>
 
+                    <td>
+                        <div class="admin-table-actions">
+                            <a class="admin-action-button" href="{% url 'dashboard:user_detail' account.pk %}" title="عرض تفاصيل المستخدم" aria-label="عرض تفاصيل {{ account.username }}">
+                                <i class="bi bi-eye" aria-hidden="true"></i>
+                            </a>
+                            {% if not account.is_superuser and not account.is_staff %}
+                            <a class="admin-action-button" href="{% url 'dashboard:user_edit' account.pk %}" title="تعديل بيانات المستخدم" aria-label="تعديل {{ account.username }}">
+                                <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                            </a>
+                            <a class="admin-action-button" href="{% url 'dashboard:user_detail' account.pk %}#account-status-panel" title="إدارة حالة الحساب" aria-label="إدارة حالة {{ account.username }}">
+                                <i class="bi bi-person-gear" aria-hidden="true"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </td>
+
                 </tr>
 
                 {% empty %}
 
                 <tr>
 
-                    <td colspan="6">
+                    <td colspan="7">
 
                         <div class="admin-list-empty">
 

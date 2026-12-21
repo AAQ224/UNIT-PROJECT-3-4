@@ -1,0 +1,17 @@
+{% extends "providers/provider_base.html" %}
+{% block title %}تقييمات العملاء | يمناك{% endblock %}
+{% block provider_content %}
+<header class="pv-header"><h1>تقييمات العملاء</h1><p>تابع آراء العملاء الظاهرة في المنصة على خدماتك.</p></header>
+<div class="pv-stats">
+    <article class="pv-card pv-stat"><i class="bi bi-star-fill" aria-hidden="true"></i><span class="pv-stat-label">متوسط التقييم</span><strong class="pv-stat-value">{% if rating.count %}{{ rating.average|floatformat:"1u" }} / 5{% else %}—{% endif %}</strong></article>
+    <article class="pv-card pv-stat"><i class="bi bi-chat-square-text" aria-hidden="true"></i><span class="pv-stat-label">التقييمات الظاهرة</span><strong class="pv-stat-value">{{ rating.count }}</strong></article>
+</div>
+<section class="pv-card"><h2>قائمة التقييمات</h2>
+    {% if page.object_list %}
+    <div class="bk-table-wrap"><table class="bk-table"><thead><tr><th scope="col">الخدمة</th><th scope="col">التقييم</th><th scope="col">التعليق</th><th scope="col">التاريخ</th><th scope="col">الحجز</th></tr></thead><tbody>
+    {% for review in page %}<tr><td>{{ review.booking.service_name }}</td><td><span class="pv-review-rating"><i class="bi bi-star-fill" aria-hidden="true"></i> {{ review.rating }} / 5</span></td><td class="pv-review-comment">{{ review.comment|default:"بدون تعليق" }}</td><td>{{ review.created_at|date:"Y-m-d" }}</td><td><a class="btn btn-outline" href="{% url 'providers:booking_detail' review.booking_id %}">عرض الحجز</a></td></tr>{% endfor %}
+    </tbody></table></div>
+    {% include "dashboard/components/pagination.html" with page_obj=page page_key="page" page_anchor="" page_label="صفحات التقييمات" %}
+    {% else %}<div class="pv-empty"><i class="bi bi-star" aria-hidden="true"></i><h3>لا توجد تقييمات ظاهرة بعد</h3><p>ستظهر تقييمات العملاء هنا بعد تقييم خدماتك المكتملة.</p></div>{% endif %}
+</section>
+{% endblock %}

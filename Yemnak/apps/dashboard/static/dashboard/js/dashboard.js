@@ -23,6 +23,11 @@ document.addEventListener("DOMContentLoaded", () => {
         "(max-width: 768px)"
     );
 
+    const sidebarKey = body.classList.contains("provider-body")
+        ? "yemnak-provider-sidebar" : "yemnak-admin-sidebar";
+    const readPreference = key => { try { return localStorage.getItem(key); } catch (_) { return null; } };
+    const savePreference = (key, value) => { try { localStorage.setItem(key, value); } catch (_) {} };
+
     // Sidebar
 
     function closeSidebar() {
@@ -51,9 +56,7 @@ document.addEventListener("DOMContentLoaded", () => {
             body.classList.remove("sidebar-open");
 
             const collapsed =
-                localStorage.getItem(
-                    "yemnak-admin-sidebar"
-                ) === "collapsed";
+                readPreference(sidebarKey) === "collapsed";
 
             body.classList.toggle(
                 "sidebar-collapsed",
@@ -89,8 +92,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 "sidebar-collapsed"
             );
 
-            localStorage.setItem(
-                "yemnak-admin-sidebar",
+            savePreference(
+                sidebarKey,
                 collapsed ? "collapsed" : "expanded"
             );
 
@@ -162,7 +165,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         root.dataset.theme = newTheme;
 
-        localStorage.setItem(
+        savePreference(
             "yemnak-theme",
             newTheme
         );

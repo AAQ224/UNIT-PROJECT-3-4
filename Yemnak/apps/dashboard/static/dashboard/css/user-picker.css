@@ -34,8 +34,8 @@
 }
 
 .admin-picker-filter.active {
-    background: #173e35;
-    border-color: #173e35;
+    background: #0b1f3a;
+    border-color: #0b1f3a;
     color: #ffffff;
 }
 
@@ -56,8 +56,8 @@
 }
 
 .admin-picker-search:focus-within {
-    border-color: #bd9b60;
-    box-shadow: 0 0 0 3px #bd9b6020;
+    border-color: #c9a24b;
+    box-shadow: 0 0 0 3px #c9a24b20;
 }
 
 .admin-picker-search input {
@@ -105,12 +105,12 @@
 }
 
 .admin-picker-result:hover {
-    border-color: #bd9b60;
+    border-color: #c9a24b;
     background: var(--admin-hover);
 }
 
 .admin-picker-result > i {
-    color: #bd9b60;
+    color: #c9a24b;
     font-size: 18px;
 }
 
@@ -123,8 +123,8 @@
     height: 44px;
     flex-shrink: 0;
     border-radius: 50%;
-    background: #173e35;
-    color: #e4c58b;
+    background: #0b1f3a;
+    color: #e6c777;
     font-size: 17px;
     font-weight: 600;
 }
@@ -152,7 +152,7 @@
 /* Selected User */
 
 .admin-picker-selected {
-    border-color: #bd9b60;
+    border-color: #c9a24b;
     background: rgba(22, 131, 106, 0.05);
 }
 
@@ -168,7 +168,7 @@
 }
 
 .admin-picker-state i {
-    color: #bd9b60;
+    color: #c9a24b;
     font-size: 28px;
 }
 
@@ -200,14 +200,14 @@
 }
 
 .admin-user-picker button:focus-visible {
-    outline: 2px solid #bd9b60;
+    outline: 2px solid #c9a24b;
     outline-offset: 2px;
 }
 
 /* Dark Mode */
 
 [data-theme="dark"] .admin-picker-filter.active {
-    border-color: #bd9b60;
+    border-color: #c9a24b;
 }
 
 /* Mobile */
@@ -278,7 +278,7 @@
     min-width: 25px;
     height: 25px;
     padding-inline: 5px;
-    background: #173e35;
+    background: #0b1f3a;
     color: #ffffff;
     border-radius: 7px;
     font-size: 11px;
@@ -325,7 +325,7 @@
 }
 
 .admin-picker-chip > i {
-    color: #bd9b60;
+    color: #c9a24b;
     font-size: 17px;
 }
 
@@ -384,8 +384,8 @@
 }
 
 .admin-picker-result.is-selected .admin-picker-check {
-    background: #173e35;
-    border-color: #173e35;
+    background: #0b1f3a;
+    border-color: #0b1f3a;
     color: #ffffff;
 }
 
@@ -425,7 +425,7 @@
 }
 
 .admin-preview-recipient i {
-    color: #bd9b60;
+    color: #c9a24b;
 }
 
 /* Mobile */
@@ -473,7 +473,7 @@
 }
 
 .admin-confirm-recipient i {
-    color: #bd9b60;
+    color: #c9a24b;
     font-size: 15px;
 }
 

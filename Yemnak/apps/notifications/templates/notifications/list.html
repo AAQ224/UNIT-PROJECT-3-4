@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends request.user.is_provider|yesno:"providers/provider_base.html,base.html" %}
 {% load static %}
 
 {% block title %}
@@ -6,6 +6,7 @@
 {% endblock %}
 
 {% block extra_css %}
+{{ block.super }}
 
 <link rel="stylesheet"
       href="{% static 'notifications/css/notifications.css' %}">
@@ -14,7 +15,7 @@
 
 {% block content %}
 
-<main class="nt-page">
+<section class="nt-page" aria-label="الإشعارات">
 
     <div class="nt-heading">
 
@@ -193,6 +194,9 @@
 
         <!-- Pagination -->
 
+        {% if request.user.is_provider %}
+        {% include "dashboard/components/pagination.html" with page_obj=page_obj page_key="page" page_anchor="" page_label="صفحات الإشعارات" %}
+        {% else %}
         {% if page_obj.paginator.num_pages > 1 %}
 
             <div class="nt-pagination">
@@ -231,8 +235,10 @@
 
         {% endif %}
 
+        {% endif %}
+
     </section>
 
-</main>
+</section>
 
 {% endblock %}

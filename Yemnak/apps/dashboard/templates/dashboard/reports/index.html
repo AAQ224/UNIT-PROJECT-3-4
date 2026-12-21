@@ -37,9 +37,10 @@
         </section>
         <section class="ar-card"><h2>التصنيفات — الحجوزات المؤكدة والمكتملة</h2>
             <div class="ar-table-wrap"><table class="ar-table"><thead><tr><th>التصنيف</th><th>العدد</th><th>القيمة</th></tr></thead><tbody>
-            {% for row in report.service_rows %}<tr><td>{{ row.service__category__name }}</td><td>{{ row.count }}</td><td>{{ row.amount|floatformat:"2u" }} ر.س</td></tr>
+            {% for row in service_rows_page %}<tr><td>{{ row.service__category__name }}</td><td>{{ row.count }}</td><td>{{ row.amount|floatformat:"2u" }} ر.س</td></tr>
             {% empty %}<tr><td colspan="3" class="ar-empty">لا توجد بيانات خلال الفترة.</td></tr>{% endfor %}
             </tbody></table></div>
+    {% include "dashboard/components/pagination.html" with page_obj=service_rows_page page_key="category_page" page_anchor="" page_label="صفحات تصنيفات التقرير" %}
         </section>
     </div>
     {% else %}<p class="ar-muted">صحح الفترة الزمنية لعرض بيانات النشاط.</p>{% endif %}

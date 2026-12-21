@@ -146,34 +146,46 @@
 </section>
 
 <section class="admin-panel">
-
     <div class="admin-panel-header">
-
         <div>
             <h2>نشاط المستخدم</h2>
-            <p>الخدمات والعمليات المرتبطة بالحساب</p>
+            <p>المناسبات: {{ event_statistics.total_events }} · القادمة: {{ event_statistics.upcoming_events }}</p>
         </div>
-
-        <i class="bi bi-activity"></i>
-
+        <i class="bi bi-activity" aria-hidden="true"></i>
     </div>
-
-    <div class="admin-list-empty">
-
-        <i class="bi bi-diagram-3"></i>
-
-        <h3>بانتظار ربط الأنظمة</h3>
-
-        <p>
-            ستظهر بيانات المناسبات والخدمات والحجوزات
-            المرتبطة بهذا الحساب بعد اكتمال التكامل.
-        </p>
-
+    {% if account.provider_profile %}
+    <div class="admin-account-actions">
+        <div><h3>الملف التجاري</h3><p>{{ account.provider_profile.business_name }}</p></div>
+        <a class="admin-btn secondary" href="{% url 'dashboard:provider_detail' account.provider_profile.pk %}"><i class="bi bi-shop" aria-hidden="true"></i> عرض المزود وخدماته</a>
     </div>
-
+    {% endif %}
+    {% if events_page.object_list %}
+    <div class="admin-panel-header"><h2 id="user-events">مناسبات المستخدم</h2></div>
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead><tr><th>المناسبة</th><th>النوع</th><th>التاريخ</th><th>الإجراءات</th></tr></thead>
+            <tbody>
+            {% for event in events_page %}
+                <tr>
+                    <td>{{ event.title }}</td>
+                    <td>{{ event.get_event_type_display }}</td>
+                    <td>{{ event.date|date:"Y/m/d" }}</td>
+                    <td><a class="admin-btn secondary" href="{% url 'dashboard:event_detail' event.pk %}"><i class="bi bi-eye" aria-hidden="true"></i> عرض المناسبة</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "dashboard/components/pagination.html" with page_obj=events_page page_key="events_page" page_anchor="user-events" page_label="صفحات المناسبات" %}
+    {% else %}
+    <div class="admin-list-empty"><i class="bi bi-calendar2-x" aria-hidden="true"></i><h3>لا توجد مناسبات مسجلة لهذا الحساب</h3></div>
+    {% endif %}
 </section>
 
-<section class="admin-panel">
+{% include "dashboard/components/activity.html" %}
+
+
+<section class="admin-panel" id="account-status-panel">
 
     <div class="admin-panel-header">
 
