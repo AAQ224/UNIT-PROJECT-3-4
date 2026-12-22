@@ -1,4 +1,5 @@
 {% load static %}
+{% static 'images/og-cover.jpg' as social_image %}
 
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" data-theme="light">
@@ -12,7 +13,29 @@
           content="width=device-width, initial-scale=1.0">
 
     <meta name="description"
-          content="يمناك - كل ما تحتاجه لمناسبتك في مكان واحد">
+          content="يمناك - منصة سعودية لتنظيم المناسبات وحجز خدماتها في مكان واحد.">
+
+    <meta name="theme-color" content="#0b1f3a">
+
+    {% block social_meta %}
+        <meta property="og:type" content="website">
+        <meta property="og:locale" content="ar_SA">
+        <meta property="og:site_name" content="يمناك | YEMNAK">
+        <meta property="og:title" content="يمناك | مناسبتك تستاهل أحلى ترتيب">
+        <meta property="og:description" content="نظّم مناسبتك واحجز القاعات والتصوير والضيافة وجميع الخدمات في مكان واحد، مع مساعد يمناك الذكي.">
+        <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+        <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ social_image }}">
+        <meta property="og:image:type" content="image/jpeg">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta property="og:image:alt" content="يمناك — مناسبتك تستاهل أحلى ترتيب">
+
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="يمناك | مناسبتك تستاهل أحلى ترتيب">
+        <meta name="twitter:description" content="نظّم مناسبتك واحجز القاعات والتصوير والضيافة وجميع الخدمات في مكان واحد، مع مساعد يمناك الذكي.">
+        <meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{{ social_image }}">
+        <meta name="twitter:image:alt" content="يمناك — مناسبتك تستاهل أحلى ترتيب">
+    {% endblock %}
 
     <title>
         {% block title %}يمناك | Yemnak{% endblock %}
@@ -98,7 +121,7 @@
     {% if user.is_authenticated %}
 
         <script src="{% static 'notifications/js/notification-bell.js' %}"></script>
-    <script src="{% static 'notifications/js/notification-live.js' %}" defer></script>
+        <script src="{% static 'notifications/js/notification-live.js' %}" defer></script>
 
     {% endif %}
 
