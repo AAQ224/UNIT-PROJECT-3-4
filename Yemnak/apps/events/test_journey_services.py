@@ -48,11 +48,19 @@ class JourneyServicesTests(TestCase):
             guests_count=50,
         )
         ensure_event_needs(cls.event)
-        EventNeed.objects.filter(event=cls.event, category="photography").update(
-            status="needed"
+        EventNeed.objects.filter(
+            event=cls.event,
+            category="photography",
+        ).update(status="needed")
+
+        cls.photo_service = cls.make_service(
+            "تصوير الزفاف",
+            "photography",
         )
-        cls.photo_service = cls.make_service("تصوير الزفاف", "photography")
-        cls.url = reverse("events:journey_services", args=[cls.event.pk])
+        cls.url = reverse(
+            "events:journey_services",
+            args=[cls.event.pk],
+        )
 
     @classmethod
     def make_service(cls, name, category_slug, city="الرياض", status=None):
@@ -75,7 +83,10 @@ class JourneyServicesTests(TestCase):
         )
 
     def messages_of(self, response):
-        return [str(message) for message in response.context["messages"]]
+        return [
+            str(message)
+            for message in response.context["messages"]
+        ]
 
     def test_anonymous_is_redirected(self):
         response = self.client.get(self.url)
@@ -93,13 +104,42 @@ class JourneyServicesTests(TestCase):
         self.assertEqual(response.status_code, 404)
 
     def test_need_not_selected_is_hidden(self):
-        self.make_service("ضيافة", "hospitality")
+        hospitality_service = self.make_service(
+            "ضيافة الاختبار",
+            "hospitality",
+        )
+
         self.login()
         response = self.client.get(self.url)
-        self.assertNotContains(response, "ضيافة")
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertContains(
+            response,
+            'data-ym-anchor="photography"',
+        )
+
+        self.assertContains(
+            response,
+            self.photo_service.name,
+        )
+
+        self.assertNotContains(
+            response,
+            'data-ym-anchor="hospitality"',
+        )
+
+        self.assertNotContains(
+            response,
+            hospitality_service.name,
+        )
 
     def test_service_from_other_city_is_hidden(self):
-        self.make_service("تصوير جدة", "photography", city="جدة")
+        self.make_service(
+            "تصوير جدة",
+            "photography",
+            city="جدة",
+        )
         self.login()
         response = self.client.get(self.url)
         self.assertNotContains(response, "تصوير جدة")
@@ -107,9 +147,14 @@ class JourneyServicesTests(TestCase):
     def test_venue_hidden_when_private_and_shown_when_platform(self):
         self.make_service("قاعة الاختبار", "wedding-halls")
         self.login()
+
         response = self.client.get(self.url)
         self.assertNotContains(response, "قاعة الاختبار")
-        Event.objects.filter(pk=self.event.pk).update(venue_choice="platform")
+
+        Event.objects.filter(pk=self.event.pk).update(
+            venue_choice="platform",
+        )
+
         response = self.client.get(self.url)
         self.assertContains(response, "قاعة الاختبار")
 
@@ -117,79 +162,166 @@ class JourneyServicesTests(TestCase):
         self.login()
         response = self.client.post(
             self.url,
-            {"action": "add", "service_id": self.photo_service.pk},
+            {
+                "action": "add",
+                "service_id": self.photo_service.pk,
+            },
         )
         self.assertRedirects(response, self.url)
         self.assertTrue(
             EventService.objects.filter(
-                event=self.event, service=self.photo_service
+                event=self.event,
+                service=self.photo_service,
             ).exists()
         )
 
     def test_hourly_service_quantity_in_partial_form(self):
-        self.photo_service.pricing_unit = Service.PricingUnit.PER_HOUR
+        self.photo_service.pricing_unit = (
+            Service.PricingUnit.PER_HOUR
+        )
         self.photo_service.save(update_fields=["pricing_unit"])
+
         self.login()
         response = self.client.get(self.url)
-        self.assertContains(response, 'data-ym-region="journey-services"')
+
+        self.assertContains(
+            response,
+            'data-ym-region="journey-services"',
+        )
         self.assertContains(response, "عدد الساعات")
-        response = self.client.post(self.url, {
-            "action": "add", "service_id": self.photo_service.pk, "quantity": 4,
-        }, HTTP_X_YEMNAK_PARTIAL="1", follow=True)
+
+        response = self.client.post(
+            self.url,
+            {
+                "action": "add",
+                "service_id": self.photo_service.pk,
+                "quantity": 4,
+            },
+            HTTP_X_YEMNAK_PARTIAL="1",
+            follow=True,
+        )
+
         self.assertEqual(response.status_code, 200)
-        selection = EventService.objects.get(event=self.event, service=self.photo_service)
+
+        selection = EventService.objects.get(
+            event=self.event,
+            service=self.photo_service,
+        )
+
         self.assertEqual(selection.quantity, 4)
-        self.assertEqual(response.context["summary"].estimated_total, Decimal("4000.00"))
+        self.assertEqual(
+            response.context["summary"].estimated_total,
+            Decimal("4000.00"),
+        )
 
     def test_reject_invalid_hourly_quantity(self):
-        self.photo_service.pricing_unit = Service.PricingUnit.PER_HOUR
+        self.photo_service.pricing_unit = (
+            Service.PricingUnit.PER_HOUR
+        )
         self.photo_service.save(update_fields=["pricing_unit"])
-        self.login()
-        response = self.client.post(self.url, {
-            "action": "add", "service_id": self.photo_service.pk, "quantity": 25,
-        }, HTTP_X_YEMNAK_PARTIAL="1", follow=True)
-        self.assertEqual(response.status_code, 200)
-        self.assertFalse(EventService.objects.filter(event=self.event).exists())
-        self.assertTrue(self.messages_of(response))
 
-    def test_add_draft_service_is_rejected(self):
-        draft = self.make_service("مسودة", "photography", status=Service.Status.DRAFT)
         self.login()
         response = self.client.post(
             self.url,
-            {"action": "add", "service_id": draft.pk},
+            {
+                "action": "add",
+                "service_id": self.photo_service.pk,
+                "quantity": 25,
+            },
+            HTTP_X_YEMNAK_PARTIAL="1",
+            follow=True,
         )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(
+            EventService.objects.filter(
+                event=self.event,
+            ).exists()
+        )
+        self.assertTrue(self.messages_of(response))
+
+    def test_add_draft_service_is_rejected(self):
+        draft = self.make_service(
+            "مسودة",
+            "photography",
+            status=Service.Status.DRAFT,
+        )
+
+        self.login()
+        response = self.client.post(
+            self.url,
+            {
+                "action": "add",
+                "service_id": draft.pk,
+            },
+        )
+
         self.assertEqual(response.status_code, 404)
-        self.assertFalse(EventService.objects.filter(event=self.event).exists())
+        self.assertFalse(
+            EventService.objects.filter(
+                event=self.event,
+            ).exists()
+        )
 
     def test_add_with_invalid_id_is_404(self):
         self.login()
-        response = self.client.post(self.url, {"action": "add", "service_id": "abc"})
+
+        response = self.client.post(
+            self.url,
+            {
+                "action": "add",
+                "service_id": "abc",
+            },
+        )
+
         self.assertEqual(response.status_code, 404)
 
     def test_remove_service(self):
         selection = EventService.objects.create(
-            event=self.event, service=self.photo_service, quantity=1
+            event=self.event,
+            service=self.photo_service,
+            quantity=1,
         )
+
         self.login()
         response = self.client.post(
             self.url,
-            {"action": "remove", "selection_id": selection.pk},
+            {
+                "action": "remove",
+                "selection_id": selection.pk,
+            },
         )
+
         self.assertRedirects(response, self.url)
-        self.assertFalse(EventService.objects.filter(pk=selection.pk).exists())
+        self.assertFalse(
+            EventService.objects.filter(
+                pk=selection.pk,
+            ).exists()
+        )
 
     def test_update_with_invalid_quantity_shows_error(self):
         selection = EventService.objects.create(
-            event=self.event, service=self.photo_service, quantity=1
+            event=self.event,
+            service=self.photo_service,
+            quantity=1,
         )
+
         self.login()
         response = self.client.post(
             self.url,
-            {"action": "update", "selection_id": selection.pk, "quantity": "abc"},
+            {
+                "action": "update",
+                "selection_id": selection.pk,
+                "quantity": "abc",
+            },
             follow=True,
         )
-        self.assertIn("الكمية غير صحيحة.", self.messages_of(response))
+
+        self.assertIn(
+            "الكمية غير صحيحة.",
+            self.messages_of(response),
+        )
+
         selection.refresh_from_db()
         self.assertEqual(selection.quantity, 1)
 
@@ -204,24 +336,50 @@ class JourneyServicesTests(TestCase):
             location="حي ثاني",
             guests_count=20,
         )
+
         selection = EventService.objects.create(
-            event=other_event, service=self.photo_service, quantity=1
+            event=other_event,
+            service=self.photo_service,
+            quantity=1,
         )
+
         self.login()
         response = self.client.post(
             self.url,
-            {"action": "remove", "selection_id": selection.pk},
+            {
+                "action": "remove",
+                "selection_id": selection.pk,
+            },
         )
+
         self.assertEqual(response.status_code, 404)
-        self.assertTrue(EventService.objects.filter(pk=selection.pk).exists())
+        self.assertTrue(
+            EventService.objects.filter(
+                pk=selection.pk,
+            ).exists()
+        )
 
     def test_unknown_action_shows_error(self):
         self.login()
-        response = self.client.post(self.url, {"action": "hack"}, follow=True)
-        self.assertIn("إجراء غير معروف.", self.messages_of(response))
+
+        response = self.client.post(
+            self.url,
+            {"action": "hack"},
+            follow=True,
+        )
+
+        self.assertIn(
+            "إجراء غير معروف.",
+            self.messages_of(response),
+        )
 
     def test_saving_needs_redirects_to_services(self):
         self.login()
-        needs_url = reverse("events:journey_needs", args=[self.event.pk])
+
+        needs_url = reverse(
+            "events:journey_needs",
+            args=[self.event.pk],
+        )
+
         response = self.client.post(needs_url, {})
         self.assertRedirects(response, self.url)

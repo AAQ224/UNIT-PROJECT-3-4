@@ -1,5 +1,4 @@
-
-"""Optional SMTP email delivery for committed notifications."""
+"""Optional SMTP or Gmail API email delivery for committed notifications."""
 
 import logging
 import os
@@ -16,6 +15,7 @@ from django.db import transaction
 from django.template.loader import render_to_string
 
 from .models import Notification
+from . import gmail_transport
 
 
 logger = logging.getLogger(__name__)
@@ -71,14 +71,20 @@ def _allowed():
     }
 
 
+def _transport():
+    return os.getenv("YEMNAK_EMAIL_TRANSPORT", "smtp").strip().lower()
+
+
 def status():
+    transport = _transport()
+    if transport == "gmail_api":
+        configured = bool(_sender() and gmail_transport.configured())
+    elif transport == "smtp":
+        configured = bool(_sender() and os.getenv("EMAIL_HOST_PASSWORD", "").strip())
+    else:
+        configured = False
     return {
-        "configured": bool(
-            _sender()
-            and os.getenv(
-                "EMAIL_HOST_PASSWORD", ""
-            ).strip()
-        ),
+        "configured": configured,
         "enabled": _enabled(),
         "allowed_count": len(_allowed()),
         "all_users": _all_users_enabled(),
@@ -143,7 +149,7 @@ def _absolute_url(path):
 
 
 # ==========================================
-# SMTP DELIVERY
+# EMAIL DELIVERY
 # ==========================================
 
 def _deliver(
@@ -286,38 +292,41 @@ def _deliver(
             subtype="html",
         )
 
-        with smtplib.SMTP(
-            "smtp.gmail.com",
-            587,
-            timeout=8,
-        ) as smtp:
+        if _transport() == "gmail_api":
+            gmail_transport.send(mail, sender)
+        else:
+            with smtplib.SMTP(
+                "smtp.gmail.com",
+                587,
+                timeout=8,
+            ) as smtp:
 
-            smtp.ehlo()
+                smtp.ehlo()
 
-            smtp.starttls(
-                context=ssl.create_default_context()
-            )
-
-            smtp.ehlo()
-
-            smtp.login(sender, password)
-
-            refused = smtp.send_message(
-                mail,
-                from_addr=sender,
-                to_addrs=[recipient],
-            )
-
-            if refused:
-                raise EmailDeliveryError(
-                    "تعذر تسليم البريد."
+                smtp.starttls(
+                    context=ssl.create_default_context()
                 )
+
+                smtp.ehlo()
+
+                smtp.login(sender, password)
+
+                refused = smtp.send_message(
+                    mail,
+                    from_addr=sender,
+                    to_addrs=[recipient],
+                )
+
+                if refused:
+                    raise EmailDeliveryError(
+                        "تعذر تسليم البريد."
+                    )
 
     except Exception:
         # Never log credentials or message content.
         raise EmailDeliveryError(
             "تعذر إرسال البريد. "
-            "تحقق من إعدادات Gmail والاتصال."
+            "تحقق من إعدادات وسيلة الإرسال والاتصال."
         ) from None
 
 
