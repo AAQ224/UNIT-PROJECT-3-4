@@ -13,7 +13,19 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         if options["limit"] < 1:
             raise CommandError("--limit must be positive")
-        ids = list(ServiceImage.objects.filter(thumbnail="").exclude(image="")
-                   .order_by("pk").values_list("pk", flat=True)[:options["limit"]])
-        success = sum(generate_thumbnail(pk) for pk in ids)
-        self.stdout.write(f"Thumbnails created: {success}; skipped/failed: {len(ids) - success}")
+
+        ids = list(
+            ServiceImage.objects.filter(thumbnail="")
+            .exclude(image="")
+            .order_by("pk")
+            .values_list("pk", flat=True)[:options["limit"]]
+        )
+
+        success = sum(
+            1 for pk in ids if generate_thumbnail(pk)
+        )
+
+        self.stdout.write(
+            f"Thumbnails created: {success}; "
+            f"skipped/failed: {len(ids) - success}"
+        )
