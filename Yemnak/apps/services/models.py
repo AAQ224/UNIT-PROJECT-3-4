@@ -1,10 +1,12 @@
 
 from decimal import Decimal
+import hashlib
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
-from django.db import models
+from django.core.cache import cache
+from django.db import models, transaction
 from django.db.models import Q
 
 from .validators import validate_details, validate_features, validate_fields_schema
@@ -509,6 +511,11 @@ class ServiceImage(models.Model):
         upload_to="services/images/",
     )
 
+    thumbnail = models.ImageField(
+        "صورة مصغرة", upload_to="services/thumbnails/", blank=True,
+        max_length=150, editable=False,
+    )
+
     alt_text = models.CharField(
         "النص البديل",
         max_length=150,
@@ -547,6 +554,42 @@ class ServiceImage(models.Model):
     def __str__(self):
 
         return f"{self.service} #{self.pk}"
+
+    @property
+    def card_url(self):
+        field = self.thumbnail or self.image
+        if not field:
+            return ""
+        if settings.DEBUG:
+            return field.url
+        key = "service-image-url:" + hashlib.sha256(field.name.encode()).hexdigest()
+        # Reuse a signed URL for 15 minutes, well below its 60-minute validity.
+        return cache.get_or_set(key, lambda: field.url, timeout=900)
+
+    def save(self, *args, **kwargs):
+        update_fields = kwargs.get("update_fields")
+        new_upload = bool(self.image and not self.image._committed and
+                          (update_fields is None or "image" in update_fields))
+        previous = self.thumbnail.name if new_upload and self.thumbnail else ""
+        if new_upload:
+            self.thumbnail = ""
+            if update_fields is not None:
+                kwargs["update_fields"] = set(update_fields) | {"thumbnail"}
+        super().save(*args, **kwargs)
+        if new_upload:
+            from .thumbnails import generate_thumbnail
+            using, pk = self._state.db, self.pk
+            if previous:
+                storage = self.thumbnail.storage
+                transaction.on_commit(lambda: storage.delete(previous), using=using, robust=True)
+            original_name = self.image.name
+
+            def create_thumbnail():
+                name = generate_thumbnail(pk, using)
+                if name and self.image.name == original_name:
+                    self.thumbnail.name = name
+
+            transaction.on_commit(create_thumbnail, using=using, robust=True)
 
     def clean(self):
 

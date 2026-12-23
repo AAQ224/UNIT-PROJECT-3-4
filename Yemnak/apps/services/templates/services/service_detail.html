@@ -35,7 +35,7 @@
     {% if images %}
     <section class="sd-gallery">
         {% for image in images %}
-        <figure class="sd-shot"><img src="{{ image.image.url }}" alt="{{ image.alt_text }}"></figure>
+        <figure class="sd-shot"><img src="{{ image.image.url }}" alt="{{ image.alt_text }}" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}" decoding="async"></figure>
         {% endfor %}
     </section>
     {% endif %}
@@ -116,7 +116,7 @@
                 <p class="sd-book-label">السعر يبدأ من</p>
                 <p class="sd-book-price">{{ service.base_price|floatformat:2 }} <span>ر.س</span></p>
                 <p class="sd-book-unit">{{ service.get_pricing_unit_display }}</p>
-                <a class="btn btn-primary sd-book-btn" href="#availability-calendar">اختر موعد الحجز</a>
+                <a class="btn btn-primary sd-book-btn" data-ym-customer-only href="#availability-calendar">اختر موعد الحجز</a>
                 <ul class="sd-book-points">
                     <li><i class="bi bi-calendar-check"></i> اختر التاريخ من التقويم</li>
                     <li><i class="bi bi-shield-check"></i> الحجز يوصل لمزود الخدمة للموافقة</li>

@@ -82,9 +82,9 @@
             <article class="sx-card">
                 <a href="{% url 'services:detail' service.pk %}" class="sx-cover">
                     {% if service.card_image %}
-                    <img src="{{ service.card_image.image.url }}"
+                    <img src="{{ service.card_image.card_url }}"
                          alt="{{ service.card_image.alt_text|default:service.name }}"
-                         loading="lazy">
+                         loading="{% if forloop.counter <= 4 %}eager{% else %}lazy{% endif %}" decoding="async" data-ym-card-image>
                     {% else %}
                     <div class="sx-cover-empty"><i class="bi bi-image"></i></div>
                     {% endif %}

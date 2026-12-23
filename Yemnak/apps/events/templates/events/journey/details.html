@@ -8,7 +8,7 @@
         {% include "events/journey/partials/progress.html" with step=1 %}
         <div class="ym-journey-heading"><h1>خلنا نرتب مناسبتك</h1><p>اختر طريقة التخطيط اللي تناسبك.</p></div>
         <div class="ym-mode-grid">
-            <a class="ym-mode ym-mode-ai" href="{% url 'main:ai_planner' %}?occasion={{ occasion_slug|urlencode }}"><i class="bi bi-stars"></i><span><strong>خطط مع مساعد يمناك</strong><small>اقتراح خدمات حسب التاريخ والضيوف والميزانية.</small></span><i class="bi bi-arrow-left"></i></a>
+            <a class="ym-mode ym-mode-ai" data-ym-customer-only href="{% url 'main:ai_planner' %}?occasion={{ occasion_slug|urlencode }}"><i class="bi bi-stars"></i><span><strong>خطط مع مساعد يمناك</strong><small>اقتراح خدمات حسب التاريخ والضيوف والميزانية.</small></span><i class="bi bi-arrow-left"></i></a>
             <div class="ym-mode ym-mode-current"><i class="bi bi-sliders"></i><span><strong>خطط بنفسك</strong><small>اختر كل تفاصيل المناسبة بنفسك.</small></span><i class="bi bi-check-circle"></i></div>
         </div>
         <form method="post" novalidate>

@@ -77,7 +77,7 @@
                 <li class="sv-card">
                     <a class="ym-service-link" href="{% url 'services:detail' service.pk %}">
                         {% with cover=service.cover_image %}
-                        {% if cover.image %}<img src="{{ cover.image.url }}" alt="" loading="lazy">
+                        {% if cover.image %}<img src="{{ cover.card_url }}" alt="" loading="lazy" decoding="async" data-ym-card-image>
                         {% else %}<span class="ym-service-placeholder"><i class="bi bi-image"></i></span>{% endif %}
                         {% endwith %}
                         <strong>{{ service.name }}</strong>

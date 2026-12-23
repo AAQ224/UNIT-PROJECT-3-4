@@ -74,7 +74,7 @@
             {% for service in services %}
             <article class="pv-service-card">
                 {% with cover=service.cover_image %}
-                {% if cover %}<img class="pv-service-cover" src="{{ cover.image.url }}" alt="{{ cover.alt_text }}">{% endif %}
+                {% if cover %}<img class="pv-service-cover" src="{{ cover.card_url }}" alt="{{ cover.alt_text }}" loading="lazy" decoding="async" data-ym-card-image>{% endif %}
                 {% endwith %}
                 <h3><a href="{% url 'services:detail' service.pk %}">{{ service.name }}</a></h3>
                 <p class="pv-muted">{{ service.category.name }}</p>

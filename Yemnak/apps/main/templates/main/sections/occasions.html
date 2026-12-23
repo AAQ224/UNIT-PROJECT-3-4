@@ -26,7 +26,7 @@
 
                     {% for occasion in occasions %}
 
-                        <a href="{% url 'events:start' occasion.slug %}"
+                        <a data-ym-customer-only href="{% url 'events:start' occasion.slug %}"
                            class="occ-tile reveal{% if forloop.first %} is-active{% endif %}"
                            data-occasion="{{ occasion.slug }}"
                            data-name="{{ occasion.name }}"
@@ -61,7 +61,7 @@
 
                         <div class="occ-chips" id="occ-chips"></div>
 
-                        <a href="{% url 'events:start' first.slug %}"
+                        <a data-ym-customer-only href="{% url 'events:start' first.slug %}"
                            class="btn btn-gold"
                            id="occ-go">
                             ابدأ الرحلة

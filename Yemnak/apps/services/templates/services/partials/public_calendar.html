@@ -66,8 +66,8 @@
                 {% elif availability.available %}
                     <p class="pv-note"><i class="bi bi-check-circle"></i> هذا التاريخ متاح حسب ما حدده المزوّد، والتأكيد النهائي عند الحجز.</p>
                     {% if not has_own_active %}
-                        {% if not user.is_authenticated or user.is_customer %}
-                        <a class="btn btn-primary svb-book" href="{% url 'services:book' service.pk %}?date={{ date_value }}">احجز الآن</a>
+                        {% if not user.is_authenticated or user.is_customer or user.is_staff or user.is_superuser %}
+                        <a class="btn btn-primary svb-book" data-ym-customer-only href="{% url 'services:book' service.pk %}?date={{ date_value }}">احجز الآن</a>
                         <p class="pv-muted">الحجز يتطلب إرسال الطلب وموافقة المزوّد.</p>
                         {% else %}
                         <p class="pv-muted">الحجز متاح لحساب العميل فقط.</p>

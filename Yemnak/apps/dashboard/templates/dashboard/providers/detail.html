@@ -974,13 +974,13 @@
                                         {% if cover and cover.image %}
 
                                             <img
-                                                src="{{ cover.image.url }}"
+                                                src="{{ cover.card_url }}"
                                                 alt="{{ service.name }}"
                                                 width="40"
                                                 height="40"
                                                 loading="lazy"
                                                 style="object-fit: cover; border-radius: inherit;"
-                                            >
+                                             decoding="async" data-ym-card-image>
 
                                         {% else %}
 

@@ -959,7 +959,7 @@
                                     {% if cover and cover.image %}
 
                                         <img
-                                            src="{{ cover.image.url }}"
+                                            src="{{ cover.card_url }}"
                                             alt="{{ cover.alt_text|default:service.name }}"
                                             loading="lazy"
                                             style="
@@ -969,7 +969,7 @@
                                                 border-radius: 12px;
                                                 flex-shrink: 0;
                                             "
-                                        >
+                                         decoding="async" data-ym-card-image>
 
                                     {% else %}
 
