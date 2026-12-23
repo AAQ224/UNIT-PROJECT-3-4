@@ -5,9 +5,9 @@
 
         {% if service.home_card_image and service.home_card_image.image %}
 
-            <img src="{{ service.home_card_image.image.url }}"
+            <img src="{{ service.home_card_image.card_url }}"
                  alt="{{ service.home_card_image.alt_text|default:service.name }}"
-                 loading="lazy">
+                 loading="lazy" decoding="async" data-ym-card-image>
 
         {% else %}
 

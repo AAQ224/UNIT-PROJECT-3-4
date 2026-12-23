@@ -32,7 +32,7 @@
                                        {% if venue.pk == selected_venue_id %}checked{% endif %}>
                                 <div class="dv-cover">
                                     {% if venue.card_image %}
-                                    <img src="{{ venue.card_image.image.url }}" alt="{{ venue.card_image.alt_text|default:venue.name }}" loading="lazy">
+                                    <img src="{{ venue.card_image.card_url }}" alt="{{ venue.card_image.alt_text|default:venue.name }}" loading="lazy" decoding="async" data-ym-card-image>
                                     {% else %}
                                     <i class="bi bi-image" aria-hidden="true"></i>
                                     {% endif %}

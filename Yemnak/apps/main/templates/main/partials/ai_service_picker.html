@@ -27,7 +27,7 @@
             <article class="ym-ai-alternative" data-ai-card data-id="{{ item.service.pk }}">
                 <div class="ym-ai-card-media">
                     {% with cover=item.service.cover_image %}
-                    {% if cover.image %}<img src="{{ cover.image.url }}" alt="" loading="lazy" decoding="async">{% else %}<i class="bi bi-image" aria-hidden="true"></i>{% endif %}
+                    {% if cover.image %}<img src="{{ cover.card_url }}" alt="" loading="lazy" decoding="async" data-ym-card-image>{% else %}<i class="bi bi-image" aria-hidden="true"></i>{% endif %}
                     {% endwith %}
                     {% if item.service.pk == group.selected_id %}<span class="ym-ai-original">الاقتراح الأول</span>{% endif %}
                 </div>

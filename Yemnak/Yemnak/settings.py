@@ -171,7 +171,7 @@ STORAGES = {
 if not DEBUG:
     # Supabase Storage (private bucket; signed S3 download links).
     STORAGES["default"] = {
-        "BACKEND": "storages.backends.s3.S3Storage",
+        "BACKEND": "apps.services.storage.YemnakMediaStorage",
         "OPTIONS": {
             "bucket_name": required_env("YEMNAK_S3_BUCKET"),
             "endpoint_url": required_env("YEMNAK_S3_ENDPOINT"),
@@ -195,6 +195,8 @@ MAILERS = {
     }
 }
 
+
+PASSWORD_RESET_TIMEOUT = 30 * 60
 
 AUTH_USER_MODEL = "accounts.User"
 LOGIN_URL = "accounts:login"

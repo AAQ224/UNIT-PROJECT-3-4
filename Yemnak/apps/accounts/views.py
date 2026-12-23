@@ -144,3 +144,9 @@ def dashboard_redirect(request):
         return redirect("main:index")
 
     return redirect(target_url)
+
+@login_required
+@require_POST
+def switch_account(request):
+    logout(request)
+    return redirect("accounts:login")

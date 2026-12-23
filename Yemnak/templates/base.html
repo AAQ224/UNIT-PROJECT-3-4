@@ -83,6 +83,10 @@
     <link rel="stylesheet"
           href="{% static 'css/base.css' %}">
 
+    <link rel="stylesheet" href="{% static 'accounts/css/customer-guard.css' %}">
+
+    <link rel="stylesheet" href="{% static 'css/image-loading.css' %}">
+
     <!-- Notification Bell CSS -->
 
     {% if user.is_authenticated %}
@@ -109,6 +113,10 @@
     </main>
 
     {% include "components/footer.html" %}
+    {% if user.is_authenticated and user.is_staff or user.is_authenticated and user.is_superuser %}
+        {% block customer_dialog %}{% include "accounts/partials/customer_dialog.html" %}{% endblock %}
+        <script src="{% static 'accounts/js/customer-guard.js' %}" defer></script>
+    {% endif %}
 
     <!-- Shared JavaScript -->
 
@@ -126,6 +134,7 @@
     {% endif %}
 
     <script src="{% static 'js/partial-navigation.js' %}" defer></script>
+    <script src="{% static 'js/image-loading.js' %}" defer></script>
     {% block extra_js %}{% endblock %}
 
 </body>

@@ -1,0 +1,16 @@
+.ym-denial-dialog,.ym-denial-page {
+    color:var(--text); background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius-lg); padding:32px; text-align:center;
+    width:min(92vw,450px); box-sizing:border-box; box-shadow:var(--shadow-md);
+}
+.ym-denial-dialog { position:fixed; inset:0; margin:auto; max-height:90vh; overflow:auto; }
+.ym-denial-dialog::backdrop { background:rgba(9,21,39,.66); backdrop-filter:blur(4px); }
+.ym-denial-page { margin:70px auto; }
+.ym-denial-icon { display:grid; place-items:center; width:64px;height:64px;margin:0 auto 18px;
+    border-radius:50%;background:var(--surface-secondary);color:var(--accent);font-size:30px; }
+.ym-denial-dialog h1,.ym-denial-page h1 { font-size:1.4rem; margin:0 0 12px; }
+.ym-denial-dialog p,.ym-denial-page p { color:var(--text-muted);line-height:1.8;margin:0 0 24px; }
+.ym-denial-dialog .btn,.ym-denial-page .btn { width:100%; margin-top:10px; justify-content:center; }
+.ym-denial-close { position:absolute; inset-inline-end:14px; top:14px;border:0;background:transparent;color:var(--text-muted);cursor:pointer;padding:8px; }
+.auth-forgot { margin:0; text-align:start; }
+.auth-help { font-size:.8rem;color:var(--text-muted); }
